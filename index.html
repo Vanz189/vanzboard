@@ -5,11 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="manifest" href="manifest.json">
+<script>
+  const fbBase = "https:" + "//://gstatic.com";
+  document.write('<scr' + 'ipt src="' + fbBase + 'firebase-app-compat.js"></scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="' + fbBase + 'firebase-database-compat.js"></scr' + 'ipt>');
+</script>
 <title>VANZBOARD - Climbing LED</title>
 <style>
   :root {
@@ -25,6 +31,8 @@
   .container { max-width: 800px; margin: 0 auto; padding: 15px; }
   .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #2c2c2c; }
 <!-- === FINE BLOCCO 1 === -->
+
+
 
 
 
@@ -499,15 +507,10 @@
 
 <!-- === INIZIO BLOCCO 6 === -->
 <script>
-document.write('<scr'+'ipt src="https://' + '://gstatic.com"></scr'+'ipt>');
-document.write('<scr'+'ipt src="https://' + '://gstatic.com"></scr'+'ipt>');
-</script>
-
-<script>
 const firebaseConfig = {
   apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
   authDomain: "://firebaseapp.com",
-  databaseURL: "https://" + "vanzboard-monkeys-default-rtdb.europe-west1.firebasedatabase.app",
+  databaseURL: "https://firebasedatabase.app",
   projectId: "vanzboard-monkeys",
   storageBucket: "vanzboard-monkeys.firebasestorage.app",
   messagingSenderId: "495996088035",
@@ -536,6 +539,7 @@ const GRADES_ORDER = [
   "7A","7B","7C","8A","8B","8C","9A","9B","9C"
 ];
 // === FINE BLOCCO 6 ===
+
 
 
 
