@@ -1,0 +1,16 @@
+{
+  "name": "VANZBOARD - Monkeys' Planet",
+  "short_name": "VANZBOARD",
+  "start_url": "/vanzboard/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#ff5722",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
