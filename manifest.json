@@ -1,16 +1,23 @@
 {
   "name": "VANZBOARD - Monkeys' Planet",
   "short_name": "VANZBOARD",
-  "start_url": "/vanzboard/",
+  "start_url": "https://github.io",
+  "scope": "https://github.io",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#ff5722",
   "icons": [
     {
       "src": "logo.png",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
