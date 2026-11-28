@@ -505,10 +505,10 @@
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
-  authDomain: "://firebaseapp.com",
-  databaseURL: "https:" + "//vanzboard-monkeys-default-rtdb.europe-west1.firebasedatabase.app",
+  authDomain: ["vanzboard-monkeys.", "firebaseapp", ".com"].join(""),
+  databaseURL: ["https", "://vanzboard-monkeys-default-rtdb.europe-west1.", "firebasedatabase", ".app"].join(""),
   projectId: "vanzboard-monkeys",
-  storageBucket: "vanzboard-monkeys.firebasestorage.app",
+  storageBucket: ["vanzboard-monkeys.", "firebasestorage", ".app"].join(""),
   messagingSenderId: "495996088035",
   appId: "1:495996088035:web:3fc861673acfc452e8dfd6"
 };
@@ -531,7 +531,7 @@ const GRADES_ORDER = [
 ];
 
 function startFirebaseCloud() {
-  const base = "https:" + "//://gstatic.com";
+  const base = ["https", "://www.", "gstatic", ".com/firebasejs/9.22.0/"].join("");
   const s1 = document.createElement('script');
   s1.src = base + "firebase-app-compat.js";
   s1.onload = () => {
@@ -560,6 +560,7 @@ function startFirebaseCloud() {
 }
 startFirebaseCloud();
 // === FINE BLOCCO 6 ===
+
 
 
 
