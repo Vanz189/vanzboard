@@ -498,14 +498,16 @@
 
 
 <!-- === INIZIO BLOCCO 6 === -->
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
+<script>
+document.write('<scr'+'ipt src="https://' + '://gstatic.com"></scr'+'ipt>');
+document.write('<scr'+'ipt src="https://' + '://gstatic.com"></scr'+'ipt>');
+</script>
 
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
-  authDomain: "vanzboard-monkeys.firebaseapp.com",
-  databaseURL: "https://vanzboard-monkeys-default-rtdb.europe-west1.firebasedatabase.app",
+  authDomain: "://firebaseapp.com",
+  databaseURL: "https://" + "vanzboard-monkeys-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "vanzboard-monkeys",
   storageBucket: "vanzboard-monkeys.firebasestorage.app",
   messagingSenderId: "495996088035",
@@ -514,12 +516,10 @@ const firebaseConfig = {
 
 let db = null, useCloud = false;
 try {
-  if (!firebaseConfig.apiKey.includes("INSERISCI")) {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-    useCloud = true;
-  }
-} catch (e) {}
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  useCloud = true;
+} catch (e) { console.error("Errore Firebase:", e); }
 
 let currentUser = localStorage.getItem('vb_user') || 'Ospite';
 let isAdmin = false, routesData = [];
@@ -536,6 +536,7 @@ const GRADES_ORDER = [
   "7A","7B","7C","8A","8B","8C","9A","9B","9C"
 ];
 // === FINE BLOCCO 6 ===
+
 
 
 
