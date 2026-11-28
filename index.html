@@ -1,0 +1,2089 @@
+<!-- === INIZIO BLOCCO 1 === -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANZBOARD - Climbing LED</title>
+<style>
+  :root {
+    --bg: #121212; --card: #1e1e1e; --text: #f5f5f5; --muted: #aaa;
+    --primary: #ff5722; --accent: #00e5ff; --success: #00c853; --danger: #ff1744; --warn: #ffd600;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header { background: #181818; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
+  h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; color: var(--primary); }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: #333; }
+  .badge.connected { background: var(--success); color: #000; }
+  .container { max-width: 800px; margin: 0 auto; padding: 15px; }
+  .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #2c2c2c; }
+<!-- === FINE BLOCCO 1 === -->
+
+
+<!-- === INIZIO BLOCCO 2 === -->
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+  .btn:active { transform: scale(0.98); }
+  .giant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .btn-giant { width: 100%; height: 95px; padding: 10px; font-size: 1.15rem; border-radius: 12px; margin-top: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .btn-full { grid-column: 1 / -1; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #000; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-info { background: var(--accent); color: #000; }
+  .btn-warn { background: var(--warn); color: #000; }
+  .btn-secondary { background: #333; color: #fff; }
+  .btn-dark { background: #1a1a1a; color: #fff; border: 1px solid #3a3a3a; }
+  .btn-sm { padding: 6px 10px; font-size: 0.85rem; width: auto; margin: 2px; }
+  .icon-pink { filter: hue-rotate(295deg) saturate(1.8) brightness(1.1); display: inline-block; }
+  .icon-red { filter: hue-rotate(335deg) saturate(3.2) brightness(0.95); display: inline-block; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 0.95rem; margin-top: 5px; }
+  label { font-size: 0.85rem; color: var(--muted); display: block; margin-top: 10px; }
+  .nav-tabs { display: flex; background: #181818; position: fixed; bottom: 0; width: 100%; border-top: 1px solid #333; z-index: 100; }
+  .nav-tab { flex: 1; padding: 12px 2px; text-align: center; color: var(--muted); font-size: 0.75rem; font-weight: bold; cursor: pointer; border: none; background: none; }
+  .nav-tab.active { color: var(--primary); border-top: 3px solid var(--primary); }
+  .page { display: none; }
+  .page.active { display: block; }
+  .wall-scroll { width: 100%; overflow: auto; border-radius: 8px; border: 2px solid #444; background: #000; max-height: 70vh; }
+  .wall-wrapper { position: relative; width: 100%; transform-origin: top left; }
+  .wall-wrapper img { width: 100%; display: block; user-select: none; }
+  .hold-dot { position: absolute; transform: translate(-50%, 35%); padding: 0 2px; font-size: 8.5px; font-weight: 800; color: rgba(255,255,255,0.48); text-shadow: 0 0 2px #000, 0 0 3px #000; background: transparent; border: none; cursor: pointer; }
+  .wall-wrapper.hide-unselected .hold-dot:not(.sel-hand):not(.sel-foot):not(.sel-bstart):not(.sel-bend) { color: transparent; text-shadow: none; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  .hold-dot.sel-hand { color: #ff1744; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 10; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
+  .hold-dot.sel-foot { color: #00e5ff; font-size: 13px; transform: translate(-50%, -50%) scale(1.15); z-index: 9; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .hold-dot.sel-bstart { color: #00e676; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 11; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .hold-dot.sel-bend { color: #d500f9; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 11; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
+  .chips-box { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; padding: 8px; background: #161616; border-radius: 8px; min-height: 42px; }
+  .hold-chip { background: #333; color: #fff; padding: 5px 8px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 2px solid transparent; }
+  .hold-chip.editing { border-color: var(--warn); background: #4a3f00; color: var(--warn); animation: pulse 1s infinite; }
+  .hold-chip .del-x { color: #ff5252; font-weight: bold; padding: 0 3px; }
+  .insert-plus { background: #263238; color: var(--accent); border: 1px dashed var(--accent); border-radius: 50%; width: 24px; height: 24px; font-size: 14px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .insert-plus.inserting { background: var(--accent); color: #000; border-style: solid; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+  .route-item { background: #252525; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid var(--primary); }
+  .route-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1.05rem; }
+  .route-meta { font-size: 0.8rem; opacity: 0.85; margin: 5px 0; }
+  .start-hand-banner { background: rgba(255, 87, 34, 0.2); border: 1px solid var(--primary); color: #fff; padding: 8px; border-radius: 6px; text-align: center; font-weight: bold; margin: 8px 0; font-size: 0.95rem; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; margin: 8px 0; }
+  .legend span { padding: 3px 8px; border-radius: 4px; color: #000; font-weight: bold; }
+  .help-box { background: rgba(0, 229, 255, 0.1); border-left: 3px solid var(--accent); padding: 10px; font-size: 0.85rem; border-radius: 4px; margin-bottom: 10px; }
+  .timer-display { font-size: 3rem; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; margin: 15px 0; letter-spacing: 2px; color: var(--accent); }
+</style>
+</head>
+<body>
+<!-- === FINE BLOCCO 2 === -->
+
+
+
+
+
+<!-- === INIZIO BLOCCO 3 === -->
+<header>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img src="logo.png" alt="Logo Monkeys Planet" style="width:44px; height:44px; object-fit:contain; background:#fff; border-radius:8px; padding:2px; flex-shrink:0;">
+    <div>
+      <h1 style="line-height:1.1;">VANZBOARD</h1>
+      <small style="color:var(--muted); font-size:0.7rem; display:block;">Monkeys' Planet</small>
+      <small id="userDisplay" style="color:var(--accent); cursor:pointer;" onclick="promptUsername()">Utente: Ospite</small>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <span id="bleStatus" class="badge">BLE Disconnesso</span><br>
+    <button id="btnConnectBLE" class="btn-sm btn-info" onclick="connectBLE()" style="margin-top:4px">Connetti Parete</button>
+    <button id="btnDisconnectBLE" class="btn-sm btn-danger" onclick="disconnectBLE()" style="margin-top:4px; display:none;">Disconnetti</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="page-climb" class="page active">
+    <div id="wallLockAlert" class="help-box" style="display:none; border-color:var(--warn); background:rgba(255,214,0,0.12);"></div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Parete Selezionata</label>
+          <select id="wallSelect" onchange="onFilterContextChange()">
+            <option value="SX">Parete Sinistra (SX)</option>
+            <option value="DX">Parete Destra (DX)</option>
+            <option value="UNITA">Parete Unita (SX + DX)</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo Percorso</label>
+          <select id="typeFilter" onchange="onFilterContextChange()">
+            <option value="circuito">Circuiti (5 prese a step)</option>
+            <option value="boulder">Boulder (Tutto acceso)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px; align-items:flex-end;">
+        <div>
+          <select id="personalListFilter" onchange="renderRoutes()">
+            <option value="all">🌐 Tutti i percorsi</option>
+            <option value="fav">❤️ I miei Preferiti</option>
+            <option value="todo">💪 Project</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0;">🔍 Cerca ovunque</label>
+          <input type="text" id="searchInput" placeholder="Es. 6B, Rosso, Marco, 10°..." oninput="renderRoutes()">
+        </div>
+      </div>
+    </div>
+
+    <div id="playerCard" class="card" style="display:none; border: 3px solid var(--success);">
+      <div class="route-header">
+        <span id="activeTitle">Nome Percorso</span>
+        <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
+      </div>
+      <div id="activeMeta" class="route-meta"></div>
+      <div id="activeStartHand" class="start-hand-banner"></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="togglePreviewMap()">👁️ Anteprima</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">💗</span> Preferito</button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span> Project</button>
+      </div>
+      <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
+        <div class="wall-wrapper">
+          <div style="position:relative;">
+            <img id="previewWallImg" src="">
+            <div id="previewDotsLayer"></div>
+          </div>
+        </div>
+      </div>
+      <div id="circuitLegendBox" class="legend">
+        <span style="background:#fff">1° Bianco</span>
+        <span style="background:#2979ff; color:#fff">2° Blu</span>
+        <span style="background:#00e676">3° Verde</span>
+        <span style="background:#ffea00">4° Giallo</span>
+        <span style="background:#ff1744; color:#fff">5° Rosso</span>
+        <span style="background:#00e5ff">Piedi: Ciano</span>
+      </div>
+      <div id="feetToggleBox" style="margin: 10px 0; display:none;">
+        <label style="color:var(--accent); font-weight:bold; cursor:pointer;">
+          <input type="checkbox" id="useFeetCheckbox" checked style="width:auto; margin-right:8px;">
+          Attiva prese PIEDI (Ciano) per questo circuito
+        </label>
+      </div>
+
+      <div id="voiceControlBox" style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin:10px 0;">
+        <div class="row" style="align-items:center;">
+          <div style="flex:1.2;">
+            <label style="margin:0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
+            <input type="text" id="voiceKeywordInput" placeholder="Es. vanz" style="margin-top:3px; padding:6px 8px; font-size:0.9rem;" onchange="saveVoiceKeyword()">
+          </div>
+          <div style="flex:1;">
+            <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin-top:14px;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
+          </div>
+        </div>
+        <div id="voiceStatusText" style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
+          Attiva per dire: "<b><span id="voiceKeywordHint">vanz</span> avanti</b>", "<b>indietro</b>" o "<b>pulisci</b>".
+        </div>
+        <div style="font-size:0.74rem; color:var(--warn); margin-top:4px; font-weight:bold;">
+          ⚠️ Nota: per inviare i comandi vocali il telefono deve rimanere sbloccato (l'app manterrà lo schermo attivo in automatico).
+        </div>
+      </div>
+
+      <div id="stepIndicator" style="text-align:center; font-size:1.1rem; font-weight:bold; margin:10px 0 6px 0;">Pronto per iniziare</div>
+      <div id="progressBarContainer" style="width:100%; height:24px; background:#2c2c2c; border-radius:12px; overflow:hidden; margin-bottom:12px; border:1px solid #444;">
+        <div id="progressBarFill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--success)); transition:width 0.3s; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:bold; color:#000;">0%</div>
+      </div>
+      <button id="btnSaveRandomRoute" class="btn btn-primary" style="display:none; margin-bottom:10px;" onclick="promoteRandomToSave()">💾 SALVA E CONDIVIDI QUESTO CIRCUITO</button>
+      <div class="giant-grid">
+        <button id="btnStartStep" class="btn btn-success btn-giant" onclick="nextStep()">▶ INIZIA / AVANTI</button>
+        <button id="btnPrevStep" class="btn btn-warn btn-giant" onclick="prevStep()">◀ INDIETRO</button>
+        <button id="btnRestartStep" class="btn btn-secondary btn-giant" onclick="restartRoute()">🔄 RICOMINCIA</button>
+        <button id="btnClearStep" class="btn btn-danger btn-giant" onclick="clearWall()">✖ PULISCI</button>
+      </div>
+    </div>
+    <div id="routesList"></div>
+  </div>
+<!-- === FINE BLOCCO 3 === -->
+
+
+
+
+
+
+<!-- === INIZIO BLOCCO 4 === -->
+  <div id="page-create" class="page">
+    <div class="card">
+      <h3 style="margin-top:0" id="createFormTitle">✏️ Traccia Nuovo Percorso</h3>
+      <div class="help-box">
+        <b>Istruzioni:</b> Pizzica con <b>due dita nel punto che vuoi ingrandire</b> sulla foto oppure inserisci il numero LED a mano. Usa <b>Nascondi Numeri</b> per vedere bene la forma delle prese.
+      </div>
+      <div class="row">
+        <div>
+          <label>Parete</label>
+          <select id="createWall" onchange="loadWallImage('create')">
+            <option value="SX">Parete Sinistra (SX)</option>
+            <option value="DX">Parete Destra (DX)</option>
+            <option value="UNITA">Parete Unita (SX + DX)</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="createType" onchange="updateCreateModeUI()">
+            <option value="circuito">Circuito</option>
+            <option value="boulder">Boulder</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="circuitModeButtons" class="row" style="margin-top:10px;">
+        <button id="modeHandBtn" class="btn btn-danger" onclick="setDrawMode('hand')">✋ MANI (<span id="handCount">0</span>)</button>
+        <button id="modeFootBtn" class="btn btn-secondary" onclick="setDrawMode('foot')">👟 PIEDI (<span id="footCount">0</span>)</button>
+      </div>
+
+      <div id="boulderModeButtons" style="display:none; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:10px;">
+        <button id="modeBStartBtn" class="btn btn-danger" style="margin:0; padding:12px 4px; font-size:0.9rem;" onclick="setDrawMode('bstart')">START (<span id="bStartCount">0</span>)</button>
+        <button id="modeBMidBtn" class="btn btn-dark" style="margin:0; padding:12px 4px; font-size:0.9rem;" onclick="setDrawMode('hand')">INTERMEDIE (<span id="bMidCount">0</span>)</button>
+        <button id="modeBEndBtn" class="btn btn-dark" style="margin:0; padding:12px 4px; font-size:0.9rem;" onclick="setDrawMode('bend')">TOP (<span id="bEndCount">0</span>)</button>
+      </div>
+
+      <div style="background:#262626; padding:10px; border-radius:8px; margin-top:10px; border:1px solid #383838;">
+        <label style="margin-top:0; color:var(--accent);">⌨️ Oppure inserisci N° Presa manualmente (aggiunge alla categoria selezionata sopra):</label>
+        <div class="row" style="margin-top:4px;">
+          <input type="number" id="manualHoldInput" min="0" max="555" placeholder="Es. 45" style="margin-top:0;" onkeydown="if(event.key==='Enter') addManualHold()">
+          <button class="btn btn-info btn-sm" style="padding:10px 14px; margin:0;" onclick="addManualHold()">➕ Aggiungi</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+        <button id="btnToggleHoldNums" class="btn btn-dark btn-sm" onclick="toggleCreateNumbers()">👁️ Nascondi Numeri</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetPinchZoom('create')">🔍 Reset Zoom</button>
+      </div>
+      <div id="createWallScroll" style="margin-top:4px;" class="wall-scroll">
+        <div class="wall-wrapper" id="createWallWrapper">
+          <div style="position:relative;">
+            <img id="createWallImg" src="" alt="Foto parete non ancora caricata dal Gestore">
+            <div id="createDotsLayer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="circuitChipsSection">
+        <label>Sequenza MANI (Tocca numero per sostituire, <b>+</b> per inserire in mezzo, ✕ per eliminare):</label>
+        <div id="handsChipsBox" class="chips-box"></div>
+        <label>Prese PIEDI (Tocca ✕ per rimuovere):</label>
+        <div id="feetChipsBox" class="chips-box"></div>
+      </div>
+
+      <div id="boulderChipsSection" style="display:none;">
+        <label style="color:#fff; font-weight:bold;">START (accendono del colore difficoltà):</label>
+        <div id="bStartChipsBox" class="chips-box"></div>
+        <label style="color:#fff; font-weight:bold;">INTERMEDIE (accendono in Bianco):</label>
+        <div id="bMidChipsBox" class="chips-box"></div>
+        <label style="color:#fff; font-weight:bold;">TOP (accendono del colore difficoltà):</label>
+        <div id="bEndChipsBox" class="chips-box"></div>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="resetDraft()">🗑️ Svuota tutto</button>
+      </div>
+
+      <div class="row">
+        <div><label>Nome Percorso *</label><input type="text" id="routeName" placeholder="Es. Il tetto"></div>
+        <div id="startHandFieldBox">
+          <label>Mano di Partenza (1ª presa) *</label>
+          <select id="routeStartHand">
+            <option value="Sinistra">🤚 Mano Sinistra</option>
+            <option value="Destra">✋ Mano Destra</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label id="gradeFieldLabel">Grado *</label>
+          <select id="routeGrade">
+            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
+            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+            <option value="6A" selected>6A</option><option value="6B">6B</option><option value="6C">6C</option>
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
+            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
+            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+          </select>
+        </div>
+        <div><label>Inclinazione Parete (°)</label><input type="number" id="routeAngle" min="5" max="15" placeholder="da 5° a 15° max"></div>
+      </div>
+      <label>Tracciatore (Account verificato)</label>
+      <input type="text" id="routeAuthor" readonly style="opacity:0.7; cursor:not-allowed;">
+      <button class="btn btn-primary" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
+      <button id="cancelEditBtn" class="btn btn-secondary" style="display:none;" onclick="cancelEdit()">✖ Annulla Modifica</button>
+    </div>
+  </div>
+<!-- === FINE BLOCCO 4 === -->
+
+
+
+
+
+
+
+<!-- === INIZIO BLOCCO 5 === -->
+  <div id="page-random" class="page">
+    <div class="card">
+      <h3 style="margin-top:0">🎲 Generatore Circuito Random</h3>
+      <div class="help-box">Combina le sequenze reali dei circuiti salvati dello stesso grado (e successivo), evitando movimenti intenibili e limitando le ripetizioni a max 2 prese consecutive!</div>
+      <label>Parete *</label>
+      <select id="rndWall">
+        <option value="SX">Parete Sinistra (SX)</option>
+        <option value="DX">Parete Destra (DX)</option>
+        <option value="UNITA">Parete Unita (SX + DX)</option>
+      </select>
+      <div class="row">
+        <div>
+          <label>Difficoltà Target (Obbligatoria) *</label>
+          <select id="rndGrade">
+            <option value="">-- Seleziona Grado --</option>
+            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
+            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+            <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option>
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
+            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
+            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+          </select>
+        </div>
+        <div><label>Inclinazione (°)</label><input type="number" id="rndAngle" min="5" max="15" placeholder="da 5° a 15° max"></div>
+      </div>
+      <div class="row">
+        <div><label>Numero Movimenti</label><input type="number" id="rndLength" value="15" min="5" max="40"></div>
+        <div><label>Distanza Max prese (%)</label><input type="number" id="rndMaxDist" value="25" min="10" max="100"></div>
+      </div>
+      <label style="margin-top:12px;"><input type="checkbox" id="rndTopRated" checked style="width:auto; margin-right:6px;"> Dai priorità ai più votati (⭐)</label>
+      <button class="btn btn-info" onclick="generateRandomRoute()">⚡ GENERA E CARICA CIRCUITO</button>
+    </div>
+  </div>
+
+  <div id="page-timer" class="page">
+    <div class="card" style="border-color: var(--accent);">
+      <h3 style="margin-top:0">⏱️ Cronometro Allenamento</h3>
+      <div id="swDisplay" class="timer-display">00:00.0</div>
+      <div class="row">
+        <button class="btn btn-success" onclick="swStart()">▶ Start</button>
+        <button class="btn btn-warn" onclick="swStop()">⏸ Stop</button>
+        <button class="btn btn-danger" onclick="swReset()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: var(--primary);">
+      <h3 style="margin-top:0">⏳ Timer Recupero (con Allarme)</h3>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="setCountdownPreset(1, 0)">1 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setCountdownPreset(2, 0)">2 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setCountdownPreset(3, 0)">3 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setCountdownPreset(5, 0)">5 min</button>
+      </div>
+      <div class="row">
+        <div><label>Minuti</label><input type="number" id="cdMinInput" value="2" min="0" max="59" onchange="cdReset()"></div>
+        <div><label>Secondi</label><input type="number" id="cdSecInput" value="0" min="0" max="59" onchange="cdReset()"></div>
+      </div>
+      <div id="cdDisplay" class="timer-display" style="color:var(--primary);">02:00</div>
+      <div class="row">
+        <button class="btn btn-success" onclick="cdStart()">▶ Avvia Timer</button>
+        <button class="btn btn-warn" onclick="cdStop()">⏸ Pausa</button>
+        <button class="btn btn-danger" onclick="cdReset()">🔄 Reset</button>
+      </div>
+    </div>
+  </div>
+  <div id="page-admin" class="page">
+    <div class="card">
+      <h3 style="margin-top:0">👤 Il Tuo Account & Accesso Gestore</h3>
+      <div style="background:#262626; padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span>Loggato come: <b id="adminLoggedUser" style="color:var(--accent)">-</b></span>
+        <button class="btn btn-danger btn-sm" onclick="logoutUser()">🚪 Cambia Utente / Esci</button>
+      </div>
+      <hr style="border-color:#333; margin:15px 0;">
+      <label>Password Gestore (sblocca foto, mappatura, Random e gestione utenti):</label>
+      <div class="row">
+        <input type="password" id="adminPassInput" placeholder="Inserisci password Gestore">
+        <button class="btn btn-warn btn-sm" onclick="toggleAdmin()">🔓 Sblocca Gestore</button>
+      </div>
+      <div id="adminBadge" style="margin-top:8px; font-weight:bold; color:var(--success); display:none;">✅ MODALITÀ GESTORE ATTIVA</div>
+
+      <!-- SEZIONE RISERVATA CON PASSWORD GESTORE -->
+      <div id="adminSecretTools" style="display:none; margin-top:15px; padding-top:12px; border-top:1px solid #333;">
+        <label style="color:var(--warn); font-weight:bold;">🔌 Controllo Connessioni Pareti (Sblocco Forzato):</label>
+        <div id="adminLocksStatus" style="font-size:0.85rem; margin:6px 0; color:#ccc;"></div>
+        <div class="row">
+          <button class="btn btn-danger btn-sm" onclick="adminForceUnlock('SX')">🔓 Scollega Parete SX</button>
+          <button class="btn btn-danger btn-sm" onclick="adminForceUnlock('DX')">🔓 Scollega Parete DX</button>
+        </div>
+
+        <hr style="border-color:#333; margin:15px 0;">
+        <label style="color:var(--accent); font-weight:bold;">🔑 Cambia Password Gestore:</label>
+        <div class="row">
+          <input type="password" id="oldAdminPassInput" placeholder="Password attuale">
+          <input type="password" id="newAdminPassInput" placeholder="Nuova password">
+          <button class="btn btn-info btn-sm" onclick="changeAdminPassword()">💾 Salva Password</button>
+        </div>
+
+        <hr style="border-color:#333; margin:15px 0;">
+        <label style="color:var(--accent); font-weight:bold;">👥 Gestione Utenti Registrati (Rinomina / Elimina con trasferimento percorsi):</label>
+        <div id="adminUsersListBox" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div id="mapperCard" class="card" style="display:none; border-color: var(--accent);">
+      <h3 style="margin-top:0">📷 Carica Foto Parete & Mappa Prese</h3>
+      <div class="help-box">
+        1. Scegli la parete (SX: 0-279, DX: 0-275, UNITA: 0-555) e premi <b>Scegli Foto Parete</b>.<br>
+        2. Imposta il N° LED e tocca la presa sulla foto (avanza da solo di +1). Tocca un numero per eliminarlo.<br>
+        3. Premi <b>Salva Foto e Mappatura</b> in fondo.
+      </div>
+      <label>Parete da configurare (3 foto separate)</label>
+      <select id="mapWallSelect" onchange="loadWallImage('map')">
+        <option value="SX">1. Parete Sinistra (SX - LED 0..279)</option>
+        <option value="DX">2. Parete Destra (DX - LED 0..275)</option>
+        <option value="UNITA">3. Parete Unita (SX + DX - LED 0..555)</option>
+      </select>
+      <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="uploadWallPhoto(event)">
+      <button class="btn btn-info" onclick="document.getElementById('photoFileInput').click()">📷 SCEGLI FOTO PARETE DAL DISPOSITIVO</button>
+      <div class="row" style="margin-top:10px;">
+        <div><label>Prossimo N° LED (0-555)</label><input type="number" id="nextLedNumber" value="0" min="0" max="555"></div>
+        <div><label>Test LED</label><button class="btn btn-secondary btn-sm" onclick="testSingleLed()">💡 Accendi LED</button></div>
+      </div>
+      <div id="mapWallScroll" style="margin-top:8px;" class="wall-scroll">
+        <div class="wall-wrapper" id="mapWallWrapper">
+          <img id="mapWallImg" src="" alt="Nessuna foto caricata" onclick="addHoldPoint(event)">
+          <div id="mapDotsLayer"></div>
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
+    </div>
+  </div>
+</div>
+
+<div id="authOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;">
+  <div class="card" style="width:100%; max-width:400px; border-color:var(--primary); text-align:center;">
+    <img src="logo.png" alt="Logo Monkeys Planet" style="width:140px; height:170px; object-fit:contain; background:#fff; border-radius:16px; padding:6px; margin-bottom:8px; box-shadow:0 4px 18px rgba(255,87,34,0.45);">
+    <h2 style="margin:0 0 6px 0; color:var(--primary);">VANZBOARD</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Registra il tuo nome con una password personale oppure accedi per tracciare e usare le pareti.</p>
+    <div class="row" style="margin-bottom:10px;">
+      <button id="tabLoginBtn" class="btn btn-primary btn-sm" onclick="setAuthMode('login')">🔑 Accedi</button>
+      <button id="tabRegBtn" class="btn btn-secondary btn-sm" onclick="setAuthMode('register')">📝 Nuovo Utente</button>
+    </div>
+    <div style="text-align:left;">
+      <label>Nome Utente</label>
+      <input type="text" id="authUsername" placeholder="Es. Marco">
+      <label>Password Personale</label>
+      <input type="password" id="authPassword" placeholder="La tua password">
+    </div>
+    <button id="authSubmitBtn" class="btn btn-success" style="margin-top:15px;" onclick="submitAuth()">ENTRA NELL'APP</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('climb', this)">🧗 Arrampica</button>
+  <button class="nav-tab" onclick="switchTab('create', this)">✏️ Traccia</button>
+  <button id="tabRandomBtn" class="nav-tab" style="display:none;" onclick="switchTab('random', this)">🎲 Random</button>
+  <button class="nav-tab" onclick="switchTab('timer', this)">⏱️ Timer</button>
+  <button class="nav-tab" onclick="switchTab('admin', this)">⚙️ Admin</button>
+</div>
+<!-- === FINE BLOCCO 5 === -->
+
+
+
+
+
+
+
+<!-- === INIZIO BLOCCO 6 === -->
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "INSERISCI_QUI_LA_TUA_API_KEY",
+  authDomain: "://firebaseapp.com",
+  databaseURL: "https://firebasedatabase.app",
+  projectId: "tuo-progetto"
+};
+
+let db = null, useCloud = false;
+try {
+  if (!firebaseConfig.apiKey.includes("INSERISCI")) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    useCloud = true;
+  }
+} catch (e) {}
+
+let currentUser = localStorage.getItem('vb_user') || 'Ospite';
+let isAdmin = false, routesData = [];
+let wallsConfig = { SX: { img: '', holds: [] }, DX: { img: '', holds: [] } };
+let wallLocks = { SX: null, DX: null };
+let connectedWallKey = null;
+let activeRoute = null, currentStep = 0;
+let drawMode = 'hand', draftHands = [], draftFeet = [];
+let editingHandIndex = -1, insertAtIndex = -1, editingRouteId = null;
+let zoomLevels = { create: 100, map: 100 };
+
+const GRADES_ORDER = [
+  "4A","4B","4C","5A","5B","5C","6A","6A+","6B","6B+","6C","6C+",
+  "7A","7A+","7B","7B+","7C","7C+","8A","8A+","8B","8B+","8C","8C+",
+  "9A","9A+","9B","9B+","9C","9C+"
+];
+// === FINE BLOCCO 6 ===
+
+
+
+// === INIZIO BLOCCO 7 ===
+const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+let bleDevice = null, rxCharacteristic = null;
+let routeLoadedOnESP = false;
+
+// --- GESTIONE COMANDI VOCALI CON PAROLA CHIAVE ---
+let voiceActive = false;
+let speechRec = null;
+let wakeLock = null;
+
+function getVoiceKeyword() {
+  const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
+  return (localStorage.getItem(key) || 'vanz').trim().toLowerCase();
+}
+
+function saveVoiceKeyword() {
+  const inp = document.getElementById('voiceKeywordInput');
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase() || 'vanz';
+  inp.value = val;
+  const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
+  localStorage.setItem(key, val);
+  const hint = document.getElementById('voiceKeywordHint');
+  if (hint) hint.innerText = val;
+}
+
+function loadVoiceKeywordUI() {
+  const kw = getVoiceKeyword();
+  const inp = document.getElementById('voiceKeywordInput');
+  const hint = document.getElementById('voiceKeywordHint');
+  if (inp) inp.value = kw;
+  if (hint) hint.innerText = kw;
+}
+
+async function toggleVoiceControl() {
+  if (voiceActive) {
+    stopVoiceControl();
+  } else {
+    await startVoiceControl();
+  }
+}
+
+async function startVoiceControl() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("⚠️ Il tuo browser non supporta i comandi vocali. Usa Google Chrome su Android o Safari su iPhone.");
+    return;
+  }
+
+  saveVoiceKeyword();
+  voiceActive = true;
+  const btn = document.getElementById('btnToggleVoice');
+  const statusTxt = document.getElementById('voiceStatusText');
+  btn.className = 'btn btn-danger btn-sm';
+  btn.innerText = '🎙️ Vocale: ON';
+  statusTxt.innerHTML = `🟢 In ascolto... Di' "<b>${getVoiceKeyword()} avanti</b>"`;
+
+  // Impedisce allo schermo di spegnersi mentre il microfono è attivo
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {}
+
+  speechRec = new SpeechRecognition();
+  speechRec.lang = 'it-IT';
+  speechRec.continuous = true;
+  speechRec.interimResults = false;
+
+  speechRec.onresult = (event) => {
+    const lastIdx = event.results.length - 1;
+    const transcript = event.results[lastIdx][0].transcript.trim().toLowerCase();
+    const kw = getVoiceKeyword();
+    console.log("[VOCALE]", transcript);
+    statusTxt.innerHTML = `🗣️ Sentito: "<i>${transcript}</i>"`;
+
+    if (transcript.includes(kw)) {
+      if (transcript.includes('avanti') || transcript.includes('vai')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>AVANTI</b>`;
+        nextStep();
+      } else if (transcript.includes('indietro')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>INDIETRO</b>`;
+        prevStep();
+      } else if (transcript.includes('pulisci') || transcript.includes('stop') || transcript.includes('spegni')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>PULISCI</b>`;
+        clearWall();
+      }
+    }
+  };
+
+  speechRec.onerror = (e) => {
+    console.log("[VOCALE ERRORE]", e.error);
+  };
+
+  speechRec.onend = () => {
+    // Riavvia automaticamente l'ascolto continuo finché l'utente non preme OFF
+    if (voiceActive) {
+      try { speechRec.start(); } catch (e) {}
+    }
+  };
+
+  try { speechRec.start(); } catch (e) {}
+}
+
+function stopVoiceControl() {
+  voiceActive = false;
+  if (speechRec) {
+    try { speechRec.stop(); } catch (e) {}
+    speechRec = null;
+  }
+  if (wakeLock) {
+    try { wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+  const btn = document.getElementById('btnToggleVoice');
+  const statusTxt = document.getElementById('voiceStatusText');
+  if (btn) {
+    btn.className = 'btn btn-secondary btn-sm';
+    btn.innerText = '🎙️ Vocale: OFF';
+  }
+  if (statusTxt) {
+    statusTxt.innerHTML = `Attiva per dire: "<b>${getVoiceKeyword()} avanti</b>", "<b>indietro</b>" o "<b>pulisci</b>".`;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && rxCharacteristic && activeRoute) {
+    sendBLE('Q');
+  }
+});
+
+async function connectBLE() {
+  try {
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'VANZBOARD' }],
+      optionalServices: [SERVICE_UUID]
+    });
+    connectedWallKey = bleDevice.name.includes('DX') ? 'DX' : 'SX';
+    bleDevice.addEventListener('gattserverdisconnected', onBLEDisconnected);
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    rxCharacteristic = await service.getCharacteristic(RX_UUID);
+    const txCharacteristic = await service.getCharacteristic(TX_UUID);
+    await txCharacteristic.startNotifications();
+    txCharacteristic.addEventListener('characteristicvaluechanged', (event) => {
+      const msg = new TextDecoder().decode(event.target.value).trim();
+      console.log("[RX <- ESP32]", msg);
+      if (msg.startsWith('STEP:')) {
+        const parts = msg.substring(5).split('/');
+        updateProgressUI(parseInt(parts[0]), parseInt(parts[1]));
+      } else if (msg === 'FINE') {
+        routeLoadedOnESP = false;
+        updateProgressUI(activeRoute ? activeRoute.hands.length : 0, activeRoute ? activeRoute.hands.length : 0, true);
+        alert("🎉 Complimenti! Circuito completato!");
+      } else if (msg === 'BYE') {
+        disconnectBLE(true);
+      }
+    });
+    document.getElementById('bleStatus').innerText = 'Connesso: ' + bleDevice.name;
+    document.getElementById('bleStatus').classList.add('connected');
+    document.getElementById('btnConnectBLE').style.display = 'none';
+    document.getElementById('btnDisconnectBLE').style.display = 'inline-block';
+    if (useCloud && connectedWallKey) {
+      db.ref('locks/' + connectedWallKey).set({ user: currentUser, forceDisconnect: false });
+    }
+  } catch (error) { alert("Errore Bluetooth: " + error.message); }
+}
+
+async function disconnectBLE(fromRemote = false) {
+  if (!fromRemote && rxCharacteristic) await sendBLE("DISCONNECT");
+  if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+  onBLEDisconnected();
+}
+
+function onBLEDisconnected() {
+  if (useCloud && connectedWallKey) db.ref('locks/' + connectedWallKey).remove();
+  connectedWallKey = null; rxCharacteristic = null; routeLoadedOnESP = false;
+  document.getElementById('bleStatus').innerText = 'BLE Disconnesso';
+  document.getElementById('bleStatus').classList.remove('connected');
+  document.getElementById('btnConnectBLE').style.display = 'inline-block';
+  document.getElementById('btnDisconnectBLE').style.display = 'none';
+}
+
+async function sendBLE(cmd) {
+  console.log("[TX -> ESP32]", cmd);
+  if (!rxCharacteristic) return;
+  try { await rxCharacteristic.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (e) {}
+}
+// === FINE BLOCCO 7 ===
+
+
+
+
+// === INIZIO BLOCCO 8 ===
+let authMode = 'login';
+
+window.onload = () => {
+  checkAuth();
+
+  if (useCloud) {
+    db.ref('routes').on('value', snap => {
+      const val = snap.val();
+      routesData = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
+      renderRoutes();
+    });
+    db.ref('walls').on('value', snap => {
+      if (snap.val()) {
+        wallsConfig = snap.val();
+        if (!wallsConfig.SX) wallsConfig.SX = { img: '', holds: [] };
+        if (!wallsConfig.DX) wallsConfig.DX = { img: '', holds: [] };
+        loadWallImage('create'); loadWallImage('map');
+      }
+    });
+    db.ref('locks').on('value', snap => {
+      wallLocks = snap.val() || { SX: null, DX: null };
+      updateLocksUI();
+      if (connectedWallKey && wallLocks[connectedWallKey] && wallLocks[connectedWallKey].forceDisconnect) {
+        alert("⚠️ Il Gestore ha scollegato la parete.");
+        disconnectBLE();
+      }
+    });
+  } else {
+    routesData = JSON.parse(localStorage.getItem('vb_routes') || '[]');
+    wallsConfig = JSON.parse(localStorage.getItem('vb_walls') || '{"SX":{"img":"","holds":[]},"DX":{"img":"","holds":[]}}');
+    renderRoutes(); loadWallImage('create'); loadWallImage('map');
+  }
+  updateDraftUI();
+};
+// === FINE BLOCCO 8 ===
+
+// === INIZIO BLOCCO 9 ===
+function checkAuth() {
+  const savedUser = localStorage.getItem('vb_user');
+  if (!savedUser || savedUser === 'Ospite') {
+    document.getElementById('authOverlay').style.display = 'flex';
+  } else {
+    currentUser = savedUser;
+    document.getElementById('authOverlay').style.display = 'none';
+    updateUserUI();
+  }
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('tabRegBtn').className = mode === 'register' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('authSubmitBtn').innerText = mode === 'login' ? '🔑 ENTRA NELL\'APP' : '📝 REGISTRA E ENTRA';
+}
+
+async function submitAuth() {
+  const rawName = document.getElementById('authUsername').value.trim();
+  const pass = document.getElementById('authPassword').value.trim();
+  if (!rawName || !pass) { alert("Inserisci sia il Nome Utente che la Password!"); return; }
+  const key = rawName.toLowerCase();
+
+  if (useCloud) {
+    const snap = await db.ref('users/' + key).once('value');
+    const existing = snap.val();
+    if (authMode === 'register') {
+      if (existing) { alert("❌ Nome già registrato! Scegline un altro o fai Accedi."); return; }
+      await db.ref('users/' + key).set({ displayName: rawName, password: pass });
+    } else {
+      if (!existing) { alert("❌ Utente non trovato. Premi 'Nuovo Utente' per registrarti."); return; }
+      if (existing.password !== pass) { alert("❌ Password errata!"); return; }
+    }
+    currentUser = existing ? existing.displayName : rawName;
+  } else {
+    const users = JSON.parse(localStorage.getItem('vb_users') || '{}');
+    if (authMode === 'register') {
+      if (users[key]) { alert("❌ Nome utente già esistente!"); return; }
+      users[key] = { displayName: rawName, password: pass };
+      localStorage.setItem('vb_users', JSON.stringify(users));
+    } else {
+      if (!users[key]) { alert("❌ Utente non trovato. Premi 'Nuovo Utente' per registrarti."); return; }
+      if (users[key].password !== pass) { alert("❌ Password errata!"); return; }
+    }
+    currentUser = users[key].displayName;
+  }
+
+  localStorage.setItem('vb_user', currentUser);
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authOverlay').style.display = 'none';
+  updateUserUI(); renderRoutes();
+}
+// === FINE BLOCCO 9 ===
+
+// === INIZIO BLOCCO 10 ===
+function logoutUser() {
+  if (connectedWallKey) disconnectBLE();
+  localStorage.removeItem('vb_user');
+  currentUser = 'Ospite';
+  isAdmin = false;
+  const rndTab = document.getElementById('tabRandomBtn');
+  if (rndTab) rndTab.style.display = 'none';
+  document.getElementById('authOverlay').style.display = 'flex';
+}
+
+function promptUsername() {
+  switchTab('admin');
+}
+
+function updateUserUI() {
+  document.getElementById('userDisplay').innerText = "Utente: " + currentUser;
+  const adminUsr = document.getElementById('adminLoggedUser');
+  if (adminUsr) adminUsr.innerText = currentUser;
+  document.getElementById('routeAuthor').value = currentUser;
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const targetPage = document.getElementById('page-' + tabId);
+  if (targetPage) targetPage.classList.add('active');
+
+  if (btn && btn.classList) {
+    btn.classList.add('active');
+  } else {
+    const autoBtn = document.querySelector(`.nav-tab[onclick*="'${tabId}'"]`);
+    if (autoBtn) autoBtn.classList.add('active');
+  }
+
+  if (tabId === 'create') { loadWallImage('create'); enablePinchZoom('createWallScroll', 'createWallWrapper', 'create'); }
+  if (tabId === 'admin') { loadWallImage('map'); enablePinchZoom('mapWallScroll', 'mapWallWrapper', 'map'); }
+}
+
+function resetPinchZoom(context) {
+  zoomLevels[context] = 100;
+  const el = document.getElementById(context + 'WallWrapper');
+  if (el) el.style.width = '100%';
+}
+
+function enablePinchZoom(scrollId, wrapperId, contextKey) {
+  const scroller = document.getElementById(scrollId);
+  const wrapper = document.getElementById(wrapperId);
+  if (!scroller || !wrapper || wrapper.dataset.pinchReady) return;
+  wrapper.dataset.pinchReady = "1";
+
+  let initialDist = 0, startZoom = 100, normX = 0, normY = 0;
+
+  wrapper.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      initialDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      startZoom = zoomLevels[contextKey] || 100;
+      const rect = scroller.getBoundingClientRect();
+      const midX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+      const midY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+      normX = (scroller.scrollLeft + midX) / startZoom;
+      normY = (scroller.scrollTop + midY) / startZoom;
+    }
+  }, { passive: true });
+
+  wrapper.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && initialDist > 0) {
+      e.preventDefault();
+      const curDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const newZoom = Math.min(450, Math.max(100, Math.round(startZoom * (curDist / initialDist))));
+      zoomLevels[contextKey] = newZoom;
+      wrapper.style.width = newZoom + '%';
+
+      const rect = scroller.getBoundingClientRect();
+      const midX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+      const midY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+      scroller.scrollLeft = Math.max(0, normX * newZoom - midX);
+      scroller.scrollTop = Math.max(0, normY * newZoom - midY);
+    }
+  }, { passive: false });
+}
+// === FINE BLOCCO 10 ===
+
+
+
+
+
+
+// === INIZIO BLOCCO 11 ===
+const BOULDER_GRADES = ["Bianco", "Blu", "Verde", "Giallo", "Rosso", "Nero"];
+
+function getPersonalData() {
+  const key = 'vb_personal_' + (currentUser || 'Ospite').toLowerCase();
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '{"fav":[],"todo":[]}');
+    return { fav: parsed.fav || [], todo: parsed.todo || [] };
+  } catch (e) {
+    return { fav: [], todo: [] };
+  }
+}
+
+function savePersonalData(data) {
+  const key = 'vb_personal_' + (currentUser || 'Ospite').toLowerCase();
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function togglePersonalTag(routeId, listType, event) {
+  if (event) event.stopPropagation();
+  const data = getPersonalData();
+  const arr = data[listType];
+  const idx = arr.indexOf(routeId);
+  if (idx === -1) arr.push(routeId);
+  else arr.splice(idx, 1);
+  savePersonalData(data);
+  updateActivePersonalButtons();
+  renderRoutes();
+}
+
+function toggleActivePersonal(listType) {
+  if (!activeRoute || activeRoute.isRandomDraft) return;
+  togglePersonalTag(activeRoute.id, listType);
+}
+
+function updateActivePersonalButtons() {
+  const favBtn = document.getElementById('activeFavBtn');
+  const todoBtn = document.getElementById('activeTodoBtn');
+  if (!favBtn || !todoBtn || !activeRoute) return;
+
+  if (activeRoute.isRandomDraft) {
+    favBtn.style.display = 'none';
+    todoBtn.style.display = 'none';
+    return;
+  }
+  favBtn.style.display = 'flex';
+  todoBtn.style.display = 'flex';
+
+  const pData = getPersonalData();
+  const isFav = pData.fav.includes(activeRoute.id);
+  const isTodo = pData.todo.includes(activeRoute.id);
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span>&nbsp;Preferito`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span>&nbsp;Project`;
+}
+
+function onFilterContextChange() {
+  if (activeRoute) {
+    activeRoute = null;
+    currentStep = 0;
+    routeLoadedOnESP = false;
+    document.getElementById('playerCard').style.display = 'none';
+  }
+  renderRoutes();
+}
+
+function getBoulderStyle(grade) {
+  switch (grade) {
+    case 'Bianco': return 'background:#ffffff; color:#000000; border-left:8px solid #bdbdbd;';
+    case 'Blu':    return 'background:#1565c0; color:#ffffff; border-left:8px solid #64b5f6;';
+    case 'Verde':  return 'background:#2e7d32; color:#ffffff; border-left:8px solid #81c784;';
+    case 'Giallo': return 'background:#fbc02d; color:#000000; border-left:8px solid #fff59d;';
+    case 'Rosso':  return 'background:#c62828; color:#ffffff; border-left:8px solid #ef9a9a;';
+    case 'Nero':   return 'background:#111111; color:#ffffff; border:2px solid #9c27b0; border-left:8px solid #9c27b0;';
+    default:       return '';
+  }
+}
+
+function renderRoutes() {
+  const wall = document.getElementById('wallSelect').value;
+  const type = document.getElementById('typeFilter').value;
+  const pFilter = document.getElementById('personalListFilter').value;
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const pData = getPersonalData();
+
+  let filtered = routesData.filter(r => r.wall === wall && r.type === type);
+  if (activeRoute) filtered = filtered.filter(r => r.id !== activeRoute.id);
+
+  if (pFilter === 'fav') filtered = filtered.filter(r => pData.fav.includes(r.id));
+  else if (pFilter === 'todo') filtered = filtered.filter(r => pData.todo.includes(r.id));
+
+  if (search) {
+    filtered = filtered.filter(r => {
+      const totalHolds = r.type === 'boulder'
+        ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
+        : r.hands.length;
+      const allProps = [
+        r.name, r.grade, r.author,
+        r.angle ? (r.angle + '° ' + r.angle) : '',
+        r.startHand, r.wall, r.type, r.date,
+        totalHolds + ' prese',
+        (r.feet && r.feet.length > 0) ? 'piedi' : '',
+        r.rating ? r.rating.toFixed(1) : ''
+      ].join(' ').toLowerCase();
+      return allProps.includes(search);
+    });
+  }
+
+  filtered.sort((a, b) => {
+    const orderArr = type === 'boulder' ? BOULDER_GRADES : GRADES_ORDER;
+    const idxA = orderArr.indexOf(a.grade);
+    const idxB = orderArr.indexOf(b.grade);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    return a.grade.localeCompare(b.grade);
+  });
+
+  const list = document.getElementById('routesList');
+  list.innerHTML = filtered.length === 0 ? '<div class="card" style="text-align:center;color:#888">Nessun percorso trovato in questa lista.</div>' : '';
+
+  filtered.forEach(r => {
+    const canEdit = isAdmin || (r.author && r.author.toLowerCase() === currentUser.toLowerCase());
+    const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
+    const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
+    const totalHolds = r.type === 'boulder'
+      ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
+      : r.hands.length;
+    const cardStyle = r.type === 'boulder' ? getBoulderStyle(r.grade) : '';
+    const isFav = pData.fav.includes(r.id);
+    const isTodo = pData.todo.includes(r.id);
+
+    const div = document.createElement('div');
+    div.className = 'route-item';
+    if (cardStyle) div.style.cssText = cardStyle;
+    div.innerHTML = `
+      <div class="route-header">
+        <span>${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}</span>
+        <span class="badge" style="background:rgba(0,0,0,0.45); color:#fff;">${r.grade}</span>
+      </div>
+      <div class="route-meta">👤 ${r.author || 'Anonimo'} | 📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
+      <div style="display:grid; grid-template-columns: 1.1fr 2fr; gap:6px; margin-top:8px;">
+        <button class="btn btn-dark btn-sm" style="width:100%; height:100%; margin:0; font-size:0.95rem;" onclick="selectRoute('${r.id}')">🧗 Seleziona</button>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr' : '1fr'}; gap:6px;">
+            <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="voteRoute('${r.id}')">⭐ Vota</button>
+            ${canEdit ? `<button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="editExistingRoute('${r.id}')">✏️</button>` : ''}
+          </div>
+          <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr 1fr' : '1fr 1fr'}; gap:6px;">
+            <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
+            <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
+            ${canEdit ? `<button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="deleteRoute('${r.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+// === FINE BLOCCO 11 ===
+
+
+
+
+
+
+
+// === INIZIO BLOCCO 12 ===
+function togglePreviewMap() {
+  const box = document.getElementById('previewWallBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  if (box.style.display === 'block' && activeRoute) {
+    renderPreviewDots(activeRoute.wall, 'previewWallImg', 'previewDotsLayer');
+  }
+}
+
+function renderPreviewDots(wallKey, imgId, layerId) {
+  const data = wallsConfig[wallKey] || { img: '', holds: [] };
+  document.getElementById(imgId).src = data.img || '';
+  const layer = document.getElementById(layerId);
+  layer.innerHTML = '';
+
+  (data.holds || []).forEach(h => {
+    const realLed = h.led;
+    if (activeRoute.type === 'boulder') {
+      const isStart = activeRoute.bStart && activeRoute.bStart.includes(realLed);
+      const isEnd   = activeRoute.bEnd && activeRoute.bEnd.includes(realLed);
+      const isMid   = activeRoute.hands.includes(realLed);
+      if (!isStart && !isEnd && !isMid) return;
+
+      const dot = document.createElement('div');
+      dot.className = 'hold-dot ' + (isStart ? 'sel-bstart' : (isEnd ? 'sel-bend' : 'sel-hand'));
+      dot.style.left = h.x + '%'; dot.style.top = h.y + '%';
+      dot.innerText = isStart ? 'S' : (isEnd ? 'F' : realLed);
+      layer.appendChild(dot);
+    } else {
+      const isHand = activeRoute.hands.includes(realLed);
+      const isFoot = activeRoute.feet && activeRoute.feet.includes(realLed);
+      if (!isHand && !isFoot) return;
+      const dot = document.createElement('div');
+      dot.className = 'hold-dot ' + (isHand ? 'sel-hand' : 'sel-foot');
+      dot.style.left = h.x + '%'; dot.style.top = h.y + '%';
+      dot.innerText = isHand ? (activeRoute.hands.indexOf(realLed) + 1) : 'P';
+      layer.appendChild(dot);
+    }
+  });
+}
+// === FINE BLOCCO 12 ===
+
+
+
+// === INIZIO BLOCCO 13 ===
+function getBoulderColorCode(grade) {
+  const map = { 'Bianco': 'W', 'Blu': 'B', 'Verde': 'G', 'Giallo': 'Y', 'Rosso': 'R', 'Nero': 'N' };
+  return map[grade] || 'W';
+}
+
+function updateProgressUI(done, total, finished = false) {
+  if (!total || total <= 0) return;
+  const pct = Math.min(100, Math.round((done / total) * 100));
+  const rem = Math.max(0, total - done);
+  const bar = document.getElementById('progressBarFill');
+  if (bar) { bar.style.width = pct + '%'; bar.innerText = pct + '%'; }
+  const ind = document.getElementById('stepIndicator');
+  if (finished) ind.innerText = `🎉 Circuito completato! (${total}/${total} prese)`;
+  else if (rem > 0) ind.innerText = `Accese ${done} di ${total} prese (Mancano ${rem} prese)`;
+  else ind.innerText = `ULTIMA SEQUENZA (${done}/${total})! L'ultima presa lampeggia.`;
+}
+
+function selectRoute(idOrObj) {
+  activeRoute = (idOrObj && typeof idOrObj === 'object') ? idOrObj : routesData.find(r => r.id === idOrObj);
+  if (!activeRoute) return;
+  currentStep = 0; routeLoadedOnESP = false;
+
+  const pCard = document.getElementById('playerCard');
+  pCard.style.display = 'block';
+  document.getElementById('previewWallBox').style.display = 'none';
+  document.getElementById('activeTitle').innerText = activeRoute.name;
+  document.getElementById('activeGrade').innerText = activeRoute.grade;
+
+  const btnSaveRnd = document.getElementById('btnSaveRandomRoute');
+  if (btnSaveRnd) btnSaveRnd.style.display = activeRoute.isRandomDraft ? 'block' : 'none';
+
+  const isBoulder = activeRoute.type === 'boulder';
+  const unitaNote = activeRoute.wall === 'UNITA' ? ' | ⚡ INTERRUTTORE UNIONE + VANZBOARD_SX' : '';
+  document.getElementById('activeMeta').innerText = `Inclinazione: ${activeRoute.angle || '?'}° | Autore: ${activeRoute.author}${unitaNote}`;
+
+  const startBanner = document.getElementById('activeStartHand');
+  const legendBox = document.getElementById('circuitLegendBox');
+  const progBox = document.getElementById('progressBarContainer');
+  const voiceBox = document.getElementById('voiceControlBox');
+  const btnPrev = document.getElementById('btnPrevStep');
+  const btnRestart = document.getElementById('btnRestartStep');
+  const btnStart = document.getElementById('btnStartStep');
+  const btnClear = document.getElementById('btnClearStep');
+
+  if (isBoulder) {
+    if (voiceActive) stopVoiceControl();
+    if (voiceBox) voiceBox.style.display = 'none';
+    pCard.style.cssText = 'display:block; ' + getBoulderStyle(activeRoute.grade);
+    startBanner.style.display = 'none';
+    legendBox.style.display = 'none';
+    progBox.style.display = 'none';
+    document.getElementById('feetToggleBox').style.display = 'none';
+
+    btnPrev.style.display = 'none';
+    btnRestart.style.display = 'none';
+    btnStart.classList.add('btn-full');
+    btnClear.classList.add('btn-full');
+    btnStart.innerText = '▶ ACCENDI BOULDER';
+
+    const totB = (activeRoute.bStart ? activeRoute.bStart.length : 0) + activeRoute.hands.length + (activeRoute.bEnd ? activeRoute.bEnd.length : 0);
+    document.getElementById('stepIndicator').innerText = `Totale prese Boulder: ${totB}`;
+  } else {
+    if (voiceBox) {
+      voiceBox.style.display = 'block';
+      loadVoiceKeywordUI();
+    }
+    pCard.style.cssText = 'display:block; border: 3px solid var(--success);';
+    if (activeRoute.startHand) {
+      startBanner.style.display = 'block';
+      startBanner.innerText = `🤚 PARTENZA CON MANO: ${activeRoute.startHand.toUpperCase()}`;
+    } else startBanner.style.display = 'none';
+
+    legendBox.style.display = 'flex';
+    progBox.style.display = 'block';
+    const hasFeet = Array.isArray(activeRoute.feet) && activeRoute.feet.length > 0;
+    document.getElementById('feetToggleBox').style.display = hasFeet ? 'block' : 'none';
+
+    btnPrev.style.display = 'flex';
+    btnRestart.style.display = 'flex';
+    btnStart.classList.remove('btn-full');
+    btnClear.classList.remove('btn-full');
+    btnStart.innerText = '▶ INIZIA / AVANTI';
+
+    document.getElementById('stepIndicator').innerText = `Pronto (${activeRoute.hands.length} movimenti). Premi INIZIA!`;
+    const bar = document.getElementById('progressBarFill');
+    if (bar) { bar.style.width = '0%'; bar.innerText = '0%'; }
+  }
+
+  updateActivePersonalButtons();
+  renderRoutes();
+  setTimeout(() => {
+    pCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 60);
+}
+
+async function nextStep() {
+  if (!activeRoute) return;
+
+  if (activeRoute.type === 'boulder') {
+    await sendBLE('p');
+    await new Promise(r => setTimeout(r, 150));
+    const col = getBoulderColorCode(activeRoute.grade);
+    const sList = (activeRoute.bStart || []).join('-');
+    const mList = (activeRoute.hands || []).join('-');
+    const eList = (activeRoute.bEnd || []).join('-');
+    await sendBLE(`B,${col},${sList},${mList},${eList}`);
+    return;
+  }
+
+  const useFeet = document.getElementById('useFeetCheckbox').checked;
+  if (!routeLoadedOnESP) {
+    await sendBLE('p');
+    await new Promise(r => setTimeout(r, 150));
+    if (useFeet && activeRoute.feet && activeRoute.feet.length > 0) {
+      await sendBLE('P,' + activeRoute.feet.join(','));
+      await new Promise(r => setTimeout(r, 150));
+    }
+    await sendBLE('C,' + activeRoute.hands.join(','));
+    routeLoadedOnESP = true;
+    updateProgressUI(Math.min(5, activeRoute.hands.length), activeRoute.hands.length);
+  } else {
+    await sendBLE('k');
+  }
+}
+
+async function prevStep() {
+  if (!activeRoute || activeRoute.type === 'boulder' || !routeLoadedOnESP) return;
+  await sendBLE('b');
+}
+// === FINE BLOCCO 13 ===
+
+
+
+
+
+
+// === INIZIO BLOCCO 14 ===
+let draftBStart = [], draftBEnd = [];
+
+function restartRoute() {
+  currentStep = 0; routeLoadedOnESP = false;
+  clearWall();
+  document.getElementById('stepIndicator').innerText = "Riavviato. Premi INIZIA!";
+}
+
+function clearWall() {
+  routeLoadedOnESP = false;
+  sendBLE('p');
+  const bar = document.getElementById('progressBarFill');
+  if (bar) { bar.style.width = '0%'; bar.innerText = '0%'; }
+}
+
+function voteRoute(id) {
+  const vote = parseInt(prompt("Voto da 1 a 5 stelle:"));
+  if (isNaN(vote) || vote < 1 || vote > 5) return;
+  const r = routesData.find(x => x.id === id);
+  const count = (r.votesCount || 0) + 1;
+  const newRating = (((r.rating || 0) * (count - 1)) + vote) / count;
+  if (useCloud) db.ref('routes/' + id).update({ rating: newRating, votesCount: count });
+  else { r.rating = newRating; r.votesCount = count; localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+}
+
+function deleteRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  const nome = r ? `"${r.name}"` : "questo percorso";
+  if (!confirm(`⚠️ Sei sicuro di voler eliminare definitivamente ${nome}?\nL'operazione non può essere annullata.`)) return;
+  if (useCloud) db.ref('routes/' + id).remove();
+  else { routesData = routesData.filter(item => item.id !== id); localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+}
+
+function editExistingRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  editingRouteId = id;
+  document.getElementById('createFormTitle').innerText = "✏️ Modifica: " + r.name;
+  document.getElementById('cancelEditBtn').style.display = 'block';
+  document.getElementById('createWall').value = r.wall;
+  document.getElementById('createType').value = r.type;
+  updateCreateModeUI();
+
+  document.getElementById('routeName').value = r.name;
+  document.getElementById('routeStartHand').value = r.startHand || 'Sinistra';
+  document.getElementById('routeGrade').value = r.grade;
+  document.getElementById('routeAngle').value = r.angle || '';
+  document.getElementById('routeAuthor').value = r.author || currentUser;
+
+  draftHands = [...(r.hands || [])];
+  draftFeet = [...(r.feet || [])];
+  draftBStart = [...(r.bStart || [])];
+  draftBEnd = [...(r.bEnd || [])];
+
+  editingHandIndex = -1; insertAtIndex = -1;
+  switchTab('create', document.querySelectorAll('.nav-tab'));
+  updateDraftUI();
+}
+// === FINE BLOCCO 14 ===
+
+
+
+
+// === INIZIO BLOCCO 15 ===
+let hideUnselectedNums = false;
+
+function toggleCreateNumbers() {
+  hideUnselectedNums = !hideUnselectedNums;
+  const wrap = document.getElementById('createWallWrapper');
+  const btn = document.getElementById('btnToggleHoldNums');
+  if (wrap) wrap.classList.toggle('hide-unselected', hideUnselectedNums);
+  if (btn) btn.innerText = hideUnselectedNums ? '👁️ Mostra Numeri' : '👁️ Nascondi Numeri';
+}
+
+function updateCreateModeUI() {
+  const isBoulder = document.getElementById('createType').value === 'boulder';
+  document.getElementById('circuitModeButtons').style.display = isBoulder ? 'none' : 'flex';
+  document.getElementById('boulderModeButtons').style.display = isBoulder ? 'grid' : 'none';
+  document.getElementById('circuitChipsSection').style.display = isBoulder ? 'none' : 'block';
+  document.getElementById('boulderChipsSection').style.display = isBoulder ? 'block' : 'none';
+  document.getElementById('startHandFieldBox').style.display = isBoulder ? 'none' : 'block';
+
+  const gradeSel = document.getElementById('routeGrade');
+  if (isBoulder) {
+    document.getElementById('gradeFieldLabel').innerText = 'Difficoltà Colore Boulder *';
+    gradeSel.innerHTML = BOULDER_GRADES.map(g => `<option value="${g}">${g}</option>`).join('');
+    setDrawMode('bstart');
+  } else {
+    document.getElementById('gradeFieldLabel').innerText = 'Grado *';
+    gradeSel.innerHTML = GRADES_ORDER.map(g => `<option value="${g}" ${g==='6A'?'selected':''}>${g}</option>`).join('');
+    setDrawMode('hand');
+  }
+  loadWallImage('create');
+}
+
+function setDrawMode(mode) {
+  drawMode = mode;
+  editingHandIndex = -1; insertAtIndex = -1;
+  document.getElementById('modeHandBtn').className = mode === 'hand' ? 'btn btn-danger' : 'btn btn-secondary';
+  document.getElementById('modeFootBtn').className = mode === 'foot' ? 'btn btn-info' : 'btn btn-secondary';
+  document.getElementById('modeBStartBtn').className = mode === 'bstart' ? 'btn btn-danger' : 'btn btn-dark';
+  document.getElementById('modeBMidBtn').className = mode === 'hand' ? 'btn btn-danger' : 'btn btn-dark';
+  document.getElementById('modeBEndBtn').className = mode === 'bend' ? 'btn btn-danger' : 'btn btn-dark';
+  updateDraftUI();
+}
+
+function loadWallImage(context) {
+  if (context === 'map') {
+    const wall = document.getElementById('mapWallSelect').value;
+    const data = wallsConfig[wall] || { img: '', holds: [] };
+    document.getElementById('mapWallImg').src = data.img || '';
+    const layer = document.getElementById('mapDotsLayer');
+    layer.innerHTML = '';
+    (data.holds || []).forEach(h => {
+      const dot = document.createElement('div');
+      dot.className = 'hold-dot';
+      dot.style.left = h.x + '%'; dot.style.top = h.y + '%'; dot.innerText = h.led;
+      dot.onclick = (e) => {
+        e.stopPropagation();
+        if (confirm(`Eliminare LED ${h.led}?`)) {
+          wallsConfig[wall].holds = wallsConfig[wall].holds.filter(item => item.led !== h.led);
+          loadWallImage('map');
+        }
+      };
+      layer.appendChild(dot);
+    });
+    return;
+  }
+
+  const wall = document.getElementById('createWall').value;
+  const isBoulder = document.getElementById('createType').value === 'boulder';
+  const visibleHands = isBoulder ? draftHands : draftHands.slice(-5);
+  renderCreateDots(wall, 'createWallImg', 'createDotsLayer', visibleHands);
+}
+
+function renderCreateDots(wallKey, imgId, layerId, visibleHands) {
+  const data = wallsConfig[wallKey] || { img: '', holds: [] };
+  document.getElementById(imgId).src = data.img || '';
+  const layer = document.getElementById(layerId);
+  layer.innerHTML = '';
+
+  (data.holds || []).forEach(h => {
+    const realLed = h.led;
+    const dot = document.createElement('div');
+    dot.className = 'hold-dot';
+    dot.style.left = h.x + '%'; dot.style.top = h.y + '%';
+    dot.innerText = realLed;
+    if (draftBStart.includes(realLed)) dot.classList.add('sel-bstart');
+    else if (draftBEnd.includes(realLed)) dot.classList.add('sel-bend');
+    else if (visibleHands.includes(realLed)) dot.classList.add('sel-hand');
+    else if (draftFeet.includes(realLed)) dot.classList.add('sel-foot');
+    dot.onclick = () => toggleHoldSelection(realLed);
+    layer.appendChild(dot);
+  });
+}
+// === FINE BLOCCO 15 ===
+
+
+
+
+// === INIZIO BLOCCO 16 ===
+function addManualHold() {
+  const input = document.getElementById('manualHoldInput');
+  const val = parseInt(input.value);
+  const wall = document.getElementById('createWall').value;
+  const maxLed = wall === 'UNITA' ? 555 : (wall === 'DX' ? 275 : 279);
+  if (isNaN(val) || val < 0 || val > maxLed) {
+    alert(`Inserisci un numero presa valido compreso tra 0 e ${maxLed}!`);
+    return;
+  }
+  toggleHoldSelection(val);
+  input.value = ''; input.focus();
+}
+
+function toggleHoldSelection(led) {
+  sendBLE('S,' + led);
+  const isBoulder = document.getElementById('createType').value === 'boulder';
+
+  if (editingHandIndex !== -1) {
+    draftHands[editingHandIndex] = led; editingHandIndex = -1;
+  } else if (insertAtIndex !== -1) {
+    draftHands.splice(insertAtIndex, 0, led); insertAtIndex = -1;
+  } else if (drawMode === 'bstart') {
+    draftBStart = draftBStart.includes(led) ? draftBStart.filter(x => x !== led) : [...draftBStart, led];
+  } else if (drawMode === 'bend') {
+    draftBEnd = draftBEnd.includes(led) ? draftBEnd.filter(x => x !== led) : [...draftBEnd, led];
+  } else if (drawMode === 'hand') {
+    if (isBoulder) {
+      draftHands = draftHands.includes(led) ? draftHands.filter(x => x !== led) : [...draftHands, led];
+    } else {
+      draftHands.push(led);
+    }
+  } else {
+    draftFeet = draftFeet.includes(led) ? draftFeet.filter(x => x !== led) : [...draftFeet, led];
+  }
+  updateDraftUI(); loadWallImage('create');
+}
+
+function selectHandForReplace(idx) { insertAtIndex = -1; editingHandIndex = (editingHandIndex === idx) ? -1 : idx; updateDraftUI(); }
+function selectInsertPoint(idx) { editingHandIndex = -1; insertAtIndex = (insertAtIndex === idx) ? -1 : idx; updateDraftUI(); }
+function removeHandAt(idx, e) { e.stopPropagation(); draftHands.splice(idx, 1); editingHandIndex = -1; insertAtIndex = -1; updateDraftUI(); loadWallImage('create'); }
+function removeFootLed(led) { draftFeet = draftFeet.filter(x => x !== led); updateDraftUI(); loadWallImage('create'); }
+function removeBStartLed(led) { draftBStart = draftBStart.filter(x => x !== led); updateDraftUI(); loadWallImage('create'); }
+function removeBEndLed(led) { draftBEnd = draftBEnd.filter(x => x !== led); updateDraftUI(); loadWallImage('create'); }
+
+function resetDraft() {
+  draftHands = []; draftFeet = []; draftBStart = []; draftBEnd = [];
+  editingHandIndex = -1; insertAtIndex = -1;
+  updateDraftUI(); loadWallImage('create');
+}
+
+function cancelEdit() {
+  editingRouteId = null;
+  document.getElementById('createFormTitle').innerText = "✏️ Traccia Nuovo Percorso";
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('routeName').value = '';
+  resetDraft();
+}
+// === FINE BLOCCO 16 ===
+
+
+
+// === INIZIO BLOCCO 17 ===
+function updateDraftUI() {
+  document.getElementById('handCount').innerText = draftHands.length;
+  document.getElementById('footCount').innerText = draftFeet.length;
+  document.getElementById('bStartCount').innerText = draftBStart.length;
+  document.getElementById('bMidCount').innerText = draftHands.length;
+  document.getElementById('bEndCount').innerText = draftBEnd.length;
+
+  const hBox = document.getElementById('handsChipsBox');
+  hBox.innerHTML = draftHands.length === 0 ? '<small style="color:#666">Nessuna presa selezionata</small>' : '';
+  draftHands.forEach((led, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'hold-chip' + (editingHandIndex === idx ? ' editing' : '');
+    chip.innerHTML = `${idx + 1}: LED ${led} <span class="del-x" onclick="removeHandAt(${idx}, event)">✕</span>`;
+    chip.onclick = () => selectHandForReplace(idx);
+    hBox.appendChild(chip);
+
+    if (idx < draftHands.length - 1) {
+      const plusBtn = document.createElement('span');
+      plusBtn.className = 'insert-plus' + (insertAtIndex === idx + 1 ? ' inserting' : '');
+      plusBtn.innerText = '+';
+      plusBtn.onclick = () => selectInsertPoint(idx + 1);
+      hBox.appendChild(plusBtn);
+    }
+  });
+
+  const fBox = document.getElementById('feetChipsBox');
+  fBox.innerHTML = draftFeet.length === 0 ? '<small style="color:#666">Nessun piede selezionato</small>' : '';
+  draftFeet.forEach(led => {
+    const chip = document.createElement('span');
+    chip.className = 'hold-chip'; chip.style.borderColor = 'var(--accent)';
+    chip.innerHTML = `LED ${led} <span class="del-x" onclick="removeFootLed(${led})">✕</span>`;
+    fBox.appendChild(chip);
+  });
+
+  const bsBox = document.getElementById('bStartChipsBox');
+  bsBox.innerHTML = draftBStart.length === 0 ? '<small style="color:#666">Nessuna presa START selezionata</small>' : '';
+  draftBStart.forEach(led => {
+    const c = document.createElement('span'); c.className = 'hold-chip'; c.style.borderColor = 'var(--success)';
+    c.innerHTML = `LED ${led} <span class="del-x" onclick="removeBStartLed(${led})">✕</span>`;
+    bsBox.appendChild(c);
+  });
+
+  const bmBox = document.getElementById('bMidChipsBox');
+  bmBox.innerHTML = draftHands.length === 0 ? '<small style="color:#666">Nessuna presa INTERMEDIA selezionata</small>' : '';
+  draftHands.forEach((led, idx) => {
+    const c = document.createElement('span'); c.className = 'hold-chip';
+    c.innerHTML = `LED ${led} <span class="del-x" onclick="removeHandAt(${idx}, event)">✕</span>`;
+    bmBox.appendChild(c);
+  });
+
+  const beBox = document.getElementById('bEndChipsBox');
+  beBox.innerHTML = draftBEnd.length === 0 ? '<small style="color:#666">Nessuna presa TOP selezionata</small>' : '';
+  draftBEnd.forEach(led => {
+    const c = document.createElement('span'); c.className = 'hold-chip'; c.style.borderColor = '#d500f9';
+    c.innerHTML = `LED ${led} <span class="del-x" onclick="removeBEndLed(${led})">✕</span>`;
+    beBox.appendChild(c);
+  });
+}
+
+function saveRoute() {
+  const name = document.getElementById('routeName').value.trim();
+  const type = document.getElementById('createType').value;
+  const grade = document.getElementById('routeGrade').value.trim();
+  const angleRaw = document.getElementById('routeAngle').value.trim();
+  const angle = parseInt(angleRaw);
+  const isBoulder = type === 'boulder';
+
+  if (!name) {
+    alert("⚠️ Campo obbligatorio mancante: inserisci il NOME del percorso!");
+    document.getElementById('routeName').focus();
+    return;
+  }
+  if (!grade) {
+    alert("⚠️ Campo obbligatorio mancante: seleziona la DIFFICOLTÀ!");
+    document.getElementById('routeGrade').focus();
+    return;
+  }
+  if (!angleRaw || isNaN(angle) || angle < 5 || angle > 15) {
+    alert("⚠️ Campo obbligatorio mancante o non valido: inserisci l'INCLINAZIONE PARETE (un numero da 5° a 15° max)!");
+    document.getElementById('routeAngle').focus();
+    return;
+  }
+
+  if (!isBoulder && draftHands.length === 0) {
+    alert("⚠️ Seleziona almeno una presa per le Mani!");
+    return;
+  }
+  if (isBoulder && (draftBStart.length + draftHands.length + draftBEnd.length) === 0) {
+    alert("⚠️ Seleziona almeno una presa per il Boulder!");
+    return;
+  }
+
+  const existing = editingRouteId ? routesData.find(x => x.id === editingRouteId) : null;
+  const routeObj = {
+    wall: document.getElementById('createWall').value,
+    type, name, grade,
+    startHand: isBoulder ? '' : document.getElementById('routeStartHand').value,
+    angle,
+    author: currentUser,
+    hands: draftHands,
+    feet: isBoulder ? [] : draftFeet,
+    bStart: isBoulder ? draftBStart : [],
+    bEnd: isBoulder ? draftBEnd : [],
+    rating: existing ? (existing.rating || 0) : 0,
+    votesCount: existing ? (existing.votesCount || 0) : 0,
+    date: new Date().toLocaleDateString('it-IT')
+  };
+
+  if (useCloud) {
+    if (editingRouteId) db.ref('routes/' + editingRouteId).update(routeObj);
+    else db.ref('routes').push(routeObj);
+  } else {
+    if (editingRouteId) {
+      const idx = routesData.findIndex(x => x.id === editingRouteId);
+      routesData[idx] = { id: editingRouteId, ...routeObj };
+    } else {
+      routeObj.id = 'loc_' + Date.now();
+      routesData.push(routeObj);
+    }
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
+  }
+
+  alert(editingRouteId ? "✅ Percorso aggiornato!" : "✅ Percorso salvato!");
+  cancelEdit();
+  switchTab('climb');
+}
+// === FINE BLOCCO 17 ===
+
+
+
+// === INIZIO BLOCCO 18A ===
+let swInterval = null, swElapsed = 0, swLastTime = 0;
+function swStart() {
+  if (swInterval) return;
+  swLastTime = Date.now();
+  swInterval = setInterval(() => {
+    swElapsed += Date.now() - swLastTime;
+    swLastTime = Date.now();
+    const mins = Math.floor(swElapsed / 60000);
+    const secs = Math.floor((swElapsed % 60000) / 1000);
+    const tenths = Math.floor((swElapsed % 1000) / 100);
+    document.getElementById('swDisplay').innerText =
+      String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+  }, 100);
+}
+function swStop() { clearInterval(swInterval); swInterval = null; }
+function swReset() { swStop(); swElapsed = 0; document.getElementById('swDisplay').innerText = '00:00.0'; }
+
+let cdInterval = null, cdRemainingSec = 120;
+function setCountdownPreset(m, s) {
+  document.getElementById('cdMinInput').value = m;
+  document.getElementById('cdSecInput').value = s;
+  cdReset();
+}
+function cdUpdateUI() {
+  const m = Math.floor(cdRemainingSec / 60);
+  const s = cdRemainingSec % 60;
+  document.getElementById('cdDisplay').innerText = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function cdReset() {
+  clearInterval(cdInterval); cdInterval = null;
+  const m = parseInt(document.getElementById('cdMinInput').value) || 0;
+  const s = parseInt(document.getElementById('cdSecInput').value) || 0;
+  cdRemainingSec = m * 60 + s;
+  cdUpdateUI();
+}
+function cdStop() { clearInterval(cdInterval); cdInterval = null; }
+function cdStart() {
+  if (cdInterval || cdRemainingSec <= 0) return;
+  cdInterval = setInterval(() => {
+    cdRemainingSec--;
+    cdUpdateUI();
+    if (cdRemainingSec <= 0) {
+      cdStop();
+      playAlarmSound();
+      alert("⏰ Tempo di recupero terminato! Tocca a te!");
+    }
+  }, 1000);
+}
+function playAlarmSound() {
+  try {
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 600]);
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.35, 0.7].forEach(offset => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+      gain.gain.setValueAtTime(0.5, ctx.currentTime + offset);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + 0.25);
+    });
+  } catch (e) {}
+}
+
+function generateRandomRoute() {
+  const wall = document.getElementById('rndWall').value;
+  const grade = document.getElementById('rndGrade').value.trim().toUpperCase();
+  const angle = parseInt(document.getElementById('rndAngle').value);
+  const targetLen = parseInt(document.getElementById('rndLength').value) || 15;
+  const maxDist = parseInt(document.getElementById('rndMaxDist').value) || 25;
+  const topRated = document.getElementById('rndTopRated').checked;
+
+  // 1. Obbligo inserimento grado
+  if (!grade) {
+    alert("⚠️ Seleziona obbligatoriamente la DIFFICOLTÀ TARGET prima di generare il circuito!");
+    document.getElementById('rndGrade').focus();
+    return;
+  }
+
+  // 2. Calcola il grado scelto + il grado immediatamente successivo (es. 6A -> 6A, 6B)
+  const targetIdx = GRADES_ORDER.indexOf(grade);
+  const allowedGrades = [grade];
+  if (targetIdx !== -1 && targetIdx < GRADES_ORDER.length - 1) allowedGrades.push(GRADES_ORDER[targetIdx + 1]);
+
+  let pool = routesData.filter(r => {
+    if (r.wall !== wall || r.type !== 'circuito') return false;
+    const cleanG = (r.grade || '').replace('+', '').toUpperCase();
+    return allowedGrades.includes(cleanG);
+  });
+
+  if (!isNaN(angle)) {
+    const anglePool = pool.filter(r => Math.abs((r.angle || 0) - angle) <= 5);
+    if (anglePool.length > 0) pool = anglePool;
+  }
+  if (topRated) {
+    const best = pool.filter(r => (r.rating || 0) >= 3.5);
+    if (best.length > 0) pool = best;
+  }
+
+  if (pool.length === 0) {
+    alert(`Nessun circuito trovato nei gradi ${allowedGrades.join(', ')} su questa parete! Salva prima almeno un circuito.`);
+    return;
+  }
+
+  const holdsMap = {};
+  const wallHolds = (wallsConfig[wall] && wallsConfig[wall].holds) ? wallsConfig[wall].holds : [];
+  wallHolds.forEach(h => holdsMap[h.led] = h);
+
+  // 3. Costruisce la mappa delle sequenze reali (dando peso doppio al grado esatto scelto)
+  const transitions = {};
+  const startHolds = [];
+  const allValidHoldsSet = new Set();
+
+  pool.forEach(r => {
+    if (!r.hands || r.hands.length === 0) return;
+    const cleanG = (r.grade || '').replace('+', '').toUpperCase();
+    const weight = (cleanG === grade) ? 2 : 1;
+
+    for (let w = 0; w < weight; w++) startHolds.push(r.hands[0]);
+
+    for (let i = 0; i < r.hands.length; i++) {
+      const cur = r.hands[i];
+      allValidHoldsSet.add(cur);
+      if (!transitions[cur]) transitions[cur] = [];
+      if (i < r.hands.length - 1) {
+        for (let w = 0; w < weight; w++) transitions[cur].push(r.hands[i + 1]);
+      }
+    }
+  });
+
+  const allValidHolds = [...allValidHoldsSet];
+  if (allValidHolds.length < 2) {
+    alert("Servono almeno 2 prese diverse nei circuiti salvati di questi gradi.");
+    return;
+  }
+
+  // Vieta più di 2 prese uguali consecutive (es. A, A -> vieta A)
+  const isAllowedNext = (seq, candidate) => {
+    const n = seq.length;
+    if (n >= 2 && seq[n - 1] === candidate && seq[n - 2] === candidate) {
+      return false;
+    }
+    return true;
+  };
+
+  let generated = [startHolds[Math.floor(Math.random() * startHolds.length)]];
+
+  while (generated.length < targetLen) {
+    const lastLed = generated[generated.length - 1];
+    const lastCoord = holdsMap[lastLed];
+
+    // Priorità 1: sequenze reali già tracciate dopo lastLed nei gradi compatibili
+    let realNext = (transitions[lastLed] || []).filter(led => isAllowedNext(generated, led));
+
+    // Priorità 2: prese vicine entro maxDist
+    if (realNext.length === 0) {
+      realNext = allValidHolds.filter(led => {
+        if (!isAllowedNext(generated, led)) return false;
+        if (!lastCoord || !holdsMap[led]) return true;
+        return Math.hypot(holdsMap[led].x - lastCoord.x, holdsMap[led].y - lastCoord.y) <= maxDist;
+      });
+    }
+
+    // Fallback: qualsiasi altra presa valida che rispetti la regola max 2 consecutive
+    if (realNext.length === 0) {
+      realNext = allValidHolds.filter(led => isAllowedNext(generated, led));
+    }
+
+    generated.push(realNext[Math.floor(Math.random() * realNext.length)]);
+  }
+
+  const draftRandom = {
+    id: 'rnd_' + Date.now(),
+    isRandomDraft: true,
+    wall,
+    type: 'circuito',
+    name: '🎲 Prova Random (' + grade + ')',
+    grade: grade,
+    startHand: 'Sinistra',
+    angle: !isNaN(angle) ? angle : '',
+    author: currentUser,
+    hands: generated,
+    feet: []
+  };
+
+  document.getElementById('wallSelect').value = wall;
+  document.getElementById('typeFilter').value = 'circuito';
+  switchTab('climb');
+  selectRoute(draftRandom);
+}
+
+function promoteRandomToSave() {
+  if (!activeRoute) return;
+  editingRouteId = null;
+  document.getElementById('createFormTitle').innerText = "💾 Salva Circuito Random";
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('createWall').value = activeRoute.wall;
+  document.getElementById('createType').value = 'circuito';
+  updateCreateModeUI();
+
+  document.getElementById('routeName').value = '';
+  document.getElementById('routeStartHand').value = 'Sinistra';
+  if (GRADES_ORDER.includes(activeRoute.grade)) document.getElementById('routeGrade').value = activeRoute.grade;
+  document.getElementById('routeAngle').value = activeRoute.angle || '';
+  document.getElementById('routeAuthor').value = currentUser;
+
+  draftHands = [...activeRoute.hands];
+  draftFeet = [];
+  draftBStart = []; draftBEnd = [];
+  editingHandIndex = -1; insertAtIndex = -1;
+
+  switchTab('create');
+  updateDraftUI();
+  alert("Compila Nome, Mano di partenza, Grado e Inclinazione (5°-15°), poi premi SALVA PERCORSO SUL SERVER!");
+}
+// === FINE BLOCCO 18A ===
+
+
+
+
+
+
+// === INIZIO BLOCCO 18B ===
+let adminPasswordSaved = localStorage.getItem('vb_admin_pass') || "Monkeys";
+if (useCloud) {
+  db.ref('config/adminPassword').on('value', snap => {
+    if (snap.val()) {
+      adminPasswordSaved = snap.val();
+      localStorage.setItem('vb_admin_pass', adminPasswordSaved);
+    }
+  });
+}
+
+function toggleAdmin() {
+  const rndTab = document.getElementById('tabRandomBtn');
+  const secretTools = document.getElementById('adminSecretTools');
+  if (isAdmin) {
+    isAdmin = false;
+    document.getElementById('adminBadge').style.display = 'none';
+    document.getElementById('mapperCard').style.display = 'none';
+    if (secretTools) secretTools.style.display = 'none';
+    if (rndTab) rndTab.style.display = 'none';
+    renderRoutes(); return;
+  }
+  if (document.getElementById('adminPassInput').value === adminPasswordSaved) {
+    isAdmin = true;
+    document.getElementById('adminBadge').style.display = 'block';
+    document.getElementById('mapperCard').style.display = 'block';
+    if (secretTools) secretTools.style.display = 'block';
+    if (rndTab) rndTab.style.display = 'block';
+    document.getElementById('adminPassInput').value = '';
+    loadWallImage('map'); updateLocksUI(); renderAdminUsersList(); renderRoutes();
+  } else alert("Password errata!");
+}
+
+async function changeAdminPassword() {
+  const oldP = document.getElementById('oldAdminPassInput').value;
+  const newP = document.getElementById('newAdminPassInput').value.trim();
+  if (oldP !== adminPasswordSaved) {
+    alert("❌ La password attuale inserita non è corretta!");
+    return;
+  }
+  if (newP.length < 4) {
+    alert("⚠️ La nuova password deve avere almeno 4 caratteri.");
+    return;
+  }
+  adminPasswordSaved = newP;
+  localStorage.setItem('vb_admin_pass', newP);
+  if (useCloud) {
+    await db.ref('config/adminPassword').set(newP);
+  }
+  document.getElementById('oldAdminPassInput').value = '';
+  document.getElementById('newAdminPassInput').value = '';
+  alert("✅ Password Gestore aggiornata con successo!");
+}
+
+async function renderAdminUsersList() {
+  const box = document.getElementById('adminUsersListBox');
+  if (!box) return;
+  let usersMap = {};
+
+  if (useCloud) {
+    const snap = await db.ref('users').once('value');
+    usersMap = snap.val() || {};
+  } else {
+    usersMap = JSON.parse(localStorage.getItem('vb_users') || '{}');
+  }
+
+  routesData.forEach(r => {
+    if (r.author) {
+      const k = r.author.toLowerCase();
+      if (!usersMap[k]) usersMap[k] = { displayName: r.author, password: '' };
+    }
+  });
+
+  const keys = Object.keys(usersMap);
+  if (keys.length === 0) {
+    box.innerHTML = '<small style="color:#888">Nessun utente registrato.</small>';
+    return;
+  }
+
+  box.innerHTML = '';
+  keys.forEach(k => {
+    const uName = usersMap[k].displayName || k;
+    const countRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === k).length;
+    const row = document.createElement('div');
+    row.style.cssText = 'background:#252525; padding:8px 10px; border-radius:6px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px;';
+    row.innerHTML = `
+      <span style="font-size:0.9rem;">👤 <b>${uName}</b> <small style="color:#aaa">(${countRoutes} percorsi)</small></span>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-dark btn-sm" onclick="adminRenameUser('${k}', '${uName.replace(/'/g, "\\'")}')">✏️ Rinomina</button>
+        <button class="btn btn-dark btn-sm" onclick="adminDeleteUser('${k}', '${uName.replace(/'/g, "\\'")}')">🗑️</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+async function adminRenameUser(oldKey, oldDisplayName) {
+  const newName = prompt(`Nuovo nome per l'utente "${oldDisplayName}":`, oldDisplayName);
+  if (!newName || !newName.trim() || newName.trim() === oldDisplayName) return;
+  const cleanNew = newName.trim();
+  const newKey = cleanNew.toLowerCase();
+
+  if (useCloud) {
+    const snap = await db.ref('users/' + oldKey).once('value');
+    const uData = snap.val() || { password: '' };
+    if (newKey !== oldKey) {
+      const checkNew = await db.ref('users/' + newKey).once('value');
+      if (checkNew.val()) { alert("❌ Esiste già un utente con questo nome!"); return; }
+      await db.ref('users/' + newKey).set({ displayName: cleanNew, password: uData.password || '' });
+      await db.ref('users/' + oldKey).remove();
+    } else {
+      await db.ref('users/' + oldKey).update({ displayName: cleanNew });
+    }
+    for (const r of routesData) {
+      if (r.author && r.author.toLowerCase() === oldKey) {
+        await db.ref('routes/' + r.id).update({ author: cleanNew });
+      }
+    }
+  } else {
+    const users = JSON.parse(localStorage.getItem('vb_users') || '{}');
+    if (newKey !== oldKey && users[newKey]) { alert("❌ Esiste già un utente con questo nome!"); return; }
+    const pass = users[oldKey] ? users[oldKey].password : '';
+    delete users[oldKey];
+    users[newKey] = { displayName: cleanNew, password: pass };
+    localStorage.setItem('vb_users', JSON.stringify(users));
+
+    routesData.forEach(r => {
+      if (r.author && r.author.toLowerCase() === oldKey) r.author = cleanNew;
+    });
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
+  }
+
+  if (currentUser.toLowerCase() === oldKey) {
+    currentUser = cleanNew;
+    localStorage.setItem('vb_user', cleanNew);
+    updateUserUI();
+  }
+  alert(`✅ Utente rinominato in "${cleanNew}" e tutti i suoi percorsi aggiornati!`);
+  renderAdminUsersList();
+}
+
+async function adminDeleteUser(userKey, userDisplayName) {
+  const userRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === userKey);
+  let targetAuthor = null;
+
+  if (userRoutes.length > 0) {
+    const dest = prompt(
+      `L'utente "${userDisplayName}" ha ${userRoutes.length} circuiti/boulder salvati.\n` +
+      `Scrivi il NOME dell'utente a cui vuoi trasferirli prima di eliminare "${userDisplayName}" (oppure lascia vuoto per eliminarli insieme all'utente):`
+    );
+    if (dest === null) return;
+    targetAuthor = dest.trim();
+  } else {
+    if (!confirm(`⚠️ Eliminare definitivamente l'utente "${userDisplayName}"?`)) return;
+  }
+
+  if (useCloud) {
+    await db.ref('users/' + userKey).remove();
+    for (const r of userRoutes) {
+      if (targetAuthor) await db.ref('routes/' + r.id).update({ author: targetAuthor });
+      else await db.ref('routes/' + r.id).remove();
+    }
+  } else {
+    const users = JSON.parse(localStorage.getItem('vb_users') || '{}');
+    delete users[userKey];
+    localStorage.setItem('vb_users', JSON.stringify(users));
+
+    if (targetAuthor) {
+      routesData.forEach(r => {
+        if (r.author && r.author.toLowerCase() === userKey) r.author = targetAuthor;
+      });
+    } else {
+      routesData = routesData.filter(r => !r.author || r.author.toLowerCase() !== userKey);
+    }
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
+  }
+
+  alert(targetAuthor
+    ? `✅ Utente "${userDisplayName}" eliminato e percorsi trasferiti a "${targetAuthor}"!`
+    : `✅ Utente "${userDisplayName}" eliminato!`);
+  renderAdminUsersList();
+}
+function updateLocksUI() {
+  const sxUser = wallLocks.SX ? wallLocks.SX.user : 'Libera';
+  const dxUser = wallLocks.DX ? wallLocks.DX.user : 'Libera';
+  const adminStatus = document.getElementById('adminLocksStatus');
+  if (adminStatus) adminStatus.innerHTML = `Parete SX: <b>${sxUser}</b> | Parete DX: <b>${dxUser}</b>`;
+  const alertBox = document.getElementById('wallLockAlert');
+  if (alertBox) {
+    let msgs = [];
+    if (wallLocks.SX) msgs.push(`🔒 Parete SX occupata da <b>${wallLocks.SX.user}</b>`);
+    if (wallLocks.DX) msgs.push(`🔒 Parete DX occupata da <b>${wallLocks.DX.user}</b>`);
+    alertBox.style.display = msgs.length > 0 ? 'block' : 'none';
+    alertBox.innerHTML = msgs.join('<br>');
+  }
+}
+
+function adminForceUnlock(wall) {
+  if (connectedWallKey === wall) disconnectBLE();
+  if (useCloud) {
+    db.ref('locks/' + wall).update({ forceDisconnect: true });
+    setTimeout(() => db.ref('locks/' + wall).remove(), 1500);
+  }
+  alert("🔓 Comando di disconnessione inviato alla Parete " + wall);
+}
+
+function uploadWallPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const wall = document.getElementById('mapWallSelect').value;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 800;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (!wallsConfig[wall]) wallsConfig[wall] = { img: '', holds: [] };
+      wallsConfig[wall].img = canvas.toDataURL('image/jpeg', 0.7);
+      loadWallImage('map');
+      alert("📷 Foto caricata! Ora mappa le prese e poi premi SALVA FOTO E MAPPATURA.");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function addHoldPoint(event) {
+  const wall = document.getElementById('mapWallSelect').value;
+  if (!wallsConfig[wall] || !wallsConfig[wall].img) { alert("Carica prima la foto!"); return; }
+  const rect = event.target.getBoundingClientRect();
+  const x = +(((event.clientX - rect.left) / rect.width) * 100).toFixed(2);
+  const y = +(((event.clientY - rect.top) / rect.height) * 100).toFixed(2);
+  const ledInput = document.getElementById('nextLedNumber');
+  const led = parseInt(ledInput.value) || 0;
+  wallsConfig[wall].holds = (wallsConfig[wall].holds || []).filter(h => h.led !== led);
+  wallsConfig[wall].holds.push({ led, x, y });
+  ledInput.value = led + 1; loadWallImage('map');
+}
+
+function testSingleLed() { sendBLE('S,' + parseInt(document.getElementById('nextLedNumber').value)); }
+
+function saveWallConfig() {
+  try {
+    if (useCloud) db.ref('walls').set(wallsConfig);
+    else localStorage.setItem('vb_walls', JSON.stringify(wallsConfig));
+    loadWallImage('create');
+    alert("✅ Foto e mappatura prese salvate con successo!");
+  } catch (err) { alert("Errore salvataggio: " + err.message); }
+}
+</script>
+</body>
+</html>
+<!-- === FINE BLOCCO 18B === -->
