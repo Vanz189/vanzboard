@@ -2090,6 +2090,7 @@ function saveWallConfig() {
     alert("✅ Foto e mappatura prese salvate con successo!");
   } catch (err) { alert("Errore salvataggio: " + err.message); }
 }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
