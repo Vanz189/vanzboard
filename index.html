@@ -11,11 +11,6 @@
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="manifest" href="manifest.json">
-<script>
-  const fbBase = "https:" + "//://gstatic.com";
-  document.write('<scr' + 'ipt src="' + fbBase + 'firebase-app-compat.js"></scr' + 'ipt>');
-  document.write('<scr' + 'ipt src="' + fbBase + 'firebase-database-compat.js"></scr' + 'ipt>');
-</script>
 <title>VANZBOARD - Climbing LED</title>
 <style>
   :root {
@@ -31,6 +26,7 @@
   .container { max-width: 800px; margin: 0 auto; padding: 15px; }
   .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #2c2c2c; }
 <!-- === FINE BLOCCO 1 === -->
+
 
 
 
@@ -510,7 +506,7 @@
 const firebaseConfig = {
   apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
   authDomain: "://firebaseapp.com",
-  databaseURL: "https://firebasedatabase.app",
+  databaseURL: "https:" + "//vanzboard-monkeys-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "vanzboard-monkeys",
   storageBucket: "vanzboard-monkeys.firebasestorage.app",
   messagingSenderId: "495996088035",
@@ -518,11 +514,6 @@ const firebaseConfig = {
 };
 
 let db = null, useCloud = false;
-try {
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  useCloud = true;
-} catch (e) { console.error("Errore Firebase:", e); }
 
 let currentUser = localStorage.getItem('vb_user') || 'Ospite';
 let isAdmin = false, routesData = [];
@@ -538,7 +529,38 @@ const GRADES_ORDER = [
   "4A","4B","4C","5A","5B","5C","6A","6B","6C",
   "7A","7B","7C","8A","8B","8C","9A","9B","9C"
 ];
+
+function startFirebaseCloud() {
+  const base = "https:" + "//://gstatic.com";
+  const s1 = document.createElement('script');
+  s1.src = base + "firebase-app-compat.js";
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = base + "firebase-database-compat.js";
+    s2.onload = () => {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        useCloud = true;
+        console.log("✅ Firebase Cloud Connesso!");
+        if (typeof initAppData === 'function') initAppData();
+        if (typeof adminPasswordSaved !== 'undefined') {
+          db.ref('config/adminPassword').on('value', snap => {
+            if (snap.val()) {
+              adminPasswordSaved = snap.val();
+              localStorage.setItem('vb_admin_pass', adminPasswordSaved);
+            }
+          });
+        }
+      } catch (e) { console.error("Errore Init Firebase:", e); }
+    };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+startFirebaseCloud();
 // === FINE BLOCCO 6 ===
+
 
 
 
