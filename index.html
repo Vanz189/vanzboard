@@ -1769,7 +1769,9 @@ function promoteRandomToSave() {
 
 
 // === INIZIO BLOCCO 16 ===
+let draftBStart = [];
 let draftBMid = [];
+let draftBEnd = [];
 const BOULDER_COLOR_CODES = {
   "Bianco": "W", "Blu": "B", "Verde": "G",
   "Giallo": "Y", "Rosso": "R", "Nero": "N"
@@ -1788,7 +1790,8 @@ function renderDots(mode) {
   if (!layer) return;
   layer.innerHTML = '';
 
-  const isBoulder = document.getElementById('createTypeSelect').value === 'boulder';
+  const typeSel = document.getElementById('createTypeSelect');
+  const isBoulder = typeSel && typeSel.value === 'boulder';
   const data = wallsConfig[wall] || { img: '', holds: [] };
 
   (data.holds || []).forEach(h => {
@@ -1837,8 +1840,11 @@ function resetPinchZoom(mode) {
   const wrap = document.getElementById(mode + 'Wrapper');
   if (wrap) wrap.style.width = '100%';
 }
+
 function toggleCreateMode() {
-  const isBoulder = document.getElementById('createTypeSelect').value === 'boulder';
+  const typeSel = document.getElementById('createTypeSelect');
+  if (!typeSel) return;
+  const isBoulder = typeSel.value === 'boulder';
   document.getElementById('circuitCategoryRow').style.display = isBoulder ? 'none' : 'flex';
   document.getElementById('boulderCategoryRow').style.display = isBoulder ? 'flex' : 'none';
   document.getElementById('circuitListsBox').style.display = isBoulder ? 'none' : 'block';
@@ -1847,7 +1853,6 @@ function toggleCreateMode() {
   setDrawMode(isBoulder ? 'bStart' : 'hand');
   renderDots('create');
 }
-
 function setDrawMode(mode) {
   drawMode = mode;
   ['btnModeHand', 'btnModeFoot', 'btnModeBStart', 'btnModeBMid', 'btnModeBEnd'].forEach(id => {
@@ -1904,6 +1909,7 @@ function clearDraft() {
   updateChipsUI();
   renderDots('create');
 }
+
 function updateChipsUI() {
   document.getElementById('handCount').innerText = draftHands.length;
   document.getElementById('footCount').innerText = draftFeet.length;
