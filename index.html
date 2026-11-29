@@ -2400,9 +2400,13 @@ function saveWallConfig() {
   } catch (err) { alert("Errore salvataggio: " + err.message); }
 }
 
+if (typeof toggleCreateMode === 'function') toggleCreateMode();
+if (typeof updateChipsUI === 'function') updateChipsUI();
+
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
 <!-- === FINE BLOCCO 18B === -->
+
 
