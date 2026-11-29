@@ -990,11 +990,13 @@ function initAppData() {
   if (useCloud) {
     db.ref('walls').on('value', snap => {
       if (snap.val()) {
-        wallsConfig = snap.val();
-        if (!wallsConfig.SX) wallsConfig.SX = { img: '', holds: [] };
-        if (!wallsConfig.DX) wallsConfig.DX = { img: '', holds: [] };
-        if (!wallsConfig.UNITA) wallsConfig.UNITA = { img: '', holds: [] };
+        const remoteWalls = snap.val();
+        wallsConfig.SX = { img: (remoteWalls.SX && remoteWalls.SX.img) || '', holds: (remoteWalls.SX && remoteWalls.SX.holds) || [] };
+        wallsConfig.DX = { img: (remoteWalls.DX && remoteWalls.DX.img) || '', holds: (remoteWalls.DX && remoteWalls.DX.holds) || [] };
+        wallsConfig.UNITA = { img: (remoteWalls.UNITA && remoteWalls.UNITA.img) || '', holds: (remoteWalls.UNITA && remoteWalls.UNITA.holds) || [] };
         loadWallImage('create');
+        loadWallImage('map');
+        loadWallImage('diag');
       }
     });
     db.ref('routes').on('value', snap => {
@@ -1027,6 +1029,7 @@ function updateLockBanner() {
   else alertBox.style.display = 'none';
 }
 // === FINE BLOCCO 10 ===
+
 
 
 
