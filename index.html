@@ -2634,6 +2634,57 @@ document.addEventListener('pointerdown', () => {
   }
 }, { passive: true });
 
+function enablePinchZoom(scrollId, wrapperId, modeKey) {
+  const scrollEl = document.getElementById(scrollId);
+  const wrapEl = document.getElementById(wrapperId);
+  if (!scrollEl || !wrapEl) return;
+
+  let startDist = 0;
+  let startZoom = 100;
+  let midRatioX = 0.5;
+  let midRatioY = 0.5;
+
+  const getDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+  scrollEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      startDist = getDist(e.touches);
+      startZoom = zoomLevels[modeKey] || 100;
+      const rect = scrollEl.getBoundingClientRect();
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+      midRatioX = (scrollEl.scrollLeft + midX) / Math.max(1, wrapEl.offsetWidth);
+      midRatioY = (scrollEl.scrollTop + midY) / Math.max(1, wrapEl.offsetHeight);
+    }
+  }, { passive: true });
+
+  scrollEl.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const ratio = getDist(e.touches) / startDist;
+      let newZoom = Math.round(startZoom * ratio);
+      if (newZoom < 100) newZoom = 100;
+      if (newZoom > 400) newZoom = 400;
+      zoomLevels[modeKey] = newZoom;
+      wrapEl.style.width = newZoom + '%';
+
+      const rect = scrollEl.getBoundingClientRect();
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+      scrollEl.scrollLeft = midRatioX * wrapEl.offsetWidth - midX;
+      scrollEl.scrollTop = midRatioY * wrapEl.offsetHeight - midY;
+    }
+  }, { passive: false });
+
+  scrollEl.addEventListener('touchend', () => {
+    startDist = 0;
+  }, { passive: true });
+}
+
+enablePinchZoom('createScroll', 'createWrapper', 'create');
+enablePinchZoom('mapScroll', 'mapWrapper', 'map');
+enablePinchZoom('diagScroll', 'diagWrapper', 'diag');
+
 async function testDiagLed(customLed) {
   const wall = document.getElementById('diagWallSelect').value;
   const inp = document.getElementById('diagLedInput');
