@@ -983,6 +983,29 @@ function updateRandomTabVisibility() {
 
 
 // === INIZIO BLOCCO 10 ===
+let routesStore = {
+  SX: { circuito: [], boulder: [] },
+  DX: { circuito: [], boulder: [] },
+  UNITA: { circuito: [], boulder: [] }
+};
+
+function getFolderForRoute(wall, type) {
+  return (type === 'boulder' ? 'boulder_' : 'circuiti_') + wall;
+}
+
+function refreshAllRoutesFromStore() {
+  routesData = [
+    ...routesStore.SX.circuito,
+    ...routesStore.SX.boulder,
+    ...routesStore.DX.circuito,
+    ...routesStore.DX.boulder,
+    ...routesStore.UNITA.circuito,
+    ...routesStore.UNITA.boulder
+  ];
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+}
+
 function initAppData() {
   if (useCloud) {
     db.ref('users').on('value', snap => {
@@ -1010,12 +1033,18 @@ function initAppData() {
         loadWallImage('diag');
       }
     });
-    db.ref('routes').on('value', snap => {
-      const val = snap.val();
-      routesData = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
-      renderRoutes();
-      if (typeof renderTrainingStats === 'function') renderTrainingStats();
+
+    ['SX', 'DX', 'UNITA'].forEach(w => {
+      ['circuito', 'boulder'].forEach(t => {
+        const folder = getFolderForRoute(w, t);
+        db.ref(folder).on('value', snap => {
+          const val = snap.val();
+          routesStore[w][t] = val ? Object.keys(val).map(k => ({ id: k, wall: w, type: t, ...val[k] })) : [];
+          refreshAllRoutesFromStore();
+        });
+      });
     });
+
     db.ref('locks').on('value', snap => {
       wallLocks = snap.val() || { SX: null, DX: null };
       updateLockBanner();
@@ -1040,6 +1069,7 @@ function updateLockBanner() {
   else alertBox.style.display = 'none';
 }
 // === FINE BLOCCO 10 ===
+
 
 
 
@@ -1356,6 +1386,15 @@ async function clearWall() {
 
 
 // === INIZIO BLOCCO 13 ===
+function buildReadableRouteKey(grade, name, author) {
+  const clean = (str) => String(str || '')
+    .trim()
+    .replace(/[.#$\[\]\/\\]/g, '')
+    .replace(/\s+/g, '-')
+    .substring(0, 35);
+  return `${clean(grade)}_${clean(name)}_${clean(author)}`;
+}
+
 async function testDraftOnWall() {
   const wall = document.getElementById('createWallSelect').value;
   const type = document.getElementById('createTypeSelect').value;
@@ -1474,29 +1513,45 @@ function saveRoute() {
     payload.startHand = startHand;
   }
 
+  const baseKey = buildReadableRouteKey(grade, name, author);
+  const targetFolder = getFolderForRoute(wall, type);
+
   if (editingRouteId) {
     const oldRoute = routesData.find(x => x.id === editingRouteId) || {};
+    const oldFolder = getFolderForRoute(oldRoute.wall || wall, oldRoute.type || type);
     payload.rating = oldRoute.rating || 0;
     payload.votesCount = oldRoute.votesCount || 0;
-    if (useCloud) db.ref('routes/' + editingRouteId).update(payload);
-    else {
+
+    if (useCloud) {
+      if (oldFolder !== targetFolder || editingRouteId !== baseKey) {
+        db.ref(oldFolder + '/' + editingRouteId).remove();
+      }
+      db.ref(targetFolder + '/' + baseKey).set(payload);
+    } else {
       const idx = routesData.findIndex(x => x.id === editingRouteId);
-      if (idx !== -1) routesData[idx] = { id: editingRouteId, ...payload };
+      if (idx !== -1) routesData[idx] = { id: baseKey, ...payload };
       localStorage.setItem('vb_routes', JSON.stringify(routesData));
       renderRoutes();
     }
     alert("✅ Percorso aggiornato!");
     cancelEditRoute();
   } else {
-    payload.rating = 0; payload.votesCount = 0;
-    if (useCloud) db.ref('routes').push(payload);
-    else {
-      payload.id = 'loc_' + Date.now();
+    let finalKey = baseKey;
+    if (routesData.some(x => x.wall === wall && x.type === type && x.id === finalKey)) {
+      finalKey = baseKey + '_' + String(Date.now()).slice(-4);
+    }
+    payload.rating = 0;
+    payload.votesCount = 0;
+
+    if (useCloud) {
+      db.ref(targetFolder + '/' + finalKey).set(payload);
+    } else {
+      payload.id = finalKey;
       routesData.push(payload);
       localStorage.setItem('vb_routes', JSON.stringify(routesData));
       renderRoutes();
     }
-    alert("✅ Percorso salvato e condiviso con tutti!");
+    alert("✅ Percorso salvato nella cartella " + targetFolder + "!");
     clearDraft();
     document.getElementById('routeName').value = '';
   }
@@ -1511,16 +1566,21 @@ function voteRoute(id) {
   if (isNaN(num) || num < 1 || num > 5) return alert("Inserisci un numero valido tra 1 e 5.");
   const count = (r.votesCount || 0) + 1;
   const newRating = (((r.rating || 0) * (r.votesCount || 0)) + num) / count;
-  if (useCloud) db.ref('routes/' + id).update({ rating: newRating, votesCount: count });
+  const folder = getFolderForRoute(r.wall, r.type);
+  if (useCloud) db.ref(folder + '/' + id).update({ rating: newRating, votesCount: count });
   else { r.rating = newRating; r.votesCount = count; localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
 }
 
 function deleteRoute(id) {
-  if (!confirm("Eliminare definitivamente questo percorso?")) return;
-  if (useCloud) db.ref('routes/' + id).remove();
-  else { routesData = routesData.filter(r => r.id !== id); localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm(`Eliminare definitivamente "${r.name}"?`)) return;
+  const folder = getFolderForRoute(r.wall, r.type);
+  if (useCloud) db.ref(folder + '/' + id).remove();
+  else { routesData = routesData.filter(item => item.id !== id); localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
 }
 // === FINE BLOCCO 13 ===
+
 
 
 
@@ -2217,7 +2277,10 @@ function renameRegisteredUser(oldKey) {
   routesData.forEach(r => {
     if (r.author && r.author.toLowerCase() === oldKey) {
       r.author = cleanNew;
-      if (useCloud) db.ref('routes/' + r.id).update({ author: cleanNew });
+      if (useCloud) {
+        const folder = getFolderForRoute(r.wall, r.type);
+        db.ref(folder + '/' + r.id).update({ author: cleanNew });
+      }
     }
   });
   if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
@@ -2247,7 +2310,10 @@ function deleteRegisteredUser(userKey) {
     const targetAuthor = newOwner.trim() || "Admin";
     userRoutes.forEach(r => {
       r.author = targetAuthor;
-      if (useCloud) db.ref('routes/' + r.id).update({ author: targetAuthor });
+      if (useCloud) {
+        const folder = getFolderForRoute(r.wall, r.type);
+        db.ref(folder + '/' + r.id).update({ author: targetAuthor });
+      }
     });
     if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
   } else {
