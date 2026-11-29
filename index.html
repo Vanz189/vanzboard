@@ -1792,6 +1792,7 @@ function renderDots(mode) {
 
   const typeSel = document.getElementById('createTypeSelect');
   const isBoulder = typeSel && typeSel.value === 'boulder';
+  const lastFiveHands = draftHands.slice(-5);
   const data = wallsConfig[wall] || { img: '', holds: [] };
 
   (data.holds || []).forEach(h => {
@@ -1807,7 +1808,7 @@ function renderDots(mode) {
         else if (draftBEnd.includes(h.led)) dot.classList.add('sel-bend');
         else if (draftBMid.includes(h.led)) dot.classList.add('sel-hand');
       } else {
-        if (draftHands.includes(h.led)) dot.classList.add('sel-hand');
+        if (lastFiveHands.includes(h.led)) dot.classList.add('sel-hand');
         else if (draftFeet.includes(h.led)) dot.classList.add('sel-foot');
       }
       dot.onclick = (e) => {
@@ -1853,6 +1854,7 @@ function toggleCreateMode() {
   setDrawMode(isBoulder ? 'bStart' : 'hand');
   renderDots('create');
 }
+
 function setDrawMode(mode) {
   drawMode = mode;
   ['btnModeHand', 'btnModeFoot', 'btnModeBStart', 'btnModeBMid', 'btnModeBEnd'].forEach(id => {
@@ -1970,6 +1972,7 @@ function updateChipsUI() {
   renderSimpleChips(draftBEnd, 'bEndChips');
 }
 // === FINE BLOCCO 16 ===
+
 
 
 
