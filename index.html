@@ -942,6 +942,8 @@ function switchTab(tabName, btn) {
   if (tabName === 'create') {
     document.getElementById('routeAuthor').value = currentUser;
     loadWallImage('create');
+    if (typeof toggleCreateMode === 'function') toggleCreateMode();
+    if (typeof updateChipsUI === 'function') updateChipsUI();
   }
   if (tabName === 'admin') {
     loadWallImage('map');
@@ -977,6 +979,7 @@ function updateRandomTabVisibility() {
   rndTab.style.display = (isAdmin || allowedUser) ? 'block' : 'none';
 }
 // === FINE BLOCCO 9 ===
+
 
 
 // === INIZIO BLOCCO 10 ===
