@@ -1482,7 +1482,7 @@ function editExistingRoute(id) {
   }
 
   document.getElementById('routeName').value = r.name;
-  document.getElementById('routeGrade').value = r.grade;
+  populateGradeOptions(r.type === 'boulder', r.grade);
   document.getElementById('routeAngle').value = r.angle || '10';
   document.getElementById('routeAuthor').value = r.author || currentUser;
 
@@ -1888,6 +1888,24 @@ const BOULDER_COLOR_CODES = {
   "Giallo": "Y", "Rosso": "R", "Nero": "N"
 };
 
+function populateGradeOptions(isBoulder, selectedVal) {
+  const gradeSel = document.getElementById('routeGrade');
+  if (!gradeSel) return;
+  const list = isBoulder ? BOULDER_GRADES : GRADES_ORDER;
+  gradeSel.innerHTML = '';
+  list.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.innerText = isBoulder ? (g === 'Nero' ? 'Nero (LED Viola)' : g) : g;
+    gradeSel.appendChild(opt);
+  });
+  if (selectedVal && list.includes(selectedVal)) {
+    gradeSel.value = selectedVal;
+  } else {
+    gradeSel.value = isBoulder ? 'Bianco' : '6A';
+  }
+}
+
 function canCurrentUserTraceFeet() {
   if (isAdmin) return true;
   const key = (currentUser || '').toLowerCase();
@@ -1985,6 +2003,7 @@ function toggleCreateMode() {
   document.getElementById('circuitListsBox').style.display = isBoulder ? 'none' : 'block';
   document.getElementById('boulderListsBox').style.display = isBoulder ? 'block' : 'none';
   document.getElementById('startHandBox').style.display = isBoulder ? 'none' : 'block';
+  populateGradeOptions(isBoulder, document.getElementById('routeGrade').value);
   updateFeetCreateVisibility();
   setDrawMode(isBoulder ? 'bStart' : 'hand');
   renderDots('create');
@@ -2115,6 +2134,7 @@ function updateChipsUI() {
   renderSimpleChips(draftBEnd, 'bEndChips');
 }
 // === FINE BLOCCO 16 ===
+
 
 
 
