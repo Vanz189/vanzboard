@@ -211,11 +211,11 @@
       <div id="voiceControlBox" style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin:10px 0;">
         <label style="margin:0 0 4px 0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
         <div style="display:flex; gap:8px; align-items:stretch;">
-          <input type="text" id="voiceKeywordInput" placeholder="Es. vanz" style="flex:1.2; margin:0; height:36px; padding:6px 10px; font-size:0.9rem;" onchange="saveVoiceKeyword()">
+          <input type="text" id="voiceKeywordInput" placeholder="Scrivi parola chiave..." style="flex:1.2; margin:0; height:36px; padding:6px 10px; font-size:0.9rem;" oninput="saveVoiceKeyword()">
           <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px; padding:0 8px; display:flex; align-items:center; justify-content:center;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
         </div>
         <div id="voiceStatusText" style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
-          Attiva per dire: "<b><span id="voiceKeywordHint">vanz</span> avanti</b>", "<b>indietro</b>" o "<b>pulisci</b>".
+          Scrivi qui sopra la tua parola chiave personale per attivare i comandi vocali.
         </div>
         <div style="font-size:0.74rem; color:var(--warn); margin-top:4px; font-weight:bold;">
           ⚠️ Nota: per inviare i comandi vocali il telefono deve rimanere sbloccato (l'app manterrà lo schermo attivo in automatico).
@@ -237,6 +237,7 @@
     <div id="routesList"></div>
   </div>
 <!-- === FINE BLOCCO 3 === -->
+
 
 
 
@@ -710,26 +711,34 @@ let wakeLock = null;
 
 function getVoiceKeyword() {
   const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
-  return (localStorage.getItem(key) || 'vanz').trim().toLowerCase();
+  return (localStorage.getItem(key) || '').trim().toLowerCase();
 }
 
 function saveVoiceKeyword() {
   const inp = document.getElementById('voiceKeywordInput');
   if (!inp) return;
-  const val = inp.value.trim().toLowerCase() || 'vanz';
+  const val = inp.value.trim().toLowerCase();
   inp.value = val;
   const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
   localStorage.setItem(key, val);
-  const hint = document.getElementById('voiceKeywordHint');
-  if (hint) hint.innerText = val;
+  updateVoiceHintText(val);
+}
+
+function updateVoiceHintText(kw) {
+  const statusTxt = document.getElementById('voiceStatusText');
+  if (!statusTxt || voiceActive) return;
+  if (kw) {
+    statusTxt.innerHTML = `Attiva per dire: "<b>${kw} avanti</b>", "<b>${kw} indietro</b>" o "<b>${kw} pulisci</b>".`;
+  } else {
+    statusTxt.innerHTML = `Scrivi qui sopra la tua parola chiave personale per attivare i comandi vocali.`;
+  }
 }
 
 function loadVoiceKeywordUI() {
   const kw = getVoiceKeyword();
   const inp = document.getElementById('voiceKeywordInput');
-  const hint = document.getElementById('voiceKeywordHint');
   if (inp) inp.value = kw;
-  if (hint) hint.innerText = kw;
+  updateVoiceHintText(kw);
 }
 
 async function toggleVoiceControl() {
@@ -745,12 +754,20 @@ async function startVoiceControl() {
   }
 
   saveVoiceKeyword();
+  const kw = getVoiceKeyword();
+  if (!kw) {
+    alert("⚠️ Inserisci prima una parola chiave vocale nella casella a sinistra!");
+    const inp = document.getElementById('voiceKeywordInput');
+    if (inp) inp.focus();
+    return;
+  }
+
   voiceActive = true;
   const btn = document.getElementById('btnToggleVoice');
   const statusTxt = document.getElementById('voiceStatusText');
   btn.className = 'btn btn-danger btn-sm';
   btn.innerText = '🎙️ Vocale: ON';
-  statusTxt.innerHTML = `🟢 In ascolto... Di' "<b>${getVoiceKeyword()} avanti</b>"`;
+  statusTxt.innerHTML = `🟢 In ascolto... Di' "<b>${kw} avanti</b>"`;
 
   try {
     if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
@@ -765,10 +782,10 @@ async function startVoiceControl() {
     const lastIdx = event.results.length - 1;
     const resObj = event.results.item(lastIdx);
     const transcript = resObj.item(0).transcript.trim().toLowerCase();
-    const kw = getVoiceKeyword();
+    const activeKw = getVoiceKeyword();
     statusTxt.innerHTML = `🗣️ Sentito: "<i>${transcript}</i>"`;
 
-    if (transcript.includes(kw)) {
+    if (activeKw && transcript.includes(activeKw)) {
       if (transcript.includes('avanti') || transcript.includes('vai')) {
         statusTxt.innerHTML = `✅ Comando riconosciuto: <b>AVANTI</b>`;
         nextStep();
@@ -797,9 +814,8 @@ function stopVoiceControl() {
   if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; }
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   const btn = document.getElementById('btnToggleVoice');
-  const statusTxt = document.getElementById('voiceStatusText');
   if (btn) { btn.className = 'btn btn-secondary btn-sm'; btn.innerText = '🎙️ Vocale: OFF'; }
-  if (statusTxt) statusTxt.innerHTML = `Attiva per dire: "<b>${getVoiceKeyword()} avanti</b>", "<b>indietro</b>" o "<b>pulisci</b>".`;
+  updateVoiceHintText(getVoiceKeyword());
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -879,6 +895,7 @@ async function sendBLE(cmd) {
   try { await rxCharacteristic.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (e) {}
 }
 // === FINE BLOCCO 7 ===
+
 
 
 
