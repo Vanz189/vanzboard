@@ -611,7 +611,7 @@
 
 
 
-<!-- === INIZIO BLOCCO 6 === -->
+<<!-- === INIZIO BLOCCO 6 === -->
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
@@ -627,13 +627,13 @@ let db = null, useCloud = false;
 
 let currentUser = localStorage.getItem('vb_user') || 'Ospite';
 let isAdmin = false, routesData = [];
-let wallsConfig = { SX: { img: '', holds: [] }, DX: { img: '', holds: [] } };
+let wallsConfig = { SX: { img: '', holds: [] }, DX: { img: '', holds: [] }, UNITA: { img: '', holds: [] } };
 let wallLocks = { SX: null, DX: null };
 let connectedWallKey = null;
 let activeRoute = null, currentStep = 0;
 let drawMode = 'hand', draftHands = [], draftFeet = [];
 let editingHandIndex = -1, insertAtIndex = -1, editingRouteId = null;
-let zoomLevels = { create: 100, map: 100 };
+let zoomLevels = { create: 100, map: 100, diag: 100 };
 
 const GRADES_ORDER = [
   "4A","4B","4C","5A","5B","5C","6A","6B","6C",
@@ -654,14 +654,6 @@ function startFirebaseCloud() {
         useCloud = true;
         console.log("✅ Firebase Cloud Connesso!");
         if (typeof initAppData === 'function') initAppData();
-        if (typeof adminPasswordSaved !== 'undefined') {
-          db.ref('config/adminPassword').on('value', snap => {
-            if (snap.val()) {
-              adminPasswordSaved = snap.val();
-              localStorage.setItem('vb_admin_pass', adminPasswordSaved);
-            }
-          });
-        }
       } catch (e) { console.error("Errore Init Firebase:", e); }
     };
     document.head.appendChild(s2);
@@ -670,6 +662,7 @@ function startFirebaseCloud() {
 }
 startFirebaseCloud();
 // === FINE BLOCCO 6 ===
+
 
 
 
@@ -988,12 +981,26 @@ function updateRandomTabVisibility() {
 // === INIZIO BLOCCO 10 ===
 function initAppData() {
   if (useCloud) {
+    db.ref('users').on('value', snap => {
+      if (snap.val()) {
+        usersRegistry = snap.val();
+        localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+        if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
+        if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+      }
+    });
+    db.ref('config/adminPassword').on('value', snap => {
+      if (snap.val()) {
+        adminPasswordSaved = snap.val();
+        localStorage.setItem('vb_admin_pass', adminPasswordSaved);
+      }
+    });
     db.ref('walls').on('value', snap => {
       if (snap.val()) {
         const remoteWalls = snap.val();
-        wallsConfig.SX = { img: (remoteWalls.SX && remoteWalls.SX.img) || '', holds: (remoteWalls.SX && remoteWalls.SX.holds) || [] };
-        wallsConfig.DX = { img: (remoteWalls.DX && remoteWalls.DX.img) || '', holds: (remoteWalls.DX && remoteWalls.DX.holds) || [] };
-        wallsConfig.UNITA = { img: (remoteWalls.UNITA && remoteWalls.UNITA.img) || '', holds: (remoteWalls.UNITA && remoteWalls.UNITA.holds) || [] };
+        wallsConfig.SX = { img: (remoteWalls.SX && remoteWalls.SX.img) || '', holds: Object.values((remoteWalls.SX && remoteWalls.SX.holds) || {}) };
+        wallsConfig.DX = { img: (remoteWalls.DX && remoteWalls.DX.img) || '', holds: Object.values((remoteWalls.DX && remoteWalls.DX.holds) || {}) };
+        wallsConfig.UNITA = { img: (remoteWalls.UNITA && remoteWalls.UNITA.img) || '', holds: Object.values((remoteWalls.UNITA && remoteWalls.UNITA.holds) || {}) };
         loadWallImage('create');
         loadWallImage('map');
         loadWallImage('diag');
@@ -1029,6 +1036,7 @@ function updateLockBanner() {
   else alertBox.style.display = 'none';
 }
 // === FINE BLOCCO 10 ===
+
 
 
 
