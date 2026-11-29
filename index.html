@@ -1,6 +1,6 @@
 <!-- === INIZIO BLOCCO 1 === -->
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" style="overscroll-behavior-y: none;">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,8 @@
     --primary: #ff5722; --accent: #00e5ff; --success: #00c853; --danger: #ff1744; --warn: #ffd600;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  html, body { overscroll-behavior-y: none; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
   header { background: #181818; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
   h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; color: var(--primary); }
   .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: #333; }
@@ -32,11 +33,12 @@
 
 
 
+
 <!-- === INIZIO BLOCCO 2 === -->
   .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
   .btn:active { transform: scale(0.98); }
   .giant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .btn-giant { width: 100%; height: 95px; padding: 10px; font-size: 1.15rem; border-radius: 12px; margin-top: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .btn-giant { width: 100%; height: 48px; padding: 6px 8px; font-size: 0.98rem; border-radius: 10px; margin-top: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
   .btn-full { grid-column: 1 / -1; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-success { background: var(--success); color: #000; }
@@ -104,7 +106,10 @@
     </div>
   </div>
   <div style="text-align:right">
-    <span id="bleStatus" class="badge">Parete Libera</span><br>
+    <div style="display:inline-flex; align-items:center; gap:5px;">
+      <span id="bleStatus" class="badge">Parete Libera</span>
+      <button class="btn-sm btn-secondary" style="margin:0; padding:4px 8px;" title="Aggiorna App" onclick="manualAppRefresh()">🔄</button>
+    </div><br>
     <button id="btnDisconnectBLE" class="btn-sm btn-danger" onclick="disconnectBLE()" style="margin-top:4px; display:none;">Libera Parete</button>
   </div>
 </header>
@@ -120,7 +125,7 @@
 <div class="container">
   <div id="page-climb" class="page active">
     <div id="wallLockAlert" class="help-box" style="display:none; border-color:var(--warn); background:rgba(255,214,0,0.12);"></div>
-    <div class="card">
+    <div id="filterCard" class="card">
       <div class="row">
         <div>
           <label>Parete Selezionata</label>
@@ -156,7 +161,10 @@
     <div id="playerCard" class="card" style="display:none; border: 3px solid var(--success);">
       <div class="route-header">
         <span id="activeTitle">Nome Percorso</span>
-        <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
+          <button class="btn-sm btn-danger" style="margin:0; padding:3px 9px; font-size:0.9rem; line-height:1.2;" title="Chiudi scheda" onclick="closePlayerCard()">✖</button>
+        </div>
       </div>
       <div id="activeMeta" class="route-meta"></div>
       <div id="activeStartHand" class="start-hand-banner"></div>
@@ -222,6 +230,7 @@
     <div id="routesList"></div>
   </div>
 <!-- === FINE BLOCCO 3 === -->
+
 
 
 
@@ -1413,9 +1422,15 @@ async function testDraftOnWall() {
     alert("Seleziona almeno 2 prese MANI prima di provare il circuito in parete!");
     return;
   }
-  if (type === 'boulder' && (draftBStart.length === 0 || draftBEnd.length === 0)) {
-    alert("Seleziona almeno 1 presa START e 1 presa TOP prima di provare il boulder!");
-    return;
+  if (type === 'boulder') {
+    if (draftBStart.length < 1 || draftBStart.length > 4) {
+      alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
+      return;
+    }
+    if (draftBEnd.length !== 1) {
+      alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
+      return;
+    }
   }
 
   const ok = await ensureConnectedToWall(wall);
@@ -1459,9 +1474,9 @@ function editExistingRoute(id) {
   toggleCreateMode();
 
   if (r.type === 'boulder') {
-    draftBStart = [...(r.bStart || [])];
+    draftBStart = [...(r.bStart || [])].slice(0, 4);
     draftBMid = [...(r.hands || [])];
-    draftBEnd = [...(r.bEnd || [])];
+    draftBEnd = [...(r.bEnd || [])].slice(0, 1);
   } else {
     draftHands = [...(r.hands || [])];
     draftFeet = [...(r.feet || [])];
@@ -1509,8 +1524,11 @@ function saveRoute() {
   };
 
   if (type === 'boulder') {
-    if (draftBStart.length === 0 || draftBEnd.length === 0) {
-      return alert("Nel Boulder devi selezionare almeno 1 presa START e 1 presa TOP!");
+    if (draftBStart.length < 1 || draftBStart.length > 4) {
+      return alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
+    }
+    if (draftBEnd.length !== 1) {
+      return alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
     }
     payload.bStart = draftBStart;
     payload.hands = draftBMid;
@@ -1596,7 +1614,33 @@ function deleteRoute(id) {
 
 
 
+
 // === INIZIO BLOCCO 14 ===
+window.addEventListener('beforeunload', (e) => {
+  if (activeRoute) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+function manualAppRefresh() {
+  if (activeRoute) {
+    return alert("⚠️ Hai un circuito o boulder aperto! Chiudi prima la scheda con il tasto ✖ in alto a destra per aggiornare l'app senza perdere il percorso.");
+  }
+  window.location.reload();
+}
+
+function closePlayerCard() {
+  if (voiceActive) stopVoiceControl();
+  if (rxCharacteristic) sendBLE('p');
+  activeRoute = null;
+  currentStep = 0;
+  routeLoadedOnESP = false;
+  document.getElementById('playerCard').style.display = 'none';
+  renderRoutes();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function selectRoute(id) {
   const r = routesData.find(x => x.id === id);
   if (!r) return;
@@ -1644,7 +1688,7 @@ function selectRoute(id) {
 
   updateActivePersonalButtons();
   renderRoutes();
-  document.getElementById('playerCard').scrollIntoView({ behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function nextStep() {
@@ -1701,6 +1745,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 // === FINE BLOCCO 14 ===
+
 
 
 
@@ -1946,6 +1991,7 @@ function toggleCreateMode() {
   setDrawMode(isBoulder ? 'bStart' : 'hand');
   renderDots('create');
 }
+
 function setDrawMode(mode) {
   if (mode === 'foot' && !canCurrentUserTraceFeet()) mode = 'hand';
   drawMode = mode;
@@ -1982,11 +2028,18 @@ function toggleHoldSelection(led) {
     draftHands.splice(insertAtIndex, 0, led);
     insertAtIndex = -1;
   } else if (drawMode === 'bStart') {
-    draftBStart = draftBStart.includes(led) ? draftBStart.filter(x => x !== led) : [...draftBStart, led];
+    if (draftBStart.includes(led)) {
+      draftBStart = draftBStart.filter(x => x !== led);
+    } else {
+      if (draftBStart.length >= 4) {
+        return alert("⚠️ Puoi selezionare massimo 4 prese START nel Boulder!");
+      }
+      draftBStart = [...draftBStart, led];
+    }
   } else if (drawMode === 'bMid') {
     draftBMid = draftBMid.includes(led) ? draftBMid.filter(x => x !== led) : [...draftBMid, led];
   } else if (drawMode === 'bEnd') {
-    draftBEnd = draftBEnd.includes(led) ? draftBEnd.filter(x => x !== led) : [...draftBEnd, led];
+    draftBEnd = draftBEnd.includes(led) ? [] : [led];
   } else if (drawMode === 'hand') {
     draftHands.push(led);
   } else if (drawMode === 'foot' && canCurrentUserTraceFeet()) {
@@ -2064,6 +2117,7 @@ function updateChipsUI() {
   renderSimpleChips(draftBEnd, 'bEndChips');
 }
 // === FINE BLOCCO 16 ===
+
 
 
 
@@ -2222,8 +2276,9 @@ function playAlarmBeep() {
 
 
 
-// === INIZIO BLOCCO 18A ===
+// === INIZIO BLOCCO 18A - PARTE 1 ===
 let adminPasswordSaved = localStorage.getItem('vb_admin_pass') || 'monkeys2025';
+let localMaintBypass = sessionStorage.getItem('vb_maint_bypass') === 'true';
 
 function checkUserBlockStatus() {
   const overlay = document.getElementById('blockedOverlay');
@@ -2237,10 +2292,11 @@ function checkUserBlockStatus() {
 
   const key = (currentUser || '').toLowerCase();
   const userBlocked = (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked === true);
+  const maintActive = globalMaintenanceBlocked && !localMaintBypass;
 
-  if (globalMaintenanceBlocked || userBlocked) {
+  if (maintActive || userBlocked) {
     if (reasonTxt) {
-      reasonTxt.innerText = globalMaintenanceBlocked
+      reasonTxt.innerText = maintActive
         ? "Manutenzione parete in corso: l'accesso a tutti gli utenti è temporaneamente sospeso."
         : "Questo utente è stato temporaneamente bloccato dall'Amministratore.";
     }
@@ -2265,14 +2321,12 @@ function unlockBlockedScreen() {
     else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   }
   if (globalMaintenanceBlocked) {
-    globalMaintenanceBlocked = false;
-    localStorage.setItem('vb_maint_block', 'false');
-    if (useCloud) db.ref('config/maintenanceBlock').set(false);
-    updateMaintenanceBtnUI();
+    localMaintBypass = true;
+    sessionStorage.setItem('vb_maint_bypass', 'true');
   }
   checkUserBlockStatus();
   if (isAdmin) renderUsersAdminList();
-  alert("✅ Accesso riattivato!");
+  alert("✅ Accesso riattivato per questo dispositivo!");
 }
 
 function switchUserFromBlocked() {
@@ -2299,6 +2353,10 @@ function toggleGlobalMaintenance() {
     : "✅ Riattivare l'accesso per TUTTI gli utenti?";
   if (!confirm(msg)) return;
   globalMaintenanceBlocked = nextState;
+  if (!nextState) {
+    localMaintBypass = false;
+    sessionStorage.removeItem('vb_maint_bypass');
+  }
   localStorage.setItem('vb_maint_block', nextState ? 'true' : 'false');
   if (useCloud) db.ref('config/maintenanceBlock').set(nextState);
   updateMaintenanceBtnUI();
@@ -2318,6 +2376,23 @@ function setAllUsersFeetPerm(enable) {
   renderUsersAdminList();
   updateFeetCreateVisibility();
 }
+
+function setAllUsersRandomPerm(enable) {
+  const msg = enable
+    ? "🎲 Abilitare la scheda RANDOM a TUTTI gli utenti registrati?"
+    : "🚫 Disabilitare la scheda RANDOM a TUTTI gli utenti registrati?";
+  if (!confirm(msg)) return;
+  Object.keys(usersRegistry).forEach(k => {
+    usersRegistry[k].randomAllowed = enable;
+    if (useCloud) db.ref('users/' + k).update({ randomAllowed: enable });
+  });
+  if (!useCloud) localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateRandomTabVisibility();
+}
+// === FINE BLOCCO 18A - PARTE 1 ===
+
+// === INIZIO BLOCCO 18A - PARTE 2 ===
 function unlockAdmin() {
   const pass = document.getElementById('adminPassInput').value.trim();
   if (pass === adminPasswordSaved) {
@@ -2398,7 +2473,9 @@ function toggleUserBlocked(userKey) {
   renderUsersAdminList();
   checkUserBlockStatus();
 }
+// === FINE BLOCCO 18A - PARTE 2 ===
 
+// === INIZIO BLOCCO 18A - PARTE 3 ===
 function renameRegisteredUser(oldKey) {
   const oldObj = usersRegistry[oldKey];
   if (!oldObj) return;
@@ -2496,6 +2573,7 @@ function forceUnlockWall(wall) {
   alert("Comando di sblocco forzato inviato alla parete " + wall);
 }
 // === FINE BLOCCO 18A ===
+
 
 
 
