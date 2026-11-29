@@ -365,19 +365,105 @@
       <div class="help-box">
         Partenza dal grado dello stesso numero (es. 6A/6B/6C), stessa inclinazione esatta, sequenze reali fino a 2 prese uguali consecutive!
       </div>
-      <!-- Selezione parete e parametri di difficoltà, inclinazione e numero movimenti -->
+      <label>Parete *</label>
+      <select id="rndWall">
+        <option value="SX">Parete Sinistra (SX)</option>
+        <option value="DX">Parete Destra (DX)</option>
+        <option value="UNITA">Parete Unita (SX + DX)</option>
+      </select>
+      <div class="row">
+        <div>
+          <label>Difficoltà Target (Obbligatoria) *</label>
+          <select id="rndGrade">
+            <option value="">-- Seleziona Grado --</option>
+            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
+            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+            <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option>
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
+            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
+            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+          </select>
+        </div>
+        <div>
+          <label>Inclinazione (Obbligatoria) *</label>
+          <select id="rndAngle">
+            <option value="">-- Seleziona ° --</option>
+            <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option>
+            <option value="8">8°</option><option value="9">9°</option><option value="10">10°</option>
+            <option value="11">11°</option><option value="12">12°</option><option value="13">13°</option>
+            <option value="14">14°</option><option value="15">15°</option>
+          </select>
+        </div>
+      </div>
+      <label>Numero Movimenti</label>
+      <input type="number" id="rndLen" value="15" min="5" max="40">
+      <div style="margin: 12px 0;">
+        <label style="color:var(--warn); font-weight:bold; cursor:pointer;">
+          <input type="checkbox" id="rndTopRated" checked style="width:auto; margin-right:8px;">
+          Dai priorità ai più votati (⭐)
+        </label>
+      </div>
       <button class="btn btn-primary" onclick="generateRandomRoute()">⚡ GENERA E CARICA CIRCUITO</button>
     </div>
   </div>
+
   <div id="page-timer" class="page">
-    <!-- Sezioni per Prestazioni & Diario Chiusure, Cronometro e Timer Recupero con allarme -->
+    <button id="accTrainStatsBtn" class="acc-btn open" onclick="toggleAccordion('train', 'Stats')">
+      <span>📊 1. Le Mie Prestazioni &amp; Diario Chiusure</span><span>▼</span>
+    </button>
+    <div id="accTrainStatsBody" class="card" style="display:block;">
+      <div class="stat-grid">
+        <div class="stat-box"><div id="statTotalClosed" class="stat-num">0</div><div class="stat-lbl">Percorsi Chiusi</div></div>
+        <div class="stat-box"><div id="statFlashRate" class="stat-num">0%</div><div class="stat-lbl">⚡ Flash (1° colpo)</div></div>
+        <div class="stat-box"><div id="statMaxCircuit" class="stat-num">-</div><div class="stat-lbl">Max Circuito</div></div>
+        <div class="stat-box"><div id="statMaxBoulder" class="stat-num">-</div><div class="stat-lbl">Max Boulder</div></div>
+        <div class="stat-box"><div id="statAvgTries" class="stat-num">-</div><div class="stat-lbl">Media Tentativi</div></div>
+        <div class="stat-box"><div id="statCreatedCount" class="stat-num">0</div><div class="stat-lbl">Percorsi Tracciati</div></div>
+      </div>
+      <label style="color:var(--accent); font-weight:bold;">📜 Storico Ultime Chiusure:</label>
+      <div id="closedHistoryList" style="max-height:260px; overflow-y:auto; margin-top:8px;"></div>
+    </div>
+
+    <button id="accTrainStopBtn" class="acc-btn" onclick="toggleAccordion('train', 'Stop')">
+      <span>⏱️ 2. Cronometro Allenamento</span><span>▶</span>
+    </button>
+    <div id="accTrainStopBody" class="card" style="display:none;">
+      <div id="stopwatchDisplay" class="timer-display">00:00.0</div>
+      <div class="row">
+        <button class="btn btn-success" onclick="startStopwatch()">▶ Start</button>
+        <button class="btn btn-warn" onclick="stopStopwatch()">⏸ Stop</button>
+        <button class="btn btn-secondary" onclick="resetStopwatch()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <button id="accTrainTimerBtn" class="acc-btn" onclick="toggleAccordion('train', 'Timer')">
+      <span>⏳ 3. Timer Recupero (con Allarme)</span><span>▶</span>
+    </button>
+    <div id="accTrainTimerBody" class="card" style="display:none;">
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(1, 0)">1 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(2, 0)">2 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(3, 0)">3 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(5, 0)">5 min</button>
+      </div>
+      <div class="row">
+        <div><label>Minuti</label><input type="number" id="timerMinInput" value="2" min="0" max="59"></div>
+        <div><label>Secondi</label><input type="number" id="timerSecInput" value="0" min="0" max="59"></div>
+      </div>
+      <div id="countdownDisplay" class="timer-display" style="color:var(--warn);">02:00</div>
+      <div class="row">
+        <button class="btn btn-primary" onclick="startCountdown()">▶ Avvia Timer</button>
+        <button class="btn btn-warn" onclick="pauseCountdown()">⏸ Pausa</button>
+        <button class="btn btn-secondary" onclick="resetCountdown()">🔄 Reset</button>
+      </div>
+    </div>
   </div>
   <div id="page-admin" class="page">
-    <!-- Sezione Account e Sblocco Admin (fare riferimento al documento originale per il codice HTML completo) -->
     <div class="card">
       <h3 style="margin-top:0; color:var(--warn)">👤 Il Tuo Account &amp; Accesso Gestore</h3>
       <p style="font-size:0.9rem;">Loggato come: <b id="profileUserName" style="color:var(--accent)">-</b></p>
       <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="promptUsername()">🚪 Cambia Utente / Esci</button>
+
       <div id="adminLoginBox">
         <label>Password Gestore (sblocca foto, diagnostica LED, Random e utenti):</label>
         <input type="password" id="adminPassInput" placeholder="Password Gestore...">
@@ -388,9 +474,7 @@
       </div>
     </div>
 
-    <!-- Sezione Admin e Diagnostica LED (fare riferimento al documento originale per la struttura HTML completa dei blocchi 1 e 2) -->
     <div id="adminSection" style="display:none;">
-      <!-- 1. Carica Foto Parete & Mappa Prese -->
       <button id="accAdminMapBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Map')">
         <span>📷 1. Carica Foto Parete &amp; Mappa Prese</span><span>▶</span>
       </button>
@@ -400,10 +484,30 @@
           2. Imposta il N° LED e tocca la presa sulla foto (avanza da solo di +1). Tocca un numero per eliminarlo.<br>
           3. Premi <b>Salva Foto e Mappatura</b> in fondo.
         </div>
-        <!-- Controlli e anteprima mappa LED (codice completo nel documento originale) -->
+        <label>Parete da configurare (3 foto separate)</label>
+        <select id="adminWallSelect" onchange="loadWallImage('map')">
+          <option value="SX">1. Parete Sinistra (SX - LED 0..279)</option>
+          <option value="DX">2. Parete Destra (DX - LED 0..275)</option>
+          <option value="UNITA">3. Parete Unita (SX + DX - LED 0..555)</option>
+        </select>
+
+        <input type="file" id="wallPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+        <button class="btn btn-primary" onclick="document.getElementById('wallPhotoInput').click()">📷 SCEGLI FOTO PARETE DAL DISPOSITIVO</button>
+
+        <label>Prossimo N° LED (0-555)</label>
+        <input type="number" id="nextLedNumber" value="0" min="0" max="555">
+
+        <div class="wall-scroll" id="mapScroll" style="margin-top:10px;">
+          <div class="wall-wrapper" id="mapWrapper">
+            <div style="position:relative;">
+              <img id="mapWallImg" src="" alt="Nessuna foto caricata">
+              <div id="mapDotsLayer"></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success" style="margin-top:12px" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
       </div>
 
-      <!-- 2. Diagnostica Striscia LED (Test Bianco) -->
       <button id="accAdminDiagBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Diag')">
         <span>🔧 2. Diagnostica Striscia LED (Test Bianco)</span><span>▶</span>
       </button>
@@ -411,10 +515,47 @@
         <div class="help-box">
           Tocca una presa sulla foto oppure usa i pulsanti <b>-10 / -1 / +1 / +10</b> per accendere quel singolo LED in <b>Bianco pieno</b> e individuare eventuali LED guasti.
         </div>
-        <!-- Controlli diagnostica LED (codice completo nel documento originale) -->
+        <div class="row">
+          <div>
+            <label style="margin-top:0;">Parete da testare</label>
+            <select id="diagWallSelect" onchange="loadWallImage('diag')">
+              <option value="SX">Parete Sinistra (SX: 0..279)</option>
+              <option value="DX">Parete Destra (DX: 0..275)</option>
+              <option value="UNITA">Parete Unita (SX+DX: 0..555)</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0;">Numero LED attuale</label>
+            <input type="number" id="diagLedInput" value="0" min="0" max="555">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-10)">-10</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-1)">-1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(1)">+1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(10)">+10</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:6px; margin-top:8px;">
+          <button class="btn btn-info btn-sm" style="width:100%; height:44px; margin:0;" onclick="testDiagLed()">💡 Accendi Bianco</button>
+          <button class="btn btn-danger btn-sm" style="width:100%; height:44px; margin:0;" onclick="clearWall()">✖ Spegni LED</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button id="btnToggleDiagNums" class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="toggleHideNumbers('diag')">👁️ Nascondi Numeri</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="resetPinchZoom('diag')">🔍 Reset Zoom</button>
+        </div>
+
+        <div class="wall-scroll" id="diagScroll" style="margin-top:8px;">
+          <div class="wall-wrapper" id="diagWrapper">
+            <div style="position:relative;">
+              <img id="diagWallImg" src="" alt="Nessuna foto caricata">
+              <div id="diagDotsLayer"></div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
       <button id="accAdminUsersBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Users')">
         <span>👥 3. Gestione Utenti &amp; Permessi</span><span>▶</span>
       </button>
@@ -474,6 +615,7 @@
   </div>
 </div>
 <!-- === FINE BLOCCO 5 === -->
+
 
 
 
