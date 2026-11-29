@@ -863,40 +863,81 @@ async function sendBLE(cmd) {
 
 // === INIZIO BLOCCO 8 ===
 let authMode = 'login';
+let usersRegistry = JSON.parse(localStorage.getItem('vb_users_reg') || '{}');
 
-window.onload = () => {
-  checkAuth();
+if (useCloud) {
+  db.ref('users').on('value', snap => {
+    if (snap.val()) {
+      usersRegistry = snap.val();
+      localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+      if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
+      if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+    }
+  });
+}
 
-  if (useCloud) {
-    db.ref('routes').on('value', snap => {
-      const val = snap.val();
-      routesData = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
-      renderRoutes();
-    });
-    db.ref('walls').on('value', snap => {
-      if (snap.val()) {
-        wallsConfig = snap.val();
-        if (!wallsConfig.SX) wallsConfig.SX = { img: '', holds: [] };
-        if (!wallsConfig.DX) wallsConfig.DX = { img: '', holds: [] };
-        loadWallImage('create'); loadWallImage('map');
-      }
-    });
-    db.ref('locks').on('value', snap => {
-      wallLocks = snap.val() || { SX: null, DX: null };
-      updateLocksUI();
-      if (connectedWallKey && wallLocks[connectedWallKey] && wallLocks[connectedWallKey].forceDisconnect) {
-        alert("⚠️ Il Gestore ha scollegato la parete.");
-        disconnectBLE();
-      }
-    });
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabAuthLogin').className = mode === 'login' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('tabAuthReg').className = mode === 'register' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('btnAuthSubmit').innerText = mode === 'login' ? 'ACCEDI' : 'REGISTRA E ENTRA';
+}
+
+function promptUsername() {
+  document.getElementById('usernameInput').value = currentUser === 'Ospite' ? '' : currentUser;
+  document.getElementById('userpassInput').value = '';
+  setAuthMode('login');
+  document.getElementById('loginModal').style.display = 'flex';
+}
+
+function confirmUsername() {
+  const rawName = document.getElementById('usernameInput').value.trim();
+  const pass = document.getElementById('userpassInput').value.trim();
+  if (!rawName || !pass) return alert("Inserisci sia Nome Utente che Password Personale!");
+
+  const key = rawName.toLowerCase();
+
+  if (authMode === 'register') {
+    if (usersRegistry.hasOwnProperty(key)) return alert("⚠️ Questo nome utente è già registrato! Usa 'Accedi' oppure scegli un altro nome.");
+    const userObj = { name: rawName, pass: pass, randomAllowed: false };
+    usersRegistry[key] = userObj;
+    if (useCloud) db.ref('users/' + key).set(userObj);
+    else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+    completeLogin(rawName);
   } else {
-    routesData = JSON.parse(localStorage.getItem('vb_routes') || '[]');
-    wallsConfig = JSON.parse(localStorage.getItem('vb_walls') || '{"SX":{"img":"","holds":[]},"DX":{"img":"","holds":[]}}');
-    renderRoutes(); loadWallImage('create'); loadWallImage('map');
+    if (!usersRegistry.hasOwnProperty(key)) return alert("⚠️ Utente non trovato! Se è la prima volta, tocca 'Nuovo Utente'.");
+    if (usersRegistry[key].pass !== pass) return alert("❌ Password errata per " + usersRegistry[key].name + "!");
+    completeLogin(usersRegistry[key].name);
   }
-  updateDraftUI();
-};
+}
+
+function completeLogin(validName) {
+  currentUser = validName;
+  localStorage.setItem('vb_user', currentUser);
+  document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
+  document.getElementById('profileUserName').innerText = currentUser;
+  const authorInput = document.getElementById('routeAuthor');
+  if (authorInput) authorInput.value = currentUser;
+  document.getElementById('loginModal').style.display = 'none';
+  loadVoiceKeywordUI();
+  if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (!currentUser || currentUser === 'Ospite') {
+    setAuthMode('login');
+    document.getElementById('loginModal').style.display = 'flex';
+  } else {
+    document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
+    document.getElementById('profileUserName').innerText = currentUser;
+    loadVoiceKeywordUI();
+    if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+  }
+});
 // === FINE BLOCCO 8 ===
+
 
 // === INIZIO BLOCCO 9 ===
 function switchTab(tabName, btn) {
@@ -1079,7 +1120,6 @@ function markActiveRouteClosed() {
     });
   }
 
-  // Se era nei Project, lo rimuove automaticamente dai project una volta chiuso
   const todoIdx = pData.todo.indexOf(activeRoute.id);
   if (todoIdx !== -1) pData.todo.splice(todoIdx, 1);
 
@@ -1092,7 +1132,6 @@ function markActiveRouteClosed() {
     : `✅ Ottimo! "${activeRoute.name}" registrato come chiuso in ${tries} tentativi!`
   );
 }
-
 function updateActivePersonalButtons() {
   const favBtn = document.getElementById('activeFavBtn');
   const todoBtn = document.getElementById('activeTodoBtn');
@@ -1146,6 +1185,26 @@ function getBoulderStyle(grade) {
   }
 }
 
+function matchesSearchAndPersonal(r, pFilter, search, pData) {
+  if (pFilter === 'fav' && !pData.fav.includes(r.id)) return false;
+  if (pFilter === 'todo' && !pData.todo.includes(r.id)) return false;
+  if (search) {
+    const totalHolds = r.type === 'boulder'
+      ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
+      : r.hands.length;
+    const allProps = [
+      r.name, r.grade, r.author,
+      r.angle ? (r.angle + '° ' + r.angle) : '',
+      r.startHand, r.wall, r.type, r.date,
+      totalHolds + ' prese',
+      (r.feet && r.feet.length > 0) ? 'piedi' : '',
+      r.rating ? r.rating.toFixed(1) : ''
+    ].join(' ').toLowerCase();
+    if (!allProps.includes(search)) return false;
+  }
+  return true;
+}
+
 function renderRoutes() {
   const wall = document.getElementById('wallSelect').value;
   const type = document.getElementById('typeFilter').value;
@@ -1153,28 +1212,12 @@ function renderRoutes() {
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const pData = getPersonalData();
 
-  let filtered = routesData.filter(r => r.wall === wall && r.type === type);
+  const matchingWallRoutes = routesData.filter(r => r.wall === wall && matchesSearchAndPersonal(r, pFilter, search, pData));
+  const countCircuits = matchingWallRoutes.filter(r => r.type === 'circuito').length;
+  const countBoulders = matchingWallRoutes.filter(r => r.type === 'boulder').length;
+
+  let filtered = matchingWallRoutes.filter(r => r.type === type);
   if (activeRoute) filtered = filtered.filter(r => r.id !== activeRoute.id);
-
-  if (pFilter === 'fav') filtered = filtered.filter(r => pData.fav.includes(r.id));
-  else if (pFilter === 'todo') filtered = filtered.filter(r => pData.todo.includes(r.id));
-
-  if (search) {
-    filtered = filtered.filter(r => {
-      const totalHolds = r.type === 'boulder'
-        ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
-        : r.hands.length;
-      const allProps = [
-        r.name, r.grade, r.author,
-        r.angle ? (r.angle + '° ' + r.angle) : '',
-        r.startHand, r.wall, r.type, r.date,
-        totalHolds + ' prese',
-        (r.feet && r.feet.length > 0) ? 'piedi' : '',
-        r.rating ? r.rating.toFixed(1) : ''
-      ].join(' ').toLowerCase();
-      return allProps.includes(search);
-    });
-  }
 
   filtered.sort((a, b) => {
     const orderArr = type === 'boulder' ? BOULDER_GRADES : GRADES_ORDER;
@@ -1225,8 +1268,14 @@ function renderRoutes() {
       </div>`;
     list.appendChild(div);
   });
+
+  const footerCounter = document.createElement('div');
+  footerCounter.style.cssText = 'text-align:center; font-size:0.85rem; color:var(--muted); background:#181818; border:1px solid #333; border-radius:8px; padding:10px; margin-top:8px;';
+  footerCounter.innerHTML = `📊 Parete <b>${wall}</b> (filtri attivi): <b style="color:var(--accent);">${countCircuits}</b> Circuiti &bull; <b style="color:var(--primary);">${countBoulders}</b> Boulder &bull; Totale: <b>${countCircuits + countBoulders}</b>`;
+  list.appendChild(footerCounter);
 }
 // === FINE BLOCCO 11 ===
+
 
 
 
