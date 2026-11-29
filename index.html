@@ -367,7 +367,7 @@
 
 
 
-<!-- === INIZIO BLOCCO 5 === -->
+<!-- === INIZIO BLOCCO 5 - PARTE 1 === -->
   <div id="page-random" class="page">
     <div class="card">
       <h3 style="margin-top:0; color:var(--accent)">🎲 Generatore Circuito Random</h3>
@@ -429,7 +429,7 @@
         <div class="stat-box"><div id="statAvgTries" class="stat-num">-</div><div class="stat-lbl">Media Tentativi</div></div>
         <div class="stat-box"><div id="statCreatedCount" class="stat-num">0</div><div class="stat-lbl">Percorsi Tracciati</div></div>
       </div>
-      <label style="color:var(--accent); font-weight:bold;">📜 Storico Ultime Chiusure:</label>
+      <label style="color:var(--accent); font-weight:bold;">📜 Storico Ultime 3 Chiusure (tocca per aprire):</label>
       <div id="closedHistoryList" style="max-height:260px; overflow-y:auto; margin-top:8px;"></div>
     </div>
 
@@ -467,6 +467,9 @@
       </div>
     </div>
   </div>
+<!-- === FINE BLOCCO 5 - PARTE 1 === -->
+
+<!-- === INIZIO BLOCCO 5 - PARTE 2 === -->
   <div id="page-admin" class="page">
     <div class="card">
       <h3 style="margin-top:0; color:var(--warn)">👤 Il Tuo Account &amp; Accesso Gestore</h3>
@@ -514,7 +517,8 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-success" style="margin-top:12px" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
+        <button class="btn btn-danger btn-sm" style="width:100%; margin-top:10px; padding:10px;" onclick="clearAllMappedHolds()">🗑️ CANCELLA TUTTI I NUMERI DI QUESTA PARETE</button>
+        <button class="btn btn-success" style="margin-top:8px" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
       </div>
 
       <button id="accAdminDiagBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Diag')">
@@ -565,7 +569,10 @@
           </div>
         </div>
       </div>
-            <button id="accAdminUsersBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Users')">
+<!-- === FINE BLOCCO 5 - PARTE 2 === -->
+
+<!-- === INIZIO BLOCCO 5 - PARTE 3 === -->
+      <button id="accAdminUsersBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Users')">
         <span>👥 3. Gestione Utenti &amp; Permessi</span><span>▶</span>
       </button>
       <div id="accAdminUsersBody" class="card" style="display:none;">
@@ -627,15 +634,7 @@
     <button id="btnAuthSubmit" class="btn btn-success" style="margin-top:15px" onclick="confirmUsername()">ENTRA NELL'APP</button>
   </div>
 </div>
-<!-- === FINE BLOCCO 5 === -->
-
-
-
-
-
-
-
-
+<!-- === FINE BLOCCO 5 - PARTE 3 === -->
 
 
 
@@ -2126,6 +2125,17 @@ function updateChipsUI() {
 
 
 // === INIZIO BLOCCO 17 ===
+function quickOpenClosedRoute(routeId, wall, type) {
+  const found = routesData.find(r => r.id === routeId);
+  if (!found) {
+    return alert("⚠️ Questo percorso non è più presente sul server.");
+  }
+  document.getElementById('wallSelect').value = wall || found.wall;
+  document.getElementById('typeFilter').value = type || found.type;
+  switchTab('climb', document.getElementById('nav-climb'));
+  selectRoute(routeId);
+}
+
 function renderTrainingStats() {
   const pData = getPersonalData();
   const closed = pData.closed || [];
@@ -2172,16 +2182,17 @@ function renderTrainingStats() {
   }
 
   histBox.innerHTML = '';
-  closed.forEach((c, idx) => {
+  closed.slice(0, 3).forEach((c, idx) => {
     const badgeTries = c.tries === 1 ? '⚡ Flash (1° colpo)' : `✅ ${c.tries} tentativi`;
     const row = document.createElement('div');
-    row.style.cssText = 'background:#161616; border:1px solid #333; border-radius:6px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
+    row.style.cssText = 'background:#161616; border:1px solid #333; border-radius:6px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;';
+    row.onclick = () => quickOpenClosedRoute(c.id, c.wall, c.type);
     row.innerHTML = `
-      <div>
-        <div style="font-weight:bold; font-size:0.9rem;">${c.name} <span class="badge" style="background:var(--primary); color:#fff;">${c.grade}</span></div>
+      <div style="flex:1;">
+        <div style="font-weight:bold; font-size:0.9rem;">${c.name} <span class="badge" style="background:var(--primary); color:#fff; font-size:0.65rem; padding:2px 6px; vertical-align:middle;">${c.grade}</span></div>
         <div style="font-size:0.75rem; color:var(--muted);">📅 ${c.date} | 📐 ${c.angle || '?'}° | Parete ${c.wall} | <b style="color:var(--success);">${badgeTries}</b></div>
       </div>
-      <button class="btn btn-danger btn-sm" style="margin:0;" onclick="removeClosedRecord(${idx})">🗑️</button>
+      <button class="btn btn-danger btn-sm" style="margin:0;" title="Rimuovi dallo storico" onclick="event.stopPropagation(); removeClosedRecord(${idx})">🗑️</button>
     `;
     histBox.appendChild(row);
   });
@@ -2273,6 +2284,7 @@ function playAlarmBeep() {
   } catch (e) {}
 }
 // === FINE BLOCCO 17 ===
+
 
 
 
@@ -2435,18 +2447,22 @@ function renderUsersAdminList() {
     const singleBlk = u.blocked === true;
     const effBlk = singleBlk || globalMaintenanceBlocked;
 
+    let statusTag = '';
+    if (singleBlk) statusTag = ' (BLOCCO SINGOLO)';
+    else if (globalMaintenanceBlocked) statusTag = ' (MANUTENZIONE)';
+
     let blkBtnText = '🔓 Blocca';
     if (singleBlk) blkBtnText = '🔒 Sblocca';
-    else if (globalMaintenanceBlocked) blkBtnText = '🔒 Bloccato (Glob.)';
+    else if (globalMaintenanceBlocked) blkBtnText = '🔒 Blocca Singolo';
 
     const row = document.createElement('div');
     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#161616; padding:8px 10px; border-radius:6px; margin-bottom:6px; border:1px solid #333; gap:6px; flex-wrap:wrap;';
     row.innerHTML = `
-      <span style="font-weight:bold; font-size:0.9rem; color:${effBlk ? 'var(--danger)' : '#fff'};">👤 ${u.name}${effBlk ? ' (BLOCCATO)' : ''}</span>
+      <span style="font-weight:bold; font-size:0.9rem; color:${effBlk ? 'var(--danger)' : '#fff'};">👤 ${u.name}${statusTag}</span>
       <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
         <button class="btn ${hasRnd ? 'btn-success' : 'btn-secondary'} btn-sm" style="margin:0;" title="Permesso Random" onclick="toggleUserRandomPerm('${k}')">🎲 ${hasRnd ? 'SÌ' : 'NO'}</button>
         <button class="btn ${hasFeet ? 'btn-info' : 'btn-secondary'} btn-sm" style="margin:0;" title="Permesso Traccia Piedi" onclick="toggleUserFeetPerm('${k}')">👟 ${hasFeet ? 'SÌ' : 'NO'}</button>
-        <button class="btn ${effBlk ? 'btn-danger' : 'btn-secondary'} btn-sm" style="margin:0;" title="Blocca/Sblocca Utente" onclick="toggleUserBlocked('${k}')">${blkBtnText}</button>
+        <button class="btn ${singleBlk ? 'btn-danger' : (globalMaintenanceBlocked ? 'btn-warn' : 'btn-secondary')} btn-sm" style="margin:0;" title="Blocca/Sblocca Singolo Utente" onclick="toggleUserBlocked('${k}')">${blkBtnText}</button>
         <button class="btn btn-dark btn-sm" style="margin:0;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
         <button class="btn btn-dark btn-sm" style="margin:0;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
       </div>`;
@@ -2476,9 +2492,6 @@ function toggleUserFeetPerm(userKey) {
 
 function toggleUserBlocked(userKey) {
   if (!usersRegistry[userKey]) return;
-  if (globalMaintenanceBlocked && !usersRegistry[userKey].blocked) {
-    return alert("⚠️ È attivo il Blocco Manutenzione Globale! Premi '✅ Sblocca Tutti' in alto per riattivare tutti gli utenti.");
-  }
   const newVal = !(usersRegistry[userKey].blocked === true);
   usersRegistry[userKey].blocked = newVal;
   if (useCloud) db.ref('users/' + userKey).update({ blocked: newVal });
@@ -2487,6 +2500,7 @@ function toggleUserBlocked(userKey) {
   checkUserBlockStatus();
 }
 // === FINE BLOCCO 18A - PARTE 2 ===
+
 
 
 // === INIZIO BLOCCO 18A - PARTE 3 ===
@@ -2709,6 +2723,16 @@ document.getElementById('mapWallImg').addEventListener('click', function(e) {
   ledInput.value = led + 1;
   renderDots('map');
 });
+
+function clearAllMappedHolds() {
+  const wall = document.getElementById('adminWallSelect').value;
+  const count = (wallsConfig[wall] && wallsConfig[wall].holds) ? wallsConfig[wall].holds.length : 0;
+  if (count === 0) return alert("Non ci sono numeri mappati su questa parete.");
+  if (!confirm(`⚠️ Sei sicuro di voler cancellare tutti i ${count} numeri mappati sulla parete ${wall}?\n(Ricorda poi di premere 'Salva Foto e Mappatura sul Server' per confermare sul cloud)`)) return;
+  wallsConfig[wall].holds = [];
+  document.getElementById('nextLedNumber').value = 0;
+  renderDots('map');
+}
 
 function saveWallConfig() {
   try {
