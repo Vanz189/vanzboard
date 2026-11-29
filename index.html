@@ -129,7 +129,7 @@
     <div id="filterCard" class="card">
       <div class="row">
         <div>
-          <label>Parete Selezionata</label>
+          <label style="margin-top:0;">Parete Selezionata</label>
           <select id="wallSelect" onchange="onFilterContextChange()">
             <option value="SX">Parete Sinistra (SX)</option>
             <option value="DX">Parete Destra (DX)</option>
@@ -137,15 +137,16 @@
           </select>
         </div>
         <div>
-          <label>Tipo Percorso</label>
+          <label style="margin-top:0;">Tipo Percorso</label>
           <select id="typeFilter" onchange="onFilterContextChange()">
             <option value="circuito">Circuiti (5 prese a step)</option>
             <option value="boulder">Boulder (Tutto acceso)</option>
           </select>
         </div>
       </div>
-      <div class="row" style="margin-top:8px; align-items:flex-end;">
+      <div class="row" style="margin-top:8px;">
         <div>
+          <label style="margin-top:0;">Lista Personale</label>
           <select id="personalListFilter" onchange="renderRoutes()">
             <option value="all">🌐 Tutti i percorsi</option>
             <option value="fav">❤️ I miei Preferiti</option>
@@ -153,16 +154,25 @@
           </select>
         </div>
         <div>
-          <label style="margin-top:0;">🔍 Cerca ovunque</label>
-          <input type="text" id="searchInput" placeholder="Es. 6B, Rosso, Marco, 10°..." oninput="renderRoutes()">
+          <label style="margin-top:0;">Ordina per</label>
+          <select id="sortOrderFilter" onchange="renderRoutes()">
+            <option value="grade">📊 Grado (Facile → Difficile)</option>
+            <option value="newest">🆕 Ultime creazioni</option>
+            <option value="oldest">🕰️ Meno recenti</option>
+            <option value="rating">⭐ Più votati (Stelline)</option>
+          </select>
         </div>
+      </div>
+      <div style="margin-top:8px;">
+        <input type="text" id="searchInput" style="margin-top:0;" placeholder="🔍 Cerca ovunque (nome, grado, autore, data, gradi°...)" oninput="renderRoutes()">
       </div>
     </div>
 
     <div id="playerCard" class="card" style="display:none; border: 3px solid var(--success);">
       <div class="route-header">
         <span id="activeTitle">Nome Percorso</span>
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <span id="activeDateBadge" class="badge" style="background:#2c2c2c; color:#ccc; font-size:0.68rem; font-weight:normal;"></span>
           <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
           <button class="btn-sm btn-danger" style="margin:0; padding:3px 9px; font-size:0.9rem; line-height:1.2;" title="Chiudi scheda" onclick="closePlayerCard()">✖</button>
         </div>
@@ -170,10 +180,10 @@
       <div id="activeMeta" class="route-meta"></div>
       <div id="activeStartHand" class="start-hand-banner"></div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
-        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="togglePreviewMap()">👁️ Anteprima</button>
-        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">💗</span> Preferito</button>
-        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span> Project</button>
-        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:42px; margin:0;" onclick="markActiveRouteClosed()">✅ Chiuso</button>
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="togglePreviewMap()">👁️ Anteprima</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">💗</span> Preferito</button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span> Project</button>
+        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="markActiveRouteClosed()">✅ Chiuso</button>
       </div>
       <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
         <div class="wall-wrapper">
@@ -199,14 +209,10 @@
       </div>
 
       <div id="voiceControlBox" style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin:10px 0;">
-        <div class="row" style="align-items:center;">
-          <div style="flex:1.2;">
-            <label style="margin:0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
-            <input type="text" id="voiceKeywordInput" placeholder="Es. vanz" style="margin-top:3px; padding:6px 8px; font-size:0.9rem;" onchange="saveVoiceKeyword()">
-          </div>
-          <div style="flex:1;">
-            <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin-top:14px;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
-          </div>
+        <label style="margin:0 0 4px 0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
+        <div style="display:flex; gap:8px; align-items:stretch;">
+          <input type="text" id="voiceKeywordInput" placeholder="Es. vanz" style="flex:1.2; margin:0; height:36px; padding:6px 10px; font-size:0.9rem;" onchange="saveVoiceKeyword()">
+          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px; padding:0 8px; display:flex; align-items:center; justify-content:center;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
         </div>
         <div id="voiceStatusText" style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
           Attiva per dire: "<b><span id="voiceKeywordHint">vanz</span> avanti</b>", "<b>indietro</b>" o "<b>pulisci</b>".
@@ -216,7 +222,7 @@
         </div>
       </div>
 
-      <div id="stepIndicator" style="text-align:center; font-size:1.1rem; font-weight:bold; margin:10px 0 6px 0;">Pronto per iniziare</div>
+      <div id="stepIndicator" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:10px 0 6px 0;">Pronto per iniziare</div>
       <div id="progressBarContainer" style="width:100%; height:24px; background:#2c2c2c; border-radius:12px; overflow:hidden; margin-bottom:12px; border:1px solid #444;">
         <div id="progressBarFill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--success)); transition:width 0.3s; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:bold; color:#000;">0%</div>
       </div>
@@ -231,9 +237,6 @@
     <div id="routesList"></div>
   </div>
 <!-- === FINE BLOCCO 3 === -->
-
-
-
 
 
 
@@ -1219,8 +1222,8 @@ function updateActivePersonalButtons() {
   const isTodo = pData.todo.includes(activeRoute.id);
   const closedRec = pData.closed.find(c => c.id === activeRoute.id);
 
-  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span>&nbsp;Preferito`;
-  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span>&nbsp;Project`;
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span><span>Preferito</span>`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span><span>Project</span>`;
   if (closedBtn) {
     closedBtn.innerHTML = closedRec
       ? `✅ Chiuso (${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})`
@@ -1239,16 +1242,39 @@ function onFilterContextChange() {
   renderRoutes();
 }
 
-function getBoulderStyle(grade) {
+function getBoulderColorHex(grade) {
   switch (grade) {
-    case 'Bianco': return 'background:#ffffff; color:#000000; border-left:8px solid #bdbdbd;';
-    case 'Blu':    return 'background:#1565c0; color:#ffffff; border-left:8px solid #64b5f6;';
-    case 'Verde':  return 'background:#2e7d32; color:#ffffff; border-left:8px solid #81c784;';
-    case 'Giallo': return 'background:#fbc02d; color:#000000; border-left:8px solid #fff59d;';
-    case 'Rosso':  return 'background:#c62828; color:#ffffff; border-left:8px solid #ef9a9a;';
-    case 'Nero':   return 'background:#111111; color:#ffffff; border:2px solid #9c27b0; border-left:8px solid #9c27b0;';
-    default:       return '';
+    case 'Bianco': return '#ffffff';
+    case 'Blu':    return '#2979ff';
+    case 'Verde':  return '#00e676';
+    case 'Giallo': return '#ffea00';
+    case 'Rosso':  return '#ff1744';
+    case 'Nero':   return '#9c27b0';
+    default:       return '#ff5722';
   }
+}
+
+function getBoulderStyle(grade) {
+  const c = getBoulderColorHex(grade);
+  return `background:#252525; color:#f5f5f5; border:2px solid ${c}; border-left:8px solid ${c};`;
+}
+
+function getRouteTimestamp(r) {
+  if (r.createdAt) return Number(r.createdAt) || 0;
+  if (r.date && typeof r.date === 'string') {
+    const parts = r.date.split('/');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts.at(2)), parseInt(parts.at(1)) - 1, parseInt(parts.at(0)));
+      if (!isNaN(d.getTime())) return d.getTime();
+    }
+  }
+  return 0;
+}
+
+function isRouteNewBadge(r) {
+  const ts = getRouteTimestamp(r);
+  if (!ts) return false;
+  return (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
 }
 
 function matchesSearchAndPersonal(r, pFilter, search, pData) {
@@ -1275,6 +1301,8 @@ function renderRoutes() {
   const wall = document.getElementById('wallSelect').value;
   const type = document.getElementById('typeFilter').value;
   const pFilter = document.getElementById('personalListFilter').value;
+  const sortEl = document.getElementById('sortOrderFilter');
+  const sortMode = sortEl ? sortEl.value : 'grade';
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const pData = getPersonalData();
 
@@ -1286,6 +1314,17 @@ function renderRoutes() {
   if (activeRoute) filtered = filtered.filter(r => r.id !== activeRoute.id);
 
   filtered.sort((a, b) => {
+    if (sortMode === 'newest') {
+      return getRouteTimestamp(b) - getRouteTimestamp(a);
+    }
+    if (sortMode === 'oldest') {
+      return getRouteTimestamp(a) - getRouteTimestamp(b);
+    }
+    if (sortMode === 'rating') {
+      const diff = (b.rating || 0) - (a.rating || 0);
+      if (Math.abs(diff) > 0.001) return diff;
+      return (b.votesCount || 0) - (a.votesCount || 0);
+    }
     const orderArr = type === 'boulder' ? BOULDER_GRADES : GRADES_ORDER;
     const idxA = orderArr.indexOf(a.grade);
     const idxB = orderArr.indexOf(b.grade);
@@ -1308,6 +1347,8 @@ function renderRoutes() {
     const isTodo = pData.todo.includes(r.id);
     const closedRec = pData.closed.find(c => c.id === r.id);
     const closedBadge = closedRec ? ` ✅(${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})` : '';
+    const newTag = isRouteNewBadge(r) ? '🆕 ' : '';
+    const dateChip = r.date ? `<span class="badge" style="background:#181818; color:#bbb; font-size:0.68rem; font-weight:normal;">📅 ${r.date}</span>` : '';
 
     const div = document.createElement('div');
     div.className = 'route-item';
@@ -1316,8 +1357,11 @@ function renderRoutes() {
 
     div.innerHTML = `
       <div class="route-header">
-        <span>${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}${closedBadge}</span>
-        <span class="badge" style="background:rgba(0,0,0,0.45); color:#fff;">${r.grade}</span>
+        <span>${newTag}${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}${closedBadge}</span>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          ${dateChip}
+          <span class="badge" style="background:rgba(0,0,0,0.55); color:#fff;">${r.grade}</span>
+        </div>
       </div>
       <div class="route-meta">👤 ${r.author || 'Anonimo'} | 📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
       <div style="display:grid; grid-template-columns: ${canEdit ? '1.3fr 1fr 1fr 1fr 1fr' : '1.4fr 1fr 1fr'}; gap:6px; margin-top:8px;">
@@ -1336,10 +1380,6 @@ function renderRoutes() {
   list.appendChild(footerCounter);
 }
 // === FINE BLOCCO 11 ===
-
-
-
-
 
 
 
@@ -1518,7 +1558,8 @@ function saveRoute() {
 
   let payload = {
     wall, type, name, grade, angle, author,
-    date: new Date().toLocaleDateString('it-IT')
+    date: new Date().toLocaleDateString('it-IT'),
+    createdAt: Date.now()
   };
 
   if (type === 'boulder') {
@@ -1546,6 +1587,8 @@ function saveRoute() {
     const oldFolder = getFolderForRoute(oldRoute.wall || wall, oldRoute.type || type);
     payload.rating = oldRoute.rating || 0;
     payload.votesCount = oldRoute.votesCount || 0;
+    payload.date = oldRoute.date || payload.date;
+    payload.createdAt = oldRoute.createdAt || payload.createdAt;
 
     if (useCloud) {
       if (oldFolder !== targetFolder || editingRouteId !== baseKey) {
@@ -1613,6 +1656,7 @@ function deleteRoute(id) {
 
 
 
+
 // === INIZIO BLOCCO 14 ===
 window.addEventListener('beforeunload', (e) => {
   if (activeRoute) {
@@ -1646,11 +1690,30 @@ function selectRoute(id) {
   currentStep = 0;
   routeLoadedOnESP = false;
 
-  document.getElementById('playerCard').style.display = 'block';
+  const isBoulder = r.type === 'boulder';
+  const pCard = document.getElementById('playerCard');
+  pCard.style.display = 'block';
+  if (isBoulder) {
+    const bCol = getBoulderColorHex(r.grade);
+    pCard.style.border = `3px solid ${bCol}`;
+    pCard.style.borderLeft = `9px solid ${bCol}`;
+  } else {
+    pCard.style.border = '3px solid var(--success)';
+  }
+
   document.getElementById('activeTitle').innerText = r.name;
   document.getElementById('activeGrade').innerText = r.grade;
 
-  const isBoulder = r.type === 'boulder';
+  const dateBadge = document.getElementById('activeDateBadge');
+  if (dateBadge) {
+    if (r.date) {
+      dateBadge.style.display = 'inline-block';
+      dateBadge.innerText = '📅 ' + r.date;
+    } else {
+      dateBadge.style.display = 'none';
+    }
+  }
+
   const totalHolds = isBoulder
     ? ((r.bStart ? r.bStart.length : 0) + (r.hands ? r.hands.length : 0) + (r.bEnd ? r.bEnd.length : 0))
     : (r.hands ? r.hands.length : 0);
@@ -1670,17 +1733,21 @@ function selectRoute(id) {
   document.getElementById('previewWallBox').style.display = 'none';
   document.getElementById('btnSaveRandomRoute').style.display = 'none';
 
+  const indEl = document.getElementById('stepIndicator');
+  const barCont = document.getElementById('progressBarContainer');
+
   if (isBoulder) {
     document.getElementById('btnStartStep').innerText = '💡 ACCENDI BOULDER';
     document.getElementById('btnPrevStep').style.display = 'none';
     document.getElementById('btnRestartStep').style.display = 'none';
-    document.getElementById('stepIndicator').innerText = `Pronto per accendere (${totalHolds} prese)`;
-    const bar = document.getElementById('progressBarFill');
-    if (bar) { bar.style.width = '100%'; bar.innerText = 'BOULDER'; }
+    if (indEl) indEl.style.display = 'none';
+    if (barCont) barCont.style.display = 'none';
   } else {
     document.getElementById('btnStartStep').innerText = '▶ INIZIA / AVANTI';
     document.getElementById('btnPrevStep').style.display = 'flex';
     document.getElementById('btnRestartStep').style.display = 'flex';
+    if (indEl) indEl.style.display = 'block';
+    if (barCont) barCont.style.display = 'block';
     updateProgressUI(0, r.hands.length);
   }
 
@@ -1700,7 +1767,11 @@ async function nextStep() {
     const mList = (activeRoute.hands || []).join('-');
     const eList = (activeRoute.bEnd || []).join('-');
     await sendBLE(`B,${colCode},${sList},${mList},${eList}`);
-    document.getElementById('stepIndicator').innerText = `💡 Boulder "${activeRoute.name}" acceso in parete!`;
+    const indEl = document.getElementById('stepIndicator');
+    if (indEl) {
+      indEl.style.display = 'block';
+      indEl.innerText = `💡 Boulder "${activeRoute.name}" acceso in parete!`;
+    }
     return;
   }
 
@@ -1743,6 +1814,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 // === FINE BLOCCO 14 ===
+
 
 
 
