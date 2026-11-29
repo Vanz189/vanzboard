@@ -1306,6 +1306,18 @@ function getBoulderColorHex(grade) {
   }
 }
 
+function getBoulderBadgeStyle(grade) {
+  switch (grade) {
+    case 'Bianco': return 'background:#ffffff; color:#000000; border:1px solid #bdbdbd;';
+    case 'Blu':    return 'background:#2979ff; color:#ffffff;';
+    case 'Verde':  return 'background:#00e676; color:#000000;';
+    case 'Giallo': return 'background:#ffea00; color:#000000;';
+    case 'Rosso':  return 'background:#ff1744; color:#ffffff;';
+    case 'Nero':   return 'background:#111111; color:#ffffff; border:1.5px solid #9c27b0;';
+    default:       return 'background:var(--primary); color:#ffffff;';
+  }
+}
+
 function getBoulderStyle(grade) {
   const c = getBoulderColorHex(grade);
   return `background:#252525; color:#f5f5f5; border:2px solid ${c}; border-left:8px solid ${c};`;
@@ -1395,6 +1407,7 @@ function renderRoutes() {
       ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
       : r.hands.length;
     const cardStyle = r.type === 'boulder' ? getBoulderStyle(r.grade) : '';
+    const badgeStyle = r.type === 'boulder' ? getBoulderBadgeStyle(r.grade) : 'background:rgba(0,0,0,0.55); color:#fff;';
     const isFav = pData.fav.includes(r.id);
     const isTodo = pData.todo.includes(r.id);
     const closedRec = pData.closed.find(c => c.id === r.id);
@@ -1412,7 +1425,7 @@ function renderRoutes() {
         <span>${newTag}${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}${closedBadge}</span>
         <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
           ${dateChip}
-          <span class="badge" style="background:rgba(0,0,0,0.55); color:#fff;">${r.grade}</span>
+          <span class="badge" style="${badgeStyle}">${r.grade}</span>
         </div>
       </div>
       <div class="route-meta">👤 ${r.author || 'Anonimo'} | 📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
@@ -1432,6 +1445,7 @@ function renderRoutes() {
   list.appendChild(footerCounter);
 }
 // === FINE BLOCCO 11 ===
+
 
 
 
@@ -1754,7 +1768,9 @@ function selectRoute(id) {
   }
 
   document.getElementById('activeTitle').innerText = r.name;
-  document.getElementById('activeGrade').innerText = r.grade;
+  const gradeEl = document.getElementById('activeGrade');
+  gradeEl.innerText = r.grade;
+  gradeEl.style.cssText = isBoulder ? getBoulderBadgeStyle(r.grade) : 'background:var(--primary); color:#fff;';
 
   const dateBadge = document.getElementById('activeDateBadge');
   if (dateBadge) {
@@ -1866,6 +1882,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 // === FINE BLOCCO 14 ===
+
 
 
 
