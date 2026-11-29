@@ -1049,12 +1049,40 @@ function refreshAllRoutesFromStore() {
   if (typeof renderTrainingStats === 'function') renderTrainingStats();
 }
 
+function syncUserPersonalFromCloud() {
+  const key = (currentUser || '').toLowerCase();
+  if (!key || key === 'ospite' || !usersRegistry.hasOwnProperty(key)) return;
+  const remoteP = usersRegistry[key].personalData;
+  const localKey = 'vb_personal_' + key;
+  if (remoteP) {
+    const merged = {
+      fav: remoteP.fav || [],
+      todo: remoteP.todo || [],
+      closed: remoteP.closed || []
+    };
+    localStorage.setItem(localKey, JSON.stringify(merged));
+    if (typeof updateActivePersonalButtons === 'function') updateActivePersonalButtons();
+    if (typeof renderTrainingStats === 'function') renderTrainingStats();
+  } else {
+    const localRaw = localStorage.getItem(localKey);
+    if (localRaw && useCloud) {
+      try {
+        const parsed = JSON.parse(localRaw);
+        if ((parsed.fav && parsed.fav.length) || (parsed.todo && parsed.todo.length) || (parsed.closed && parsed.closed.length)) {
+          db.ref('users/' + key + '/personalData').set(parsed);
+        }
+      } catch (e) {}
+    }
+  }
+}
+
 function initAppData() {
   if (useCloud) {
     db.ref('users').on('value', snap => {
       if (snap.val()) {
         usersRegistry = snap.val();
         localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+        syncUserPersonalFromCloud();
         if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
         if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
         if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
@@ -1123,6 +1151,7 @@ function updateLockBanner() {
 
 
 
+
 // === INIZIO BLOCCO 11 ===
 const BOULDER_GRADES = ["Bianco", "Blu", "Verde", "Giallo", "Rosso", "Nero"];
 
@@ -1131,7 +1160,8 @@ function trySelectRoute(id) {
 }
 
 function getPersonalData() {
-  const key = 'vb_personal_' + (currentUser || 'Ospite').toLowerCase();
+  const userKey = (currentUser || 'Ospite').toLowerCase();
+  const key = 'vb_personal_' + userKey;
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || '{"fav":[],"todo":[],"closed":[]}');
     return {
@@ -1145,8 +1175,13 @@ function getPersonalData() {
 }
 
 function savePersonalData(data) {
-  const key = 'vb_personal_' + (currentUser || 'Ospite').toLowerCase();
+  const userKey = (currentUser || 'Ospite').toLowerCase();
+  const key = 'vb_personal_' + userKey;
   localStorage.setItem(key, JSON.stringify(data));
+  if (useCloud && userKey && userKey !== 'ospite' && usersRegistry.hasOwnProperty(userKey)) {
+    usersRegistry[userKey].personalData = data;
+    db.ref('users/' + userKey + '/personalData').set(data);
+  }
 }
 
 function togglePersonalTag(routeId, listType, event) {
