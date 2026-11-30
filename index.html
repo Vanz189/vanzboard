@@ -1437,8 +1437,17 @@ function toggleFilterDrawer(forceState) {
   if (!body) return;
   const open = (typeof forceState === 'boolean') ? forceState : (body.style.display === 'none');
   body.style.display = open ? 'block' : 'none';
-  if (arr) arr.innerText = open ? '🔍 Filtri ▲' : '🔍 Filtri ▼';
+  if (arr) arr.innerText = open ? 'Filtri ▲' : 'Filtri ▼';
 }
+
+document.addEventListener('click', (e) => {
+  const body = document.getElementById('filterDrawerBody');
+  if (!body || body.style.display === 'none') return;
+  const wrap = body.closest('.filter-sticky-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    toggleFilterDrawer(false);
+  }
+});
 
 function toggleCardGearMenu(id, event) {
   if (event) event.stopPropagation();
@@ -1564,6 +1573,7 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
   return true;
 }
 // === FINE BLOCCO 11 - PARTE 2 ===
+
 
 // === INIZIO BLOCCO 11 - PARTE 3 ===
 function renderRoutes() {
