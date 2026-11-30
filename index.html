@@ -114,28 +114,29 @@
   <small style="color:var(--muted);">Monkeys' Planet</small>
 </div>
 
-<header>
-  <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-    <img src="logo.png" alt="Logo Monkeys Planet" style="width:40px; height:40px; object-fit:contain; background:#fff; border-radius:8px; padding:2px; flex-shrink:0;">
-    <div style="min-width:0; flex:1;">
-      <div style="display:flex; align-items:center; gap:5px;">
-        <h1 style="line-height:1.1;">VANZBOARD</h1>
-        <button id="btnHeaderInfo" class="hdr-pill accent" style="display:none;" onclick="openHtmlDocModal('info')">Info</button>
-        <button id="btnHeaderNews" class="hdr-pill warn" style="display:none;" onclick="openHtmlDocModal('news')">News</button>
+<header style="flex-direction:column; align-items:stretch; gap:8px; padding:10px 12px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+      <img src="logo.png" alt="Logo Monkeys Planet" style="width:38px; height:38px; object-fit:contain; background:#fff; border-radius:8px; padding:2px; flex-shrink:0;">
+      <div style="min-width:0; flex:1;">
+        <h1 style="line-height:1.1; font-size:1.15rem;">VANZBOARD</h1>
+        <small id="userDisplay" style="color:var(--accent); cursor:pointer; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;" onclick="promptUsername()">Utente: Ospite</small>
       </div>
-      <small id="userDisplay" style="color:var(--accent); cursor:pointer; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;" onclick="promptUsername()">Utente: Ospite</small>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+      <span id="bleStatus" class="hdr-pill">Parete Libera</span>
+      <button id="btnDisconnectBLE" class="hdr-pill danger" onclick="disconnectBLE()" style="display:none;">Libera Parete</button>
     </div>
   </div>
-  <div style="text-align:right; flex-shrink:0;">
-    <div style="display:inline-flex; align-items:center; gap:5px;">
-      <span id="bleStatus" class="hdr-pill">Parete Libera</span>
-      <button class="hdr-pill" title="Aggiorna App" onclick="manualAppRefresh()">Aggiorna</button>
-    </div><br>
-    <button id="btnDisconnectBLE" class="hdr-pill danger" onclick="disconnectBLE()" style="margin-top:4px; display:none;">Libera Parete</button>
+
+  <div style="display:flex; gap:6px; width:100%;">
+    <button id="btnHeaderInfo" class="hdr-pill accent" style="display:none; flex:1;" onclick="openHtmlDocModal('info')">Info</button>
+    <button id="btnHeaderNews" class="hdr-pill warn" style="display:none; flex:1;" onclick="openHtmlDocModal('news')">News</button>
+    <button class="hdr-pill" style="flex:1;" onclick="manualAppRefresh()">Aggiorna</button>
   </div>
 </header>
 
-<div class="nav-tabs">
+<div class="nav-tabs" style="top:96px;">
   <button id="nav-climb" class="nav-tab active" onclick="switchTab('climb', this)">Arrampica</button>
   <button id="nav-create" class="nav-tab" onclick="switchTab('create', this)">Traccia</button>
   <button id="nav-random" class="nav-tab" style="display:none;" onclick="switchTab('random', this)">Random</button>
@@ -147,7 +148,7 @@
   <div id="page-climb" class="page active">
     <div id="wallLockAlert" class="help-box" style="display:none; border-color:var(--warn); background:rgba(255,214,0,0.12);"></div>
 
-    <div class="filter-sticky-wrap">
+    <div class="filter-sticky-wrap" style="top:138px;">
       <div class="filter-toggle-bar" onclick="toggleFilterDrawer()">
         <span id="filterSummaryText" style="color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SX &bull; Circuiti &bull; Tutti</span>
         <span id="filterDrawerArrow" style="color:#fff; flex-shrink:0; margin-left:8px;">Filtri ▼</span>
@@ -195,6 +196,7 @@
       </div>
     </div>
 <!-- === FINE BLOCCO 3 - PARTE 1 === -->
+
 
 
 <!-- === INIZIO BLOCCO 3 - PARTE 2 === -->
