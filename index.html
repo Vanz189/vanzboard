@@ -202,26 +202,28 @@
 
 
 <!-- === INIZIO BLOCCO 3 - PARTE 2 === -->
-    <div id="playerCard" class="card" style="display:none; border: 3px solid var(--success);">
-      <div class="route-header">
-        <span id="activeTitle" style="word-break:break-word; flex:1;">Nome Percorso</span>
+    <div id="playerCard" class="card" style="display:none; border: 2px solid #444;">
+      <div class="route-header" style="align-items:center; gap:6px;">
+        <span id="activeTitle" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nome Percorso</span>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
           <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
-          <button class="btn-sm btn-danger" style="margin:0; padding:3px 9px; font-size:0.9rem; line-height:1.2;" title="Chiudi scheda" onclick="closePlayerCard()">✖</button>
+          <button class="btn btn-dark btn-sm" style="height:28px; padding:0 9px; font-size:0.85rem; color:#ff5252;" title="Chiudi scheda" onclick="closePlayerCard()">✖</button>
         </div>
       </div>
-      <div class="route-subrow">
-        <span id="activeAuthorSpan" style="word-break:break-word;">👤 Autore</span>
+      <div class="route-subrow" style="gap:8px;">
+        <span id="activeAuthorSpan" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👤 Autore</span>
         <span id="activeDateSpan" style="flex-shrink:0; color:#bbb;">📅 --/--/--</span>
       </div>
       <div id="activeMeta" class="route-meta"></div>
-      <div id="activeStartHand" class="start-hand-banner"></div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin:8px 0;">
-        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="togglePreviewMap()">👁️ Anteprima</button>
-        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">💗</span> Preferito</button>
-        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span> Project</button>
-        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="markActiveRouteClosed()">✅ Chiuso</button>
+      <div id="activeStartHand" class="start-hand-banner" style="background:#161616; border:1px solid #3a3a3a; color:#f5f5f5; font-size:0.84rem; padding:6px 8px;"></div>
+
+      <div style="display:grid; grid-template-columns: 1.1fr 0.8fr 0.8fr 1.3fr; gap:5px; margin:8px 0;">
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.78rem;" onclick="togglePreviewMap()">👁️ Foto</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.85rem;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">❤️</span></button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.85rem;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span></button>
+        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.78rem;" onclick="markActiveRouteClosed()">☑️ Chiuso</button>
       </div>
+
       <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
         <div class="wall-wrapper" id="previewWrapper">
           <div style="position:relative;">
@@ -230,43 +232,40 @@
           </div>
         </div>
       </div>
+
       <div id="feetToggleBox" style="margin: 8px 0; display:none;">
-        <label style="color:var(--accent); font-weight:bold; cursor:pointer;">
+        <label style="color:var(--accent); font-weight:bold; cursor:pointer; margin-top:4px;">
           <input type="checkbox" id="useFeetCheckbox" checked style="width:auto; margin-right:8px;">
           Attiva prese PIEDI (Ciano) per questo circuito
         </label>
       </div>
 
-      <div id="voiceControlBox" style="display:none; background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin:8px 0;">
-        <label style="margin:0 0 4px 0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
-        <div style="display:flex; gap:8px; align-items:stretch;">
-          <input type="text" id="voiceKeywordInput" placeholder="Scrivi parola chiave..." style="flex:1.2; margin:0; height:36px; padding:6px 10px; font-size:0.9rem;" oninput="saveVoiceKeyword()">
-          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px; padding:0 8px; display:flex; align-items:center; justify-content:center;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
+      <div id="voiceControlBox" style="display:none; background:#161616; border:1px solid #333; border-radius:8px; padding:9px; margin:8px 0;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" id="voiceKeywordInput" placeholder="Parola chiave vocale..." style="flex:1.2; margin:0; height:36px; font-size:0.88rem;" oninput="saveVoiceKeyword()">
+          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
         </div>
-        <div id="voiceStatusText" style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
-          Scrivi qui sopra la tua parola chiave personale per attivare i comandi vocali.
-        </div>
-        <div style="font-size:0.74rem; color:var(--warn); margin-top:4px; font-weight:bold;">
-          ⚠️ Nota: per inviare i comandi vocali il telefono deve rimanere sbloccato (l'app manterrà lo schermo attivo in automatico).
+        <div id="voiceStatusText" style="font-size:0.73rem; color:var(--muted); margin-top:5px;">
+          Inserisci la parola chiave e attiva (tieni il telefono sbloccato).
         </div>
       </div>
 
-      <div id="stepIndicator" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:8px 0 6px 0;">Pronto per iniziare</div>
-      <div id="progressBarContainer" style="width:100%; height:24px; background:#2c2c2c; border-radius:12px; overflow:hidden; margin-bottom:10px; border:1px solid #444;">
-        <div id="progressBarFill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--success)); transition:width 0.3s; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:bold; color:#000;">0%</div>
+      <div id="stepIndicator" style="text-align:center; font-size:0.95rem; font-weight:bold; margin:8px 0 6px 0; color:#ddd;">Pronto per iniziare</div>
+      <div id="progressBarContainer" style="width:100%; height:20px; background:#161616; border-radius:10px; overflow:hidden; margin-bottom:10px; border:1px solid #3a3a3a;">
+        <div id="progressBarFill" style="width:0%; height:100%; background:var(--success); transition:width 0.3s; display:flex; align-items:center; justify-content:center; font-size:0.76rem; font-weight:bold; color:#000;">0%</div>
       </div>
       <button id="btnSaveRandomRoute" class="btn btn-primary" style="display:none; margin-bottom:10px;" onclick="promoteRandomToSave()">💾 SALVA E CONDIVIDI QUESTO CIRCUITO</button>
       <div class="giant-grid">
         <button id="btnStartStep" class="btn btn-success btn-giant" onclick="nextStep()">▶ INIZIA / AVANTI</button>
-        <button id="btnPrevStep" class="btn btn-warn btn-giant" onclick="prevStep()">◀ INDIETRO</button>
+        <button id="btnPrevStep" class="btn btn-secondary btn-giant" onclick="prevStep()">◀ INDIETRO</button>
         <button id="btnRestartStep" class="btn btn-secondary btn-giant" onclick="restartRoute()">🔄 RICOMINCIA</button>
-        <button id="btnClearStep" class="btn btn-danger btn-giant" onclick="clearWall()">✖ PULISCI</button>
+        <button id="btnClearStep" class="btn btn-dark btn-giant" style="color:#ff5252; border-color:#5a252a;" onclick="clearWall()">✖ PULISCI</button>
       </div>
     </div>
     <div id="routesList"></div>
-    <div id="bottomCounterBar" class="bottom-counter-bar">📊 Parete SX: 0 Circuiti &bull; 0 Boulder</div>
+    <div id="bottomCounterBar" class="bottom-counter-bar">Parete SX &bull; 0 Circuiti &bull; 0 Boulder</div>
   </div>
-<!-- === FINE BLOCCO 3 === -->
+<!-- === FINE BLOCCO 3 - PARTE 2 === -->
 
 
 
@@ -1507,8 +1506,8 @@ function updateActivePersonalButtons() {
   const isTodo = pData.todo.includes(activeRoute.id);
   const closedRec = pData.closed.find(c => c.id === activeRoute.id);
 
-  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span><span>Preferito</span>`;
-  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span><span>Project</span>`;
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span>`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span>`;
   if (closedBtn) {
     closedBtn.innerHTML = closedRec
       ? `✅ Chiuso (${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})`
@@ -1594,6 +1593,7 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
   return true;
 }
 // === FINE BLOCCO 11 - PARTE 2 ===
+
 
 
 
@@ -2029,16 +2029,16 @@ function selectRoute(id) {
   pCard.style.display = 'block';
   if (isBoulder) {
     const bCol = getBoulderColorHex(r.grade);
-    pCard.style.border = `3px solid ${bCol}`;
-    pCard.style.borderLeft = `9px solid ${bCol}`;
+    pCard.style.border = `2px solid ${bCol}`;
+    pCard.style.borderLeft = `8px solid ${bCol}`;
   } else {
-    pCard.style.border = '3px solid var(--success)';
+    pCard.style.border = '2px solid #444';
   }
 
   document.getElementById('activeTitle').innerText = r.name;
   const gradeEl = document.getElementById('activeGrade');
   gradeEl.innerText = r.grade;
-  gradeEl.style.cssText = isBoulder ? getBoulderBadgeStyle(r.grade) : 'background:var(--primary); color:#fff;';
+  gradeEl.style.cssText = isBoulder ? getBoulderBadgeStyle(r.grade) : 'background:#333; color:#fff;';
 
   const authSpan = document.getElementById('activeAuthorSpan');
   const dateSpan = document.getElementById('activeDateSpan');
@@ -2050,12 +2050,12 @@ function selectRoute(id) {
     : (r.hands ? r.hands.length : 0);
   const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
 
-  document.getElementById('activeMeta').innerText = `📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0})`;
+  document.getElementById('activeMeta').innerText = `${r.angle || '?'}° • ${totalHolds} prese • ⭐ ${avgVote} (${r.votesCount || 0})`;
 
   const shBanner = document.getElementById('activeStartHand');
   if (!isBoulder && r.startHand) {
     shBanner.style.display = 'block';
-    shBanner.innerText = `🤚 Mano di Partenza (1ª presa): ${r.startHand.toUpperCase()}`;
+    shBanner.innerText = `🤚 Partenza: ${r.startHand.toUpperCase()}`;
   } else {
     shBanner.style.display = 'none';
   }
@@ -2069,7 +2069,7 @@ function selectRoute(id) {
   const barCont = document.getElementById('progressBarContainer');
 
   if (isBoulder) {
-    document.getElementById('btnStartStep').innerText = '💡 ACCENDI BOULDER';
+    document.getElementById('btnStartStep').innerText = '💡 ACCENDI';
     document.getElementById('btnPrevStep').style.display = 'none';
     document.getElementById('btnRestartStep').style.display = 'none';
     if (indEl) indEl.style.display = 'none';
@@ -2146,6 +2146,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 // === FINE BLOCCO 14 ===
+
 
 
 
