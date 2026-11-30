@@ -153,49 +153,51 @@
         <span id="filterSummaryText" style="color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SX &bull; Circuiti &bull; Tutti</span>
         <span id="filterDrawerArrow" style="color:#fff; flex-shrink:0; margin-left:8px;">Filtri ▼</span>
       </div>
-      <div id="filterDrawerBody" class="card" style="display:none; margin-top:6px; margin-bottom:0; border:1px solid #444;">
+      <div id="filterDrawerBody" class="card" style="display:none; margin-top:6px; margin-bottom:0; border:1px solid #444; padding:12px;">
         <div class="row">
           <div>
-            <label style="margin-top:0;">Parete Selezionata</label>
+            <label style="margin-top:0;">Parete</label>
             <select id="wallSelect" onchange="onFilterContextChange()">
-              <option value="SX">Parete Sinistra (SX)</option>
-              <option value="DX">Parete Destra (DX)</option>
-              <option value="UNITA">Parete Unita (SX + DX)</option>
+              <option value="SX">Sinistra (SX)</option>
+              <option value="DX">Destra (DX)</option>
+              <option value="UNITA">Unita (SX+DX)</option>
             </select>
           </div>
           <div>
-            <label style="margin-top:0;">Tipo Percorso</label>
+            <label style="margin-top:0;">Tipo</label>
             <select id="typeFilter" onchange="onFilterContextChange()">
-              <option value="circuito">Circuiti (5 prese a step)</option>
-              <option value="boulder">Boulder (Tutto acceso)</option>
+              <option value="circuito">Circuiti</option>
+              <option value="boulder">Boulder</option>
             </select>
           </div>
         </div>
         <div class="row" style="margin-top:8px;">
           <div>
-            <label style="margin-top:0;">Lista Personale</label>
+            <label style="margin-top:0;">Lista</label>
             <select id="personalListFilter" onchange="renderRoutes()">
-              <option value="all">Tutti i percorsi</option>
-              <option value="fav">I miei Preferiti</option>
+              <option value="all">Tutti</option>
+              <option value="fav">Preferiti</option>
               <option value="todo">Project</option>
             </select>
           </div>
           <div>
-            <label style="margin-top:0;">Ordina per</label>
+            <label style="margin-top:0;">Ordina</label>
             <select id="sortOrderFilter" onchange="renderRoutes()">
-              <option value="grade">Grado (Facile → Difficile)</option>
-              <option value="newest">Ultime creazioni</option>
+              <option value="grade">Grado</option>
+              <option value="newest">Più recenti</option>
               <option value="oldest">Meno recenti</option>
-              <option value="rating">Più votati (Stelline)</option>
+              <option value="rating">Più votati</option>
             </select>
           </div>
         </div>
-        <div style="margin-top:8px;">
-          <input type="text" id="searchInput" style="margin-top:0;" placeholder="Cerca ovunque (nome, grado, autore, data, gradi°...)" oninput="renderRoutes()">
+        <div style="display:flex; gap:6px; margin-top:10px; align-items:center;">
+          <input type="text" id="searchInput" style="margin-top:0; flex:1;" placeholder="Cerca nome, grado, autore, °..." oninput="renderRoutes()">
+          <button class="btn btn-secondary btn-sm" style="height:42px; padding:0 12px;" title="Svuota ricerca" onclick="document.getElementById('searchInput').value=''; renderRoutes();">✖</button>
         </div>
       </div>
     </div>
 <!-- === FINE BLOCCO 3 - PARTE 1 === -->
+
 
 
 
