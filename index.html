@@ -1149,6 +1149,7 @@ function updateRandomTabVisibility() {
 // === INIZIO BLOCCO 10 ===
 let globalMaintenanceBlocked = localStorage.getItem('vb_maint_block') === 'true';
 let htmlDocsStore = { bluetooth: '', info: '', news: '' };
+let htmlDocsNames = { bluetooth: '', info: '', news: '' };
 
 let routesStore = {
   SX: { circuito: [], boulder: [] },
@@ -1184,8 +1185,14 @@ function updateHtmlDocsVisibility() {
   ['bluetooth', 'info', 'news'].forEach(k => {
     const st = document.getElementById('docStatus_' + k);
     if (st) {
-      st.innerText = htmlDocsStore[k] ? '🟢 Caricato su Firebase' : '⚪ Non presente';
-      st.style.color = htmlDocsStore[k] ? 'var(--success)' : '#888';
+      if (htmlDocsStore[k]) {
+        const fname = htmlDocsNames[k] ? htmlDocsNames[k] : 'Caricato su Firebase';
+        st.innerText = '🟢 ' + fname;
+        st.style.color = 'var(--success)';
+      } else {
+        st.innerText = '⚪ Non presente';
+        st.style.color = '#888';
+      }
     }
   });
 }
@@ -1233,9 +1240,17 @@ function initAppData() {
     });
     db.ref('docs').on('value', snap => {
       const val = snap.val() || {};
-      htmlDocsStore.bluetooth = val.bluetooth || '';
-      htmlDocsStore.info = val.info || '';
-      htmlDocsStore.news = val.news || '';
+      const namesObj = val._names || {};
+      ['bluetooth', 'info', 'news'].forEach(k => {
+        const entry = val[k];
+        if (entry && typeof entry === 'object') {
+          htmlDocsStore[k] = entry.html || '';
+          htmlDocsNames[k] = entry.name || namesObj[k] || '';
+        } else {
+          htmlDocsStore[k] = entry || '';
+          htmlDocsNames[k] = namesObj[k] || '';
+        }
+      });
       updateHtmlDocsVisibility();
     });
     db.ref('config/maintenanceBlock').on('value', snap => {
@@ -2723,8 +2738,12 @@ function uploadHtmlDocFile(docKey, event) {
 
   const saveConvertedHtml = (htmlContent) => {
     htmlDocsStore[docKey] = htmlContent;
+    htmlDocsNames[docKey] = file.name;
     if (useCloud) {
-      db.ref('docs/' + docKey).set(htmlContent)
+      Promise.all([
+        db.ref('docs/' + docKey).set(htmlContent),
+        db.ref('docs/_names/' + docKey).set(file.name)
+      ])
         .then(() => {
           updateHtmlDocsVisibility();
           alert(`✅ File "${file.name}" caricato e pubblicato su Firebase!`);
@@ -2818,7 +2837,11 @@ function deleteHtmlDoc(docKey) {
   if (!isAdmin) return;
   if (!confirm("Vuoi eliminare questo documento da Firebase?")) return;
   htmlDocsStore[docKey] = '';
-  if (useCloud) db.ref('docs/' + docKey).remove();
+  htmlDocsNames[docKey] = '';
+  if (useCloud) {
+    db.ref('docs/' + docKey).remove();
+    db.ref('docs/_names/' + docKey).remove();
+  }
   updateHtmlDocsVisibility();
   alert("🗑️ Documento eliminato.");
 }
@@ -2881,6 +2904,7 @@ function renderUsersAdminList() {
   });
 }
 // === FINE BLOCCO 18 - PARTE 1B ===
+
 
 
 
