@@ -202,7 +202,7 @@
 
 
 <!-- === INIZIO BLOCCO 3 - PARTE 2 === -->
-    <div id="playerCard" class="card" style="display:none; border: 2px solid #444;">
+    <div id="playerCard" class="card" style="display:none; border: 2px solid var(--primary); border-left: 8px solid var(--primary);">
       <div class="route-header" style="align-items:center; gap:6px;">
         <span id="activeTitle" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nome Percorso</span>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
@@ -217,11 +217,11 @@
       <div id="activeMeta" class="route-meta"></div>
       <div id="activeStartHand" class="start-hand-banner" style="background:#161616; border:1px solid #3a3a3a; color:#f5f5f5; font-size:0.84rem; padding:6px 8px;"></div>
 
-      <div style="display:grid; grid-template-columns: 1.1fr 0.8fr 0.8fr 1.3fr; gap:5px; margin:8px 0;">
-        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.78rem;" onclick="togglePreviewMap()">👁️ Foto</button>
-        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.85rem;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">❤️</span></button>
-        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.85rem;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span></button>
-        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; padding:0 4px; font-size:0.78rem;" onclick="markActiveRouteClosed()">☑️ Chiuso</button>
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin:8px 0;">
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="togglePreviewMap()">👁️ Foto</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">❤️</span><span>Fav</span></button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span><span>Proj</span></button>
+        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="markActiveRouteClosed()">☑️ Chiuso</button>
       </div>
 
       <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
@@ -241,9 +241,9 @@
       </div>
 
       <div id="voiceControlBox" style="display:none; background:#161616; border:1px solid #333; border-radius:8px; padding:9px; margin:8px 0;">
-        <div style="display:flex; gap:6px; align-items:center;">
-          <input type="text" id="voiceKeywordInput" placeholder="Parola chiave vocale..." style="flex:1.2; margin:0; height:36px; font-size:0.88rem;" oninput="saveVoiceKeyword()">
-          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
+        <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:6px; align-items:center;">
+          <input type="text" id="voiceKeywordInput" placeholder="Parola chiave..." style="margin:0; height:38px; font-size:0.88rem;" oninput="saveVoiceKeyword()">
+          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="width:100%; margin:0; height:38px; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
         </div>
         <div id="voiceStatusText" style="font-size:0.73rem; color:var(--muted); margin-top:5px;">
           Inserisci la parola chiave e attiva (tieni il telefono sbloccato).
@@ -259,13 +259,14 @@
         <button id="btnStartStep" class="btn btn-success btn-giant" onclick="nextStep()">▶ INIZIA / AVANTI</button>
         <button id="btnPrevStep" class="btn btn-secondary btn-giant" onclick="prevStep()">◀ INDIETRO</button>
         <button id="btnRestartStep" class="btn btn-secondary btn-giant" onclick="restartRoute()">🔄 RICOMINCIA</button>
-        <button id="btnClearStep" class="btn btn-dark btn-giant" style="color:#ff5252; border-color:#5a252a;" onclick="clearWall()">✖ PULISCI</button>
+        <button id="btnClearStep" class="btn btn-secondary btn-giant" style="color:#ff5252;" onclick="clearWall()">✖ PULISCI</button>
       </div>
     </div>
     <div id="routesList"></div>
     <div id="bottomCounterBar" class="bottom-counter-bar">Parete SX &bull; 0 Circuiti &bull; 0 Boulder</div>
   </div>
 <!-- === FINE BLOCCO 3 - PARTE 2 === -->
+
 
 
 
@@ -1506,11 +1507,11 @@ function updateActivePersonalButtons() {
   const isTodo = pData.todo.includes(activeRoute.id);
   const closedRec = pData.closed.find(c => c.id === activeRoute.id);
 
-  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span>`;
-  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span>`;
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span><span>Fav</span>`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span><span>Proj</span>`;
   if (closedBtn) {
     closedBtn.innerHTML = closedRec
-      ? `✅ Chiuso (${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})`
+      ? `✅ ${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'}`
       : `☑️ Chiuso`;
     closedBtn.style.borderColor = closedRec ? 'var(--success)' : '#3a3a3a';
   }
@@ -1593,6 +1594,7 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
   return true;
 }
 // === FINE BLOCCO 11 - PARTE 2 ===
+
 
 
 
@@ -2032,7 +2034,8 @@ function selectRoute(id) {
     pCard.style.border = `2px solid ${bCol}`;
     pCard.style.borderLeft = `8px solid ${bCol}`;
   } else {
-    pCard.style.border = '2px solid #444';
+    pCard.style.border = '2px solid var(--primary)';
+    pCard.style.borderLeft = '8px solid var(--primary)';
   }
 
   document.getElementById('activeTitle').innerText = r.name;
@@ -2146,6 +2149,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 // === FINE BLOCCO 14 ===
+
 
 
 
