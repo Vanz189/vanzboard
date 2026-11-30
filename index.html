@@ -2126,7 +2126,7 @@ async function clearWall() {
 
 function getBoulderPreviewRgba(grade) {
   switch (grade) {
-    case 'Bianco': return { fill: 'rgba(255,255,255,0.58)', border: '#ffffff' };
+    case 'Bianco': return { fill: 'rgba(255,255,255,0.72)', border: '#ffffff' };
     case 'Blu':    return { fill: 'rgba(41,121,255,0.62)',  border: '#82b1ff' };
     case 'Verde':  return { fill: 'rgba(0,230,118,0.60)',   border: '#69f0ae' };
     case 'Giallo': return { fill: 'rgba(255,234,0,0.62)',   border: '#ffff8d' };
@@ -2166,8 +2166,13 @@ function renderPreviewMap() {
       c.className = 'prev-boulder-circle';
       c.style.left = h.x + '%';
       c.style.top = h.y + '%';
-      c.style.background = isMid ? 'rgba(255,255,255,0.48)' : diffStyle.fill;
-      c.style.border = isMid ? '2px solid #ffffff' : `2.5px solid ${diffStyle.border}`;
+      if (isMid) {
+        c.style.background = 'rgba(0, 229, 255, 0.62)';
+        c.style.border = '2px solid #00e5ff';
+      } else {
+        c.style.background = diffStyle.fill;
+        c.style.border = `2.5px solid ${diffStyle.border}`;
+      }
       layer.appendChild(c);
     };
     (activeRoute.bStart || []).forEach(led => drawCircle(led, false));
@@ -2204,6 +2209,7 @@ function renderPreviewMap() {
   }
 }
 // === FINE BLOCCO 15 ===
+
 
 
 
