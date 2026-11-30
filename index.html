@@ -283,40 +283,40 @@
 
       <div class="row">
         <div>
-          <label style="margin-top:0;">Parete di Destinazione</label>
+          <label style="margin-top:0;">Parete</label>
           <select id="createWallSelect" onchange="loadWallImage('create')">
-            <option value="SX">Parete Sinistra (SX)</option>
-            <option value="DX">Parete Destra (DX)</option>
-            <option value="UNITA">Parete Unita (SX + DX)</option>
+            <option value="SX">Sinistra (SX)</option>
+            <option value="DX">Destra (DX)</option>
+            <option value="UNITA">Unita (SX+DX)</option>
           </select>
         </div>
         <div>
-          <label style="margin-top:0;">Tipo Percorso</label>
+          <label style="margin-top:0;">Tipologia</label>
           <select id="createTypeSelect" onchange="toggleCreateMode()">
-            <option value="circuito">Circuito (5 prese a step)</option>
-            <option value="boulder">Boulder (Tutto acceso)</option>
+            <option value="circuito">Circuito</option>
+            <option value="boulder">Boulder</option>
           </select>
         </div>
       </div>
 
       <div id="circuitCategoryRow" class="row" style="margin-top:8px;">
-        <button id="btnModeHand" class="btn btn-danger btn-sm" onclick="setDrawMode('hand')">✋ MANI (Sequenza)</button>
-        <button id="btnModeFoot" class="btn btn-info btn-sm" style="display:none;" onclick="setDrawMode('foot')">👟 PIEDI (Ciano)</button>
+        <button id="btnModeHand" class="btn btn-dark btn-sm" style="height:38px; color:#ff5252; border-color:#ff5252;" onclick="setDrawMode('hand')">✋ MANI</button>
+        <button id="btnModeFoot" class="btn btn-dark btn-sm" style="display:none; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setDrawMode('foot')">👟 PIEDI</button>
       </div>
 
-      <div id="boulderCategoryRow" class="row" style="margin-top:8px; display:none;">
-        <button id="btnModeBStart" class="btn btn-success btn-sm" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
-        <button id="btnModeBMid" class="btn btn-secondary btn-sm" onclick="setDrawMode('bMid')">⚪ INTERMEDIE</button>
-        <button id="btnModeBEnd" class="btn btn-primary btn-sm" style="background:#d500f9;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
+      <div id="boulderCategoryRow" style="margin-top:8px; display:none; grid-template-columns: repeat(3, 1fr); gap:6px;">
+        <button id="btnModeBStart" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#00e676; border-color:#00e676; white-space:nowrap;" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
+        <button id="btnModeBMid" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:var(--accent); border-color:var(--accent); white-space:nowrap;" onclick="setDrawMode('bMid')">🔵 INTERM.</button>
+        <button id="btnModeBEnd" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#ea80fc; border-color:#ea80fc; white-space:nowrap;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
       </div>
 
-      <div id="liveTraceCounter" style="background:#161616; border:1px solid #3a3a3a; border-radius:8px; padding:8px 10px; margin-top:8px; text-align:center; font-size:0.88rem; font-weight:bold; color:var(--accent);">
+      <div id="liveTraceCounter" style="background:#161616; border:1px solid #3a3a3a; border-radius:8px; padding:8px 10px; margin-top:8px; text-align:center; font-size:0.86rem; font-weight:bold; color:var(--accent);">
         ✋ Prese Mani inserite: 0
       </div>
 
-      <div style="display:flex; gap:6px; margin-top:8px;">
-        <button id="btnToggleCreateNums" class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="toggleHideNumbers('create')">👁️ Nascondi Numeri</button>
-        <button class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="resetPinchZoom('create')">🔍 Reset Zoom</button>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+        <button id="btnToggleCreateNums" class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="toggleHideNumbers('create')">👁️ Nascondi Numeri</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="resetPinchZoom('create')">🔍 Reset Zoom</button>
       </div>
 
       <div class="wall-scroll" id="createScroll" style="margin-top:8px;">
@@ -328,14 +328,14 @@
         </div>
       </div>
 
-      <label style="margin-top:10px;">🔢 Oppure aggiungi numero LED manualmente (0-555):</label>
-      <div class="row">
-        <input type="number" id="manualLedInput" placeholder="Es. 42" min="0" max="555" style="margin-top:0;">
-        <button class="btn btn-info btn-sm" style="flex:0.6; margin:0; height:42px;" onclick="addManualHold()">➕ Aggiungi</button>
+      <label style="margin-top:10px;">🔢 Aggiungi numero LED manualmente (0-555):</label>
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:6px; margin-top:5px;">
+        <input type="number" id="manualLedInput" placeholder="Es. 42" min="0" max="555" style="margin-top:0; height:40px;">
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; color:var(--accent);" onclick="addManualHold()">➕ Aggiungi</button>
       </div>
 
       <div id="circuitListsBox">
-        <label style="color:#ff5252; font-weight:bold;">Sequenza MANI (<span id="handCount">0</span>) - tocca un numero per sostituirlo:</label>
+        <label style="color:#ff5252; font-weight:bold;">Sequenza MANI (<span id="handCount">0</span>) - tocca per sostituire:</label>
         <div id="handsChips" class="chips-box"></div>
         <label style="color:var(--accent); font-weight:bold; display:none;">Prese PIEDI (<span id="footCount">0</span>):</label>
         <div id="feetChips" class="chips-box" style="display:none;"></div>
@@ -344,27 +344,27 @@
       <div id="boulderListsBox" style="display:none;">
         <label style="color:#00e676; font-weight:bold;">Prese START (<span id="bStartCount">0</span>/4):</label>
         <div id="bStartChips" class="chips-box"></div>
-        <label style="color:#fff; font-weight:bold;">Prese INTERMEDIE (<span id="bMidCount">0</span>):</label>
+        <label style="color:var(--accent); font-weight:bold;">Prese INTERMEDIE (<span id="bMidCount">0</span>):</label>
         <div id="bMidChips" class="chips-box"></div>
         <label style="color:#ea80fc; font-weight:bold;">Presa TOP (<span id="bEndCount">0</span>/1):</label>
         <div id="bEndChips" class="chips-box"></div>
       </div>
 
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-secondary btn-sm" onclick="clearDraft()">🗑️ Svuota Tutto</button>
-        <button class="btn btn-info btn-sm" onclick="testDraftOnWall()">💡 PROVA IN PARETE</button>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:10px;">
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:40px;" onclick="clearDraft()">🗑️ Svuota Tutto</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; color:var(--accent);" onclick="testDraftOnWall()">💡 Prova in Parete</button>
       </div>
       <div id="draftTestControls" style="display:none; background:#161616; border:1px solid var(--accent); border-radius:8px; padding:8px; margin-top:8px; text-align:center;">
         <div id="draftTestStatus" style="font-size:0.8rem; color:var(--accent); margin-bottom:6px; font-weight:bold;">Percorso acceso in parete</div>
-        <div class="row">
-          <button id="btnDraftNextStep" class="btn btn-success btn-sm" onclick="testDraftNextStep()">▶ Step Avanti</button>
-          <button class="btn btn-danger btn-sm" onclick="clearWall()">✖ Spegni LED</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+          <button id="btnDraftNextStep" class="btn btn-success btn-sm" style="width:100%; height:36px;" onclick="testDraftNextStep()">▶ Step Avanti</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:#ff5252;" onclick="clearWall()">✖ Spegni LED</button>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0">Dettagli Percorso</h3>
+      <h3 style="margin-top:0; font-size:1rem;">Dettagli Percorso</h3>
       <label>Nome Percorso *</label>
       <input type="text" id="routeName" placeholder="Es. Il tetto della scimmia">
       <div class="row">
@@ -380,7 +380,7 @@
           </select>
         </div>
         <div>
-          <label>Inclinazione Parete *</label>
+          <label>Inclinazione *</label>
           <select id="routeAngle">
             <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option>
             <option value="8">8°</option><option value="9">9°</option><option value="10" selected>10°</option>
@@ -399,7 +399,7 @@
       </div>
       <label>Tracciatore</label>
       <input type="text" id="routeAuthor" readonly style="opacity:0.75;">
-      <button id="btnSaveRoute" class="btn btn-success" style="margin-top:15px" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
+      <button id="btnSaveRoute" class="btn btn-success" style="margin-top:14px;" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
       <button id="btnCancelEdit" class="btn btn-secondary" style="margin-top:8px; display:none;" onclick="cancelEditRoute()">✖ Annulla Modifica</button>
     </div>
   </div>
@@ -408,24 +408,25 @@
 
 
 
+
 <!-- === INIZIO BLOCCO 5 - PARTE 1 === -->
   <div id="page-random" class="page">
     <div class="card">
-      <h3 style="margin-top:0; color:var(--accent)">🎲 Generatore Circuito Random</h3>
+      <h3 style="margin-top:0; font-size:1rem; color:var(--accent)">🎲 Generatore Circuito Random</h3>
       <div class="help-box">
-        Partenza dal grado dello stesso numero (es. 6A/6B/6C), stessa inclinazione esatta, sequenze reali fino a 2 prese uguali consecutive!
+        Partenza dal grado dello stesso numero (es. 6A/6B/6C), stessa inclinazione esatta, sequenze reali fino a 2 prese uguali consecutive.
       </div>
       <label>Parete *</label>
       <select id="rndWall">
-        <option value="SX">Parete Sinistra (SX)</option>
-        <option value="DX">Parete Destra (DX)</option>
-        <option value="UNITA">Parete Unita (SX + DX)</option>
+        <option value="SX">Sinistra (SX)</option>
+        <option value="DX">Destra (DX)</option>
+        <option value="UNITA">Unita (SX+DX)</option>
       </select>
       <div class="row">
         <div>
-          <label>Difficoltà Target (Obbligatoria) *</label>
+          <label>Difficoltà Target *</label>
           <select id="rndGrade">
-            <option value="">-- Seleziona Grado --</option>
+            <option value="">-- Seleziona --</option>
             <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
             <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
             <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option>
@@ -435,9 +436,9 @@
           </select>
         </div>
         <div>
-          <label>Inclinazione (Obbligatoria) *</label>
+          <label>Inclinazione *</label>
           <select id="rndAngle">
-            <option value="">-- Seleziona ° --</option>
+            <option value="">-- Seleziona --</option>
             <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option>
             <option value="8">8°</option><option value="9">9°</option><option value="10">10°</option>
             <option value="11">11°</option><option value="12">12°</option><option value="13">13°</option>
@@ -453,7 +454,7 @@
           Dai priorità ai più votati (⭐)
         </label>
       </div>
-      <button class="btn btn-primary" onclick="generateRandomRoute()">⚡ GENERA E CARICA CIRCUITO</button>
+      <button class="btn btn-success" onclick="generateRandomRoute()">⚡ GENERA CIRCUITO</button>
     </div>
   </div>
 
@@ -479,10 +480,10 @@
     </button>
     <div id="accTrainStopBody" class="card" style="display:none;">
       <div id="stopwatchDisplay" class="timer-display">00:00.0</div>
-      <div class="row">
-        <button class="btn btn-success" onclick="startStopwatch()">▶ Start</button>
-        <button class="btn btn-warn" onclick="stopStopwatch()">⏸ Stop</button>
-        <button class="btn btn-secondary" onclick="resetStopwatch()">🔄 Reset</button>
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+        <button class="btn btn-success" style="margin-top:0; height:40px;" onclick="startStopwatch()">▶ Start</button>
+        <button class="btn btn-secondary" style="margin-top:0; height:40px; color:var(--warn);" onclick="stopStopwatch()">⏸ Stop</button>
+        <button class="btn btn-secondary" style="margin-top:0; height:40px;" onclick="resetStopwatch()">🔄 Reset</button>
       </div>
     </div>
 
@@ -490,40 +491,41 @@
       <span>⏳ 3. Timer Recupero (con Allarme)</span><span>▶</span>
     </button>
     <div id="accTrainTimerBody" class="card" style="display:none;">
-      <div class="row" style="margin-bottom:8px;">
-        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(1, 0)">1 min</button>
-        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(2, 0)">2 min</button>
-        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(3, 0)">3 min</button>
-        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(5, 0)">5 min</button>
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setTimerPreset(1, 0)">1 min</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setTimerPreset(2, 0)">2 min</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setTimerPreset(3, 0)">3 min</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setTimerPreset(5, 0)">5 min</button>
       </div>
       <div class="row">
-        <div><label>Minuti</label><input type="number" id="timerMinInput" value="2" min="0" max="59"></div>
-        <div><label>Secondi</label><input type="number" id="timerSecInput" value="0" min="0" max="59"></div>
+        <div><label style="margin-top:0;">Minuti</label><input type="number" id="timerMinInput" value="2" min="0" max="59"></div>
+        <div><label style="margin-top:0;">Secondi</label><input type="number" id="timerSecInput" value="0" min="0" max="59"></div>
       </div>
       <div id="countdownDisplay" class="timer-display" style="color:var(--warn);">02:00</div>
-      <div class="row">
-        <button class="btn btn-primary" onclick="startCountdown()">▶ Avvia Timer</button>
-        <button class="btn btn-warn" onclick="pauseCountdown()">⏸ Pausa</button>
-        <button class="btn btn-secondary" onclick="resetCountdown()">🔄 Reset</button>
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+        <button class="btn btn-success" style="margin-top:0; height:40px;" onclick="startCountdown()">▶ Avvia</button>
+        <button class="btn btn-secondary" style="margin-top:0; height:40px; color:var(--warn);" onclick="pauseCountdown()">⏸ Pausa</button>
+        <button class="btn btn-secondary" style="margin-top:0; height:40px;" onclick="resetCountdown()">🔄 Reset</button>
       </div>
     </div>
   </div>
 <!-- === FINE BLOCCO 5 - PARTE 1 === -->
 
 
+
 <!-- === INIZIO BLOCCO 5 - PARTE 2 === -->
   <div id="page-admin" class="page">
     <div class="card">
-      <h3 style="margin-top:0; color:var(--warn)">👤 Il Tuo Account &amp; Accesso Gestore</h3>
-      <p style="font-size:0.9rem; word-break:break-word;">Loggato come: <b id="profileUserName" style="color:var(--accent)">-</b></p>
-      <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="promptUsername()">🚪 Cambia Utente / Esci</button>
+      <h3 style="margin-top:0; font-size:1rem; color:var(--warn)">👤 Il Tuo Account &amp; Accesso Gestore</h3>
+      <p style="font-size:0.9rem; word-break:break-word; margin-bottom:8px;">Loggato come: <b id="profileUserName" style="color:var(--accent)">-</b></p>
+      <button class="btn btn-secondary" style="margin-bottom:14px;" onclick="promptUsername()">🚪 Cambia Utente / Esci</button>
 
       <div id="adminLoginBox">
         <label>Password Gestore (sblocca foto, diagnostica LED, Random, utenti e volantini):</label>
         <input type="password" id="adminPassInput" placeholder="Password Gestore...">
-        <button class="btn btn-warn" onclick="unlockAdmin()">🔓 Sblocca Gestore</button>
+        <button class="btn btn-secondary" style="color:var(--warn); border-color:var(--warn);" onclick="unlockAdmin()">🔓 Sblocca Gestore</button>
       </div>
-      <div id="adminUnlockedBadge" style="display:none; background:rgba(0,200,83,0.15); border:1px solid var(--success); padding:8px; border-radius:6px; color:var(--success); font-weight:bold; text-align:center;">
+      <div id="adminUnlockedBadge" style="display:none; background:rgba(0,200,83,0.14); border:1px solid var(--success); padding:10px; border-radius:8px; color:var(--success); font-weight:bold; text-align:center;">
         ✅ MODALITÀ GESTORE ATTIVA
       </div>
     </div>
@@ -538,15 +540,15 @@
           2. Imposta il N° LED e tocca la presa sulla foto (avanza da solo di +1). Tocca un numero per eliminarlo.<br>
           3. Premi <b>Salva Foto e Mappatura</b> in fondo.
         </div>
-        <label>Parete da configurare (3 foto separate)</label>
+        <label>Parete da configurare</label>
         <select id="adminWallSelect" onchange="loadWallImage('map')">
-          <option value="SX">1. Parete Sinistra (SX - LED 0..279)</option>
-          <option value="DX">2. Parete Destra (DX - LED 0..275)</option>
-          <option value="UNITA">3. Parete Unita (SX + DX - LED 0..555)</option>
+          <option value="SX">Sinistra (SX • 0..279)</option>
+          <option value="DX">Destra (DX • 0..275)</option>
+          <option value="UNITA">Unita (SX+DX • 0..555)</option>
         </select>
 
         <input type="file" id="wallPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
-        <button class="btn btn-primary" onclick="document.getElementById('wallPhotoInput').click()">📷 SCEGLI FOTO PARETE DAL DISPOSITIVO</button>
+        <button class="btn btn-secondary" style="margin-top:10px; color:var(--accent);" onclick="document.getElementById('wallPhotoInput').click()">📷 SCEGLI FOTO PARETE</button>
 
         <label>Prossimo N° LED (0-555)</label>
         <input type="number" id="nextLedNumber" value="0" min="0" max="555">
@@ -559,8 +561,8 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-danger btn-sm" style="width:100%; margin-top:10px; padding:10px;" onclick="clearAllMappedHolds()">🗑️ CANCELLA TUTTI I NUMERI DI QUESTA PARETE</button>
-        <button class="btn btn-success" style="margin-top:8px" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
+        <button class="btn btn-secondary" style="margin-top:10px; color:#ff5252;" onclick="clearAllMappedHolds()">🗑️ CANCELLA TUTTI I NUMERI</button>
+        <button class="btn btn-success" style="margin-top:8px;" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA</button>
       </div>
 
       <button id="accAdminDiagBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Diag')">
@@ -572,34 +574,34 @@
         </div>
         <div class="row">
           <div>
-            <label style="margin-top:0;">Parete da testare</label>
+            <label style="margin-top:0;">Parete</label>
             <select id="diagWallSelect" onchange="loadWallImage('diag')">
-              <option value="SX">Parete Sinistra (SX: 0..279)</option>
-              <option value="DX">Parete Destra (DX: 0..275)</option>
-              <option value="UNITA">Parete Unita (SX+DX: 0..555)</option>
+              <option value="SX">Sinistra (SX)</option>
+              <option value="DX">Destra (DX)</option>
+              <option value="UNITA">Unita (SX+DX)</option>
             </select>
           </div>
           <div>
-            <label style="margin-top:0;">Numero LED attuale</label>
+            <label style="margin-top:0;">N° LED attuale</label>
             <input type="number" id="diagLedInput" value="0" min="0" max="555">
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
-          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-10)">-10</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-1)">-1</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(1)">+1</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(10)">+10</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; font-size:0.95rem;" onclick="stepDiagLed(-10)">-10</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; font-size:0.95rem;" onclick="stepDiagLed(-1)">-1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; font-size:0.95rem;" onclick="stepDiagLed(1)">+1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; font-size:0.95rem;" onclick="stepDiagLed(10)">+10</button>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:6px; margin-top:8px;">
-          <button class="btn btn-info btn-sm" style="width:100%; height:44px; margin:0;" onclick="testDiagLed()">💡 Accendi Bianco</button>
-          <button class="btn btn-danger btn-sm" style="width:100%; height:44px; margin:0;" onclick="clearWall()">✖ Spegni LED</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; color:var(--accent);" onclick="testDiagLed()">💡 Accendi Bianco</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:40px; color:#ff5252;" onclick="clearWall()">✖ Spegni LED</button>
         </div>
 
-        <div style="display:flex; gap:6px; margin-top:8px;">
-          <button id="btnToggleDiagNums" class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="toggleHideNumbers('diag')">👁️ Nascondi Numeri</button>
-          <button class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="resetPinchZoom('diag')">🔍 Reset Zoom</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+          <button id="btnToggleDiagNums" class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="toggleHideNumbers('diag')">👁️ Nascondi Numeri</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="resetPinchZoom('diag')">🔍 Reset Zoom</button>
         </div>
 
         <div class="wall-scroll" id="diagScroll" style="margin-top:8px;">
@@ -614,23 +616,24 @@
 <!-- === FINE BLOCCO 5 - PARTE 2 === -->
 
 
+
 <!-- === INIZIO BLOCCO 5 - PARTE 3A === -->
       <button id="accAdminUsersBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Users')">
         <span>👥 3. Gestione Utenti &amp; Permessi</span><span>▶</span>
       </button>
       <div id="accAdminUsersBody" class="card" style="display:none;">
-        <button id="btnGlobalMaintenance" class="btn btn-danger btn-sm" style="width:100%; margin:0 0 8px 0; padding:10px;" onclick="toggleGlobalMaintenance()">🚧 Blocca Tutti</button>
+        <button id="btnGlobalMaintenance" class="btn btn-danger" style="margin-top:0; margin-bottom:8px;" onclick="toggleGlobalMaintenance()">🚧 Blocca Tutti</button>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
-          <button class="btn btn-info btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersFeetPerm(true)">👟 Piedi Tutti: SÌ</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersFeetPerm(false)">🚫 Piedi Tutti: NO</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--accent);" onclick="setAllUsersFeetPerm(true)">👟 Piedi Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersFeetPerm(false)">🚫 Piedi Tutti: NO</button>
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
-          <button class="btn btn-success btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersRandomPerm(true)">🎲 Random Tutti: SÌ</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersRandomPerm(false)">🚫 Random Tutti: NO</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--success);" onclick="setAllUsersRandomPerm(true)">🎲 Random Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersRandomPerm(false)">🚫 Random Tutti: NO</button>
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
-          <button class="btn btn-warn btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersVoicePerm(true)">🎙️ Vocale Tutti: SÌ</button>
-          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersVoicePerm(false)">🚫 Vocale Tutti: NO</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--warn);" onclick="setAllUsersVoicePerm(true)">🎙️ Vocale Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersVoicePerm(false)">🚫 Vocale Tutti: NO</button>
         </div>
         <div id="usersCountBadge" style="font-size:0.8rem; color:var(--accent); margin-bottom:6px; font-weight:bold;"></div>
         <input type="text" id="adminUserSearch" placeholder="🔍 Cerca utente per nome..." oninput="renderUsersAdminList()">
@@ -646,45 +649,46 @@
         </div>
 
         <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <b style="font-size:0.9rem;">📲 1. Istruzioni Bluetooth (Login)</b>
-            <span id="docStatus_bluetooth" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+            <b style="font-size:0.86rem;">📲 1. Istruzioni Bluetooth (Login)</b>
+            <span id="docStatus_bluetooth" style="font-size:0.74rem; color:#888; text-align:right; word-break:break-word;">⚪ Non presente</span>
           </div>
           <input type="file" id="docFileInput_bluetooth" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('bluetooth', event)">
-          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
-            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_bluetooth').click()">📂 Carica</button>
-            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('bluetooth')">👁️ Vedi</button>
-            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('bluetooth')">🗑️ Elimina</button>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--primary);" onclick="document.getElementById('docFileInput_bluetooth').click()">📂 Carica</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--accent);" onclick="openHtmlDocModal('bluetooth')">👁️ Vedi</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:#ff5252;" onclick="deleteHtmlDoc('bluetooth')">🗑️ Elimina</button>
           </div>
         </div>
 
         <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <b style="font-size:0.9rem;">ℹ️ 2. Guida App &amp; Parete (Tasto i)</b>
-            <span id="docStatus_info" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+            <b style="font-size:0.86rem;">ℹ️ 2. Guida App &amp; Parete (Tasto Info)</b>
+            <span id="docStatus_info" style="font-size:0.74rem; color:#888; text-align:right; word-break:break-word;">⚪ Non presente</span>
           </div>
           <input type="file" id="docFileInput_info" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('info', event)">
-          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
-            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_info').click()">📂 Carica</button>
-            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('info')">👁️ Vedi</button>
-            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('info')">🗑️ Elimina</button>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--primary);" onclick="document.getElementById('docFileInput_info').click()">📂 Carica</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--accent);" onclick="openHtmlDocModal('info')">👁️ Vedi</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:#ff5252;" onclick="deleteHtmlDoc('info')">🗑️ Elimina</button>
           </div>
         </div>
 
         <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <b style="font-size:0.9rem;">📰 3. News / Gare / Eventi (Tasto News)</b>
-            <span id="docStatus_news" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+            <b style="font-size:0.86rem;">📰 3. News / Gare / Eventi (News)</b>
+            <span id="docStatus_news" style="font-size:0.74rem; color:#888; text-align:right; word-break:break-word;">⚪ Non presente</span>
           </div>
           <input type="file" id="docFileInput_news" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('news', event)">
-          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
-            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_news').click()">📂 Carica</button>
-            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('news')">👁️ Vedi</button>
-            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('news')">🗑️ Elimina</button>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--primary);" onclick="document.getElementById('docFileInput_news').click()">📂 Carica</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--accent);" onclick="openHtmlDocModal('news')">👁️ Vedi</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:#ff5252;" onclick="deleteHtmlDoc('news')">🗑️ Elimina</button>
           </div>
         </div>
       </div>
 <!-- === FINE BLOCCO 5 - PARTE 3A === -->
+
 
 
 <!-- === INIZIO BLOCCO 5 - PARTE 3B === -->
@@ -2304,7 +2308,7 @@ function updateFeetCreateVisibility() {
   const allowed = canCurrentUserTraceFeet();
   const btnFoot = document.getElementById('btnModeFoot');
   const feetBox = document.getElementById('feetChips');
-  if (btnFoot) btnFoot.style.display = allowed ? 'block' : 'none';
+  if (btnFoot) btnFoot.style.display = allowed ? 'flex' : 'none';
   if (feetBox) {
     feetBox.style.display = allowed ? 'flex' : 'none';
     const prevLbl = feetBox.previousElementSibling;
@@ -2323,7 +2327,7 @@ function updateLiveTraceCounter() {
   const typeSel = document.getElementById('createTypeSelect');
   if (!bar || !typeSel) return;
   if (typeSel.value === 'boulder') {
-    bar.innerHTML = `🟢 Start: <b>${draftBStart.length}/4</b> &bull; ⚪ Intermedie: <b>${draftBMid.length}</b> &bull; 🟣 Top: <b>${draftBEnd.length}/1</b>`;
+    bar.innerHTML = `🟢 Start: <b>${draftBStart.length}/4</b> &bull; 🔵 Interm.: <b>${draftBMid.length}</b> &bull; 🟣 Top: <b>${draftBEnd.length}/1</b>`;
   } else {
     const feetPart = canCurrentUserTraceFeet() ? ` &bull; 👟 Piedi: <b>${draftFeet.length}</b>` : '';
     bar.innerHTML = `✋ Prese Mani inserite: <b>${draftHands.length}</b>${feetPart}`;
@@ -2359,7 +2363,7 @@ function renderDots(mode) {
       if (isBoulder) {
         if (draftBStart.includes(h.led)) dot.classList.add('sel-bstart');
         else if (draftBEnd.includes(h.led)) dot.classList.add('sel-bend');
-        else if (draftBMid.includes(h.led)) dot.classList.add('sel-hand');
+        else if (draftBMid.includes(h.led)) dot.classList.add('sel-foot');
       } else {
         if (lastFiveHands.includes(h.led)) dot.classList.add('sel-hand');
         else if (draftFeet.includes(h.led)) dot.classList.add('sel-foot');
@@ -2400,7 +2404,7 @@ function toggleCreateMode() {
   if (!typeSel) return;
   const isBoulder = typeSel.value === 'boulder';
   document.getElementById('circuitCategoryRow').style.display = isBoulder ? 'none' : 'flex';
-  document.getElementById('boulderCategoryRow').style.display = isBoulder ? 'flex' : 'none';
+  document.getElementById('boulderCategoryRow').style.display = isBoulder ? 'grid' : 'none';
   document.getElementById('circuitListsBox').style.display = isBoulder ? 'none' : 'block';
   document.getElementById('boulderListsBox').style.display = isBoulder ? 'block' : 'none';
   document.getElementById('startHandBox').style.display = isBoulder ? 'none' : 'block';
@@ -2411,6 +2415,7 @@ function toggleCreateMode() {
   renderDots('create');
 }
 // === FINE BLOCCO 16 - PARTE 1 ===
+
 
 // === INIZIO BLOCCO 16 - PARTE 2 ===
 function setDrawMode(mode) {
