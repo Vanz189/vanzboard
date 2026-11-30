@@ -2,7 +2,7 @@
   "name": "VANZBOARD - Climbing LED",
   "short_name": "VANZBOARD",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#121212",
   "theme_color": "#121212",
