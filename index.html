@@ -270,41 +270,50 @@
 
 
 
-<!-- === INIZIO BLOCCO 4 === -->
+<!-- === INIZIO BLOCCO 4 - PARTE 1 === -->
   <div id="page-create" class="page">
     <div class="card">
       <button id="btnToggleTraceGuide" class="acc-btn" style="margin-bottom:8px;" onclick="toggleTraceGuide()">
         <span>📖 Guida alla Tracciatura</span><span id="traceGuideArrow">▶</span>
       </button>
-      <div id="traceGuideBox" class="help-box" style="display:none;">
+      <div id="traceGuideBox" class="help-box" style="display:none; margin-bottom:10px;">
         <b>Circuiti:</b> tocca le prese in ordine (puoi ripetere una presa); tocca una presa in lista per sostituirla o <b>+</b> per inserirla in mezzo.<br>
         <b>Boulder:</b> seleziona <b>Start</b> (min 1, max 4), <b>Intermedie</b> e <b>Top</b> (1 presa).
       </div>
 
-      <div class="row">
-        <div>
-          <label style="margin-top:0;">Parete</label>
-          <select id="createWallSelect" onchange="loadWallImage('create')">
-            <option value="SX">Sinistra (SX)</option>
-            <option value="DX">Destra (DX)</option>
-            <option value="UNITA">Unita (SX+DX)</option>
-          </select>
-        </div>
-        <div>
-          <label style="margin-top:0;">Tipologia</label>
-          <select id="createTypeSelect" onchange="toggleCreateMode()">
-            <option value="circuito">Circuito</option>
-            <option value="boulder">Boulder</option>
-          </select>
-        </div>
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">1ª FASE • PARETE E TIPOLOGIA</div>
+
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:6px;">
+        <button id="btnCreateWall_SX" class="btn btn-primary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('SX')">Parete SX</button>
+        <button id="btnCreateWall_DX" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('DX')">Parete DX</button>
+        <button id="btnCreateWall_UNITA" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('UNITA')">Unita</button>
       </div>
 
-      <div id="circuitCategoryRow" class="row" style="margin-top:8px;">
-        <button id="btnModeHand" class="btn btn-dark btn-sm" style="height:38px; color:#ff5252; border-color:#ff5252;" onclick="setDrawMode('hand')">✋ MANI</button>
-        <button id="btnModeFoot" class="btn btn-dark btn-sm" style="display:none; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setDrawMode('foot')">👟 PIEDI</button>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
+        <button id="btnCreateType_circuito" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setCreateTypeQuick('circuito')">🔁 Circuito</button>
+        <button id="btnCreateType_boulder" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateTypeQuick('boulder')">🪨 Boulder</button>
       </div>
 
-      <div id="boulderCategoryRow" style="margin-top:8px; display:none; grid-template-columns: repeat(3, 1fr); gap:6px;">
+      <select id="createWallSelect" style="display:none;" onchange="loadWallImage('create')">
+        <option value="SX">Sinistra (SX)</option>
+        <option value="DX">Destra (DX)</option>
+        <option value="UNITA">Unita (SX+DX)</option>
+      </select>
+      <select id="createTypeSelect" style="display:none;" onchange="toggleCreateMode()">
+        <option value="circuito">Circuito</option>
+        <option value="boulder">Boulder</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:8px;">2ª FASE • SELEZIONA E GESTISCI LE PRESE</div>
+
+      <div id="circuitCategoryRow" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button id="btnModeHand" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:#ff5252; border-color:#ff5252;" onclick="setDrawMode('hand')">✋ MANI</button>
+        <button id="btnModeFoot" class="btn btn-dark btn-sm" style="display:none; width:100%; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setDrawMode('foot')">👟 PIEDI</button>
+      </div>
+
+      <div id="boulderCategoryRow" style="display:none; grid-template-columns: repeat(3, 1fr); gap:6px;">
         <button id="btnModeBStart" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#00e676; border-color:#00e676; white-space:nowrap;" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
         <button id="btnModeBMid" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:var(--accent); border-color:var(--accent); white-space:nowrap;" onclick="setDrawMode('bMid')">🔵 INTERM.</button>
         <button id="btnModeBEnd" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#ea80fc; border-color:#ea80fc; white-space:nowrap;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
@@ -362,10 +371,12 @@
         </div>
       </div>
     </div>
+<!-- === FINE BLOCCO 4 - PARTE 1 === -->
 
+<!-- === INIZIO BLOCCO 4 - PARTE 2 === -->
     <div class="card">
-      <h3 style="margin-top:0; font-size:1rem;">Dettagli Percorso</h3>
-      <label>Nome Percorso *</label>
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">3ª FASE • DATI DEL PERCORSO E SALVATAGGIO</div>
+      <label style="margin-top:0;">Nome Percorso *</label>
       <input type="text" id="routeName" placeholder="Es. Il tetto della scimmia">
       <div class="row">
         <div>
@@ -404,9 +415,6 @@
     </div>
   </div>
 <!-- === FINE BLOCCO 4 === -->
-
-
-
 
 
 <!-- === INIZIO BLOCCO 5 - PARTE 1 === -->
@@ -2280,6 +2288,47 @@ const BOULDER_COLOR_CODES = {
   "Giallo": "Y", "Rosso": "R", "Nero": "N"
 };
 
+function syncCreatePhase1Pills() {
+  const wSel = document.getElementById('createWallSelect');
+  const tSel = document.getElementById('createTypeSelect');
+  const wVal = wSel ? wSel.value : 'SX';
+  const tVal = tSel ? tSel.value : 'circuito';
+
+  ['SX', 'DX', 'UNITA'].forEach(k => {
+    const btn = document.getElementById('btnCreateWall_' + k);
+    if (!btn) return;
+    btn.className = (k === wVal) ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  });
+
+  ['circuito', 'boulder'].forEach(k => {
+    const btn = document.getElementById('btnCreateType_' + k);
+    if (!btn) return;
+    if (k === tVal) {
+      btn.className = 'btn btn-dark btn-sm';
+      btn.style.color = 'var(--accent)';
+      btn.style.borderColor = 'var(--accent)';
+    } else {
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.style.color = '#f5f5f5';
+      btn.style.borderColor = '#3f3f3f';
+    }
+  });
+}
+
+function setCreateWallQuick(w) {
+  const wSel = document.getElementById('createWallSelect');
+  if (wSel) wSel.value = w;
+  syncCreatePhase1Pills();
+  loadWallImage('create');
+}
+
+function setCreateTypeQuick(t) {
+  const tSel = document.getElementById('createTypeSelect');
+  if (tSel) tSel.value = t;
+  syncCreatePhase1Pills();
+  toggleCreateMode();
+}
+
 function populateGradeOptions(isBoulder, selectedVal) {
   const gradeSel = document.getElementById('routeGrade');
   if (!gradeSel) return;
@@ -2308,7 +2357,9 @@ function updateFeetCreateVisibility() {
   const allowed = canCurrentUserTraceFeet();
   const btnFoot = document.getElementById('btnModeFoot');
   const feetBox = document.getElementById('feetChips');
+  const catRow = document.getElementById('circuitCategoryRow');
   if (btnFoot) btnFoot.style.display = allowed ? 'flex' : 'none';
+  if (catRow) catRow.style.gridTemplateColumns = allowed ? '1fr 1fr' : '1fr';
   if (feetBox) {
     feetBox.style.display = allowed ? 'flex' : 'none';
     const prevLbl = feetBox.previousElementSibling;
@@ -2402,8 +2453,9 @@ function resetPinchZoom(mode) {
 function toggleCreateMode() {
   const typeSel = document.getElementById('createTypeSelect');
   if (!typeSel) return;
+  syncCreatePhase1Pills();
   const isBoulder = typeSel.value === 'boulder';
-  document.getElementById('circuitCategoryRow').style.display = isBoulder ? 'none' : 'flex';
+  document.getElementById('circuitCategoryRow').style.display = isBoulder ? 'none' : 'grid';
   document.getElementById('boulderCategoryRow').style.display = isBoulder ? 'grid' : 'none';
   document.getElementById('circuitListsBox').style.display = isBoulder ? 'none' : 'block';
   document.getElementById('boulderListsBox').style.display = isBoulder ? 'block' : 'none';
@@ -2415,6 +2467,7 @@ function toggleCreateMode() {
   renderDots('create');
 }
 // === FINE BLOCCO 16 - PARTE 1 ===
+
 
 
 // === INIZIO BLOCCO 16 - PARTE 2 ===
