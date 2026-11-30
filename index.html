@@ -218,10 +218,10 @@
       <div id="activeStartHand" class="start-hand-banner" style="background:#161616; border:1px solid #3a3a3a; color:#f5f5f5; font-size:0.84rem; padding:6px 8px;"></div>
 
       <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin:8px 0;">
-        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="togglePreviewMap()">👁️ Foto</button>
-        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">❤️</span><span>Fav</span></button>
-        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span><span>Proj</span></button>
-        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="markActiveRouteClosed()">☑️ Chiuso</button>
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0; font-size:0.95rem; display:flex; align-items:center; justify-content:center;" onclick="togglePreviewMap()">👁️</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0; font-size:0.95rem; display:flex; align-items:center; justify-content:center;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">❤️</span></button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0; font-size:0.95rem; display:flex; align-items:center; justify-content:center;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span></button>
+        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:36px; padding:0 2px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:3px;" onclick="markActiveRouteClosed()">☑️ Chiuso</button>
       </div>
 
       <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
@@ -284,14 +284,14 @@
       <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">1ª FASE • PARETE E TIPOLOGIA</div>
 
       <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:6px;">
-        <button id="btnCreateWall_SX" class="btn btn-primary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('SX')">Parete SX</button>
-        <button id="btnCreateWall_DX" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('DX')">Parete DX</button>
-        <button id="btnCreateWall_UNITA" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateWallQuick('UNITA')">Unita</button>
+        <button id="btnCreateWall_SX" class="btn btn-dark btn-sm" style="width:100%; height:38px; display:flex; align-items:center; justify-content:center; color:var(--danger); border-color:var(--danger);" onclick="setCreateWallQuick('SX')">Parete SX</button>
+        <button id="btnCreateWall_DX" class="btn btn-secondary btn-sm" style="width:100%; height:38px; display:flex; align-items:center; justify-content:center;" onclick="setCreateWallQuick('DX')">Parete DX</button>
+        <button id="btnCreateWall_UNITA" class="btn btn-secondary btn-sm" style="width:100%; height:38px; display:flex; align-items:center; justify-content:center;" onclick="setCreateWallQuick('UNITA')">Unita</button>
       </div>
 
       <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
-        <button id="btnCreateType_circuito" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setCreateTypeQuick('circuito')">🔁 Circuito</button>
-        <button id="btnCreateType_boulder" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCreateTypeQuick('boulder')">🪨 Boulder</button>
+        <button id="btnCreateType_circuito" class="btn btn-dark btn-sm" style="width:100%; height:38px; display:flex; align-items:center; justify-content:center; gap:5px; color:var(--danger); border-color:var(--danger);" onclick="setCreateTypeQuick('circuito')">🔁 Circuito</button>
+        <button id="btnCreateType_boulder" class="btn btn-secondary btn-sm" style="width:100%; height:38px; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="setCreateTypeQuick('boulder')">🪨 Boulder</button>
       </div>
 
       <select id="createWallSelect" style="display:none;" onchange="loadWallImage('create')">
@@ -309,14 +309,14 @@
       <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:8px;">2ª FASE • SELEZIONA E GESTISCI LE PRESE</div>
 
       <div id="circuitCategoryRow" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-        <button id="btnModeHand" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:#ff5252; border-color:#ff5252;" onclick="setDrawMode('hand')">✋ MANI</button>
-        <button id="btnModeFoot" class="btn btn-dark btn-sm" style="display:none; width:100%; height:38px; color:var(--accent); border-color:var(--accent);" onclick="setDrawMode('foot')">👟 PIEDI</button>
+        <button id="btnModeHand" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 6px; display:flex; align-items:center; justify-content:center; gap:5px; color:var(--danger); border-color:var(--danger);" onclick="setDrawMode('hand')">✋ MANI</button>
+        <button id="btnModeFoot" class="btn btn-secondary btn-sm" style="display:none; width:100%; height:38px; padding:0 6px; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="setDrawMode('foot')">👟 PIEDI</button>
       </div>
 
       <div id="boulderCategoryRow" style="display:none; grid-template-columns: repeat(3, 1fr); gap:6px;">
-        <button id="btnModeBStart" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#00e676; border-color:#00e676; white-space:nowrap;" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
-        <button id="btnModeBMid" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:var(--accent); border-color:var(--accent); white-space:nowrap;" onclick="setDrawMode('bMid')">🔵 INTERM.</button>
-        <button id="btnModeBEnd" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; color:#ea80fc; border-color:#ea80fc; white-space:nowrap;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
+        <button id="btnModeBStart" class="btn btn-dark btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px; color:var(--danger); border-color:var(--danger); white-space:nowrap;" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
+        <button id="btnModeBMid" class="btn btn-secondary btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;" onclick="setDrawMode('bMid')">🔵 INTERM.</button>
+        <button id="btnModeBEnd" class="btn btn-secondary btn-sm" style="width:100%; height:38px; padding:0 4px; font-size:0.78rem; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
       </div>
 
       <div id="liveTraceCounter" style="background:#161616; border:1px solid #3a3a3a; border-radius:8px; padding:8px 10px; margin-top:8px; text-align:center; font-size:0.86rem; font-weight:bold; color:var(--accent);">
@@ -373,6 +373,7 @@
     </div>
 <!-- === FINE BLOCCO 4 - PARTE 1 === -->
 
+
 <!-- === INIZIO BLOCCO 4 - PARTE 2 === -->
     <div class="card">
       <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">3ª FASE • DATI DEL PERCORSO E SALVATAGGIO</div>
@@ -410,11 +411,12 @@
       </div>
       <label>Tracciatore</label>
       <input type="text" id="routeAuthor" readonly style="opacity:0.75;">
-      <button id="btnSaveRoute" class="btn btn-success" style="margin-top:14px;" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
+      <button id="btnSaveRoute" class="btn btn-dark" style="margin-top:14px; color:var(--success); border-color:var(--success);" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
       <button id="btnCancelEdit" class="btn btn-secondary" style="margin-top:8px; display:none;" onclick="cancelEditRoute()">✖ Annulla Modifica</button>
     </div>
   </div>
 <!-- === FINE BLOCCO 4 === -->
+
 
 
 <!-- === INIZIO BLOCCO 5 - PARTE 1 === -->
@@ -1519,8 +1521,8 @@ function updateActivePersonalButtons() {
   const isTodo = pData.todo.includes(activeRoute.id);
   const closedRec = pData.closed.find(c => c.id === activeRoute.id);
 
-  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span><span>Fav</span>`;
-  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span><span>Proj</span>`;
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span>`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span>`;
   if (closedBtn) {
     closedBtn.innerHTML = closedRec
       ? `✅ ${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'}`
@@ -1606,6 +1608,7 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
   return true;
 }
 // === FINE BLOCCO 11 - PARTE 2 ===
+
 
 
 
@@ -2288,6 +2291,19 @@ const BOULDER_COLOR_CODES = {
   "Giallo": "Y", "Rosso": "R", "Nero": "N"
 };
 
+function applyRedToggleStyle(btn, isActive) {
+  if (!btn) return;
+  if (isActive) {
+    btn.className = 'btn btn-dark btn-sm';
+    btn.style.color = 'var(--danger)';
+    btn.style.borderColor = 'var(--danger)';
+  } else {
+    btn.className = 'btn btn-secondary btn-sm';
+    btn.style.color = '#f5f5f5';
+    btn.style.borderColor = '#3f3f3f';
+  }
+}
+
 function syncCreatePhase1Pills() {
   const wSel = document.getElementById('createWallSelect');
   const tSel = document.getElementById('createTypeSelect');
@@ -2295,23 +2311,11 @@ function syncCreatePhase1Pills() {
   const tVal = tSel ? tSel.value : 'circuito';
 
   ['SX', 'DX', 'UNITA'].forEach(k => {
-    const btn = document.getElementById('btnCreateWall_' + k);
-    if (!btn) return;
-    btn.className = (k === wVal) ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    applyRedToggleStyle(document.getElementById('btnCreateWall_' + k), k === wVal);
   });
 
   ['circuito', 'boulder'].forEach(k => {
-    const btn = document.getElementById('btnCreateType_' + k);
-    if (!btn) return;
-    if (k === tVal) {
-      btn.className = 'btn btn-dark btn-sm';
-      btn.style.color = 'var(--accent)';
-      btn.style.borderColor = 'var(--accent)';
-    } else {
-      btn.className = 'btn btn-secondary btn-sm';
-      btn.style.color = '#f5f5f5';
-      btn.style.borderColor = '#3f3f3f';
-    }
+    applyRedToggleStyle(document.getElementById('btnCreateType_' + k), k === tVal);
   });
 }
 
@@ -2474,64 +2478,118 @@ function toggleCreateMode() {
 function setDrawMode(mode) {
   if (mode === 'foot' && !canCurrentUserTraceFeet()) mode = 'hand';
   drawMode = mode;
-  ['btnModeHand', 'btnModeFoot', 'btnModeBStart', 'btnModeBMid', 'btnModeBEnd'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.outline = 'none';
-  });
   const mapIds = {
     hand: 'btnModeHand', foot: 'btnModeFoot',
     bStart: 'btnModeBStart', bMid: 'btnModeBMid', bEnd: 'btnModeBEnd'
   };
-  const activeEl = document.getElementById(mapIds[mode]);
-  if (activeEl) activeEl.style.outline = '3px solid #fff';
-}
-
-function addManualHold() {
-  const inp = document.getElementById('manualLedInput');
-  const val = parseInt(inp.value);
-  const wall = document.getElementById('createWallSelect').value;
-  const maxLed = wall === 'UNITA' ? 555 : (wall === 'DX' ? 275 : 279);
-  if (isNaN(val) || val < 0 || val > maxLed) {
-    return alert(`Inserisci un numero LED valido tra 0 e ${maxLed}!`);
-  }
-  toggleHoldSelection(val);
-  inp.value = '';
-  inp.focus();
+  Object.keys(mapIds).forEach(k => {
+    const el = document.getElementById(mapIds[k]);
+    if (el) {
+      el.style.outline = 'none';
+      applyRedToggleStyle(el, k === mode);
+    }
+  });
 }
 
 function toggleHoldSelection(led) {
-  if (editingHandIndex !== -1) {
-    draftHands[editingHandIndex] = led;
-    editingHandIndex = -1;
-  } else if (insertAtIndex !== -1) {
-    draftHands.splice(insertAtIndex, 0, led);
-    insertAtIndex = -1;
-  } else if (drawMode === 'bStart') {
-    if (draftBStart.includes(led)) {
-      draftBStart = draftBStart.filter(x => x !== led);
-    } else {
-      if (draftBStart.length >= 4) {
-        return alert("⚠️ Puoi selezionare massimo 4 prese START nel Boulder!");
+  const typeSel = document.getElementById('createTypeSelect');
+  const isBoulder = typeSel && typeSel.value === 'boulder';
+
+  if (isBoulder) {
+    if (drawMode === 'bStart') {
+      if (draftBStart.includes(led)) {
+        draftBStart = draftBStart.filter(x => x !== led);
+      } else {
+        if (draftBStart.length >= 4) return alert("⚠️ Puoi inserire massimo 4 prese di START!");
+        draftBMid = draftBMid.filter(x => x !== led);
+        draftBEnd = draftBEnd.filter(x => x !== led);
+        draftBStart.push(led);
       }
-      draftBStart = [...draftBStart, led];
+    } else if (drawMode === 'bMid') {
+      if (draftBMid.includes(led)) {
+        draftBMid = draftBMid.filter(x => x !== led);
+      } else {
+        draftBStart = draftBStart.filter(x => x !== led);
+        draftBEnd = draftBEnd.filter(x => x !== led);
+        draftBMid.push(led);
+      }
+    } else if (drawMode === 'bEnd') {
+      if (draftBEnd.includes(led)) {
+        draftBEnd = [];
+      } else {
+        draftBStart = draftBStart.filter(x => x !== led);
+        draftBMid = draftBMid.filter(x => x !== led);
+        draftBEnd = [led];
+      }
     }
-  } else if (drawMode === 'bMid') {
-    draftBMid = draftBMid.includes(led) ? draftBMid.filter(x => x !== led) : [...draftBMid, led];
-  } else if (drawMode === 'bEnd') {
-    draftBEnd = draftBEnd.includes(led) ? [] : [led];
-  } else if (drawMode === 'hand') {
-    draftHands.push(led);
-  } else if (drawMode === 'foot' && canCurrentUserTraceFeet()) {
-    draftFeet = draftFeet.includes(led) ? draftFeet.filter(x => x !== led) : [...draftFeet, led];
+    updateChipsUI();
+    renderDots('create');
+    return;
+  }
+
+  if (drawMode === 'hand') {
+    if (editingHandIndex !== null) {
+      draftHands[editingHandIndex] = led;
+      editingHandIndex = null;
+    } else if (insertingAfterIndex !== null) {
+      draftHands.splice(insertingAfterIndex + 1, 0, led);
+      insertingAfterIndex = null;
+    } else {
+      if (draftHands.length > 0 && draftHands[draftHands.length - 1] === led) {
+        return alert("⚠️ Non puoi selezionare la stessa presa due volte di seguito!");
+      }
+      draftHands.push(led);
+    }
+  } else {
+    if (!canCurrentUserTraceFeet()) return;
+    if (draftFeet.includes(led)) draftFeet = draftFeet.filter(x => x !== led);
+    else draftFeet.push(led);
   }
   updateChipsUI();
   renderDots('create');
 }
 
-function clearDraft() {
-  draftHands = []; draftFeet = [];
-  draftBStart = []; draftBMid = []; draftBEnd = [];
-  editingHandIndex = -1; insertAtIndex = -1;
+function addManualHold() {
+  const wall = document.getElementById('createWallSelect').value;
+  const maxLed = wall === 'SX' ? 279 : (wall === 'DX' ? 275 : 555);
+  const inp = document.getElementById('manualLedInput');
+  const led = parseInt(inp.value);
+  if (isNaN(led) || led < 0 || led > maxLed) return alert(`Inserisci un numero LED valido per parete ${wall} (0-${maxLed}).`);
+  toggleHoldSelection(led);
+  inp.value = '';
+}
+
+function editHandAt(idx) {
+  insertingAfterIndex = null;
+  editingHandIndex = (editingHandIndex === idx) ? null : idx;
+  updateChipsUI();
+}
+
+function insertHandAfter(idx) {
+  editingHandIndex = null;
+  insertingAfterIndex = (insertingAfterIndex === idx) ? null : idx;
+  updateChipsUI();
+}
+
+function removeHandAt(idx, e) {
+  e.stopPropagation();
+  draftHands.splice(idx, 1);
+  if (editingHandIndex === idx) editingHandIndex = null;
+  if (insertingAfterIndex === idx) insertingAfterIndex = null;
+  updateChipsUI();
+  renderDots('create');
+}
+
+function removeFoot(led) {
+  draftFeet = draftFeet.filter(x => x !== led);
+  updateChipsUI();
+  renderDots('create');
+}
+
+function removeBoulderHold(cat, led) {
+  if (cat === 'bStart') draftBStart = draftBStart.filter(x => x !== led);
+  else if (cat === 'bMid') draftBMid = draftBMid.filter(x => x !== led);
+  else if (cat === 'bEnd') draftBEnd = draftBEnd.filter(x => x !== led);
   updateChipsUI();
   renderDots('create');
 }
@@ -2539,64 +2597,76 @@ function clearDraft() {
 function updateChipsUI() {
   document.getElementById('handCount').innerText = draftHands.length;
   document.getElementById('footCount').innerText = draftFeet.length;
-  document.getElementById('bStartCount').innerText = draftBStart.length;
-  document.getElementById('bMidCount').innerText = draftBMid.length;
-  document.getElementById('bEndCount').innerText = draftBEnd.length;
-  updateLiveTraceCounter();
 
   const hBox = document.getElementById('handsChips');
   hBox.innerHTML = '';
   draftHands.forEach((led, idx) => {
-    const plus = document.createElement('span');
-    plus.className = 'insert-plus' + (insertAtIndex === idx ? ' inserting' : '');
-    plus.innerText = '+';
-    plus.onclick = () => {
-      editingHandIndex = -1;
-      insertAtIndex = (insertAtIndex === idx) ? -1 : idx;
-      updateChipsUI();
-    };
-    hBox.appendChild(plus);
-
-    const chip = document.createElement('span');
+    const chip = document.createElement('div');
     chip.className = 'hold-chip' + (editingHandIndex === idx ? ' editing' : '');
-    chip.innerHTML = `${idx + 1}. <b>${led}</b> <span class="del-x">✕</span>`;
-    chip.onclick = (e) => {
-      if (e.target.classList.contains('del-x')) {
-        draftHands.splice(idx, 1);
-        editingHandIndex = -1;
-        insertAtIndex = -1;
-      } else {
-        insertAtIndex = -1;
-        editingHandIndex = (editingHandIndex === idx) ? -1 : idx;
-      }
-      updateChipsUI();
-      renderDots('create');
-    };
+    chip.innerHTML = `<span>${idx + 1}. <b>#${led}</b></span> <span class="del-x" onclick="removeHandAt(${idx}, event)">✖</span>`;
+    chip.onclick = () => editHandAt(idx);
     hBox.appendChild(chip);
+
+    const plus = document.createElement('div');
+    plus.className = 'insert-plus' + (insertingAfterIndex === idx ? ' inserting' : '');
+    plus.innerText = '+';
+    plus.title = 'Inserisci presa dopo questo movimento';
+    plus.onclick = () => insertHandAfter(idx);
+    hBox.appendChild(plus);
   });
 
-  const renderSimpleChips = (arr, boxId) => {
+  const fBox = document.getElementById('feetChips');
+  fBox.innerHTML = '';
+  draftFeet.forEach(led => {
+    const chip = document.createElement('div');
+    chip.className = 'hold-chip';
+    chip.style.borderLeft = '3px solid var(--accent)';
+    chip.innerHTML = `<span>#${led}</span> <span class="del-x" onclick="removeFoot(${led})">✖</span>`;
+    fBox.appendChild(chip);
+  });
+
+  const bsCountEl = document.getElementById('bStartCount');
+  const bmCountEl = document.getElementById('bMidCount');
+  const beCountEl = document.getElementById('bEndCount');
+  if (bsCountEl) bsCountEl.innerText = draftBStart.length;
+  if (bmCountEl) bmCountEl.innerText = draftBMid.length;
+  if (beCountEl) beCountEl.innerText = draftBEnd.length;
+
+  const renderSimpleChips = (boxId, arr, borderCol, cat) => {
     const box = document.getElementById(boxId);
+    if (!box) return;
     box.innerHTML = '';
-    arr.forEach((led, idx) => {
-      const chip = document.createElement('span');
+    arr.forEach(led => {
+      const chip = document.createElement('div');
       chip.className = 'hold-chip';
-      chip.innerHTML = `<b>${led}</b> <span class="del-x">✕</span>`;
-      chip.onclick = () => {
-        arr.splice(idx, 1);
-        updateChipsUI();
-        renderDots('create');
-      };
+      chip.style.borderLeft = `3px solid ${borderCol}`;
+      chip.innerHTML = `<span>#${led}</span> <span class="del-x" onclick="removeBoulderHold('${cat}', ${led})">✖</span>`;
       box.appendChild(chip);
     });
   };
+  renderSimpleChips('bStartChips', draftBStart, '#00e676', 'bStart');
+  renderSimpleChips('bMidChips', draftBMid, '#00e5ff', 'bMid');
+  renderSimpleChips('bEndChips', draftBEnd, '#d500f9', 'bEnd');
 
-  renderSimpleChips(draftFeet, 'feetChips');
-  renderSimpleChips(draftBStart, 'bStartChips');
-  renderSimpleChips(draftBMid, 'bMidChips');
-  renderSimpleChips(draftBEnd, 'bEndChips');
+  updateLiveTraceCounter();
+}
+
+function clearDraft() {
+  draftHands = [];
+  draftFeet = [];
+  draftBStart = [];
+  draftBMid = [];
+  draftBEnd = [];
+  editingHandIndex = null;
+  insertingAfterIndex = null;
+  draftTestActive = false;
+  const ctrl = document.getElementById('draftTestControls');
+  if (ctrl) ctrl.style.display = 'none';
+  updateChipsUI();
+  renderDots('create');
 }
 // === FINE BLOCCO 16 ===
+
 
 
 
