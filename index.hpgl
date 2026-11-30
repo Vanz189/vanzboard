@@ -1,0 +1,3303 @@
+<!-- === INIZIO BLOCCO 1 === -->
+<!DOCTYPE html>
+<html lang="it" style="overscroll-behavior-y: none;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<title>VANZBOARD - Climbing LED</title>
+<style>
+  :root {
+    --bg: #121212; --card: #1e1e1e; --text: #f5f5f5; --muted: #aaa;
+    --primary: #ff5722; --accent: #00e5ff; --success: #00c853; --danger: #ff1744; --warn: #ffd600;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 58px; }
+  header { background: #181818; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; gap: 8px; }
+  h1 { margin: 0; font-size: 1.15rem; letter-spacing: 1px; color: var(--primary); }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: #333; }
+  .badge.connected { background: var(--success); color: #000; }
+  .container { max-width: 800px; margin: 0 auto; padding: 12px; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #2c2c2c; }
+<!-- === FINE BLOCCO 1 === -->
+
+
+
+
+<!-- === INIZIO BLOCCO 2 === -->
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+  .btn:active { transform: scale(0.98); }
+  .giant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn-giant { width: 100%; height: 48px; padding: 6px 8px; font-size: 0.96rem; border-radius: 10px; margin-top: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .btn-full { grid-column: 1 / -1; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #000; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-info { background: var(--accent); color: #000; }
+  .btn-warn { background: var(--warn); color: #000; }
+  .btn-secondary { background: #333; color: #fff; }
+  .btn-dark { background: #1a1a1a; color: #fff; border: 1px solid #3a3a3a; }
+  .btn-sm { padding: 6px 10px; font-size: 0.85rem; width: auto; margin: 2px; }
+  .icon-pink { filter: hue-rotate(295deg) saturate(1.8) brightness(1.1); display: inline-block; }
+  .icon-red { filter: hue-rotate(335deg) saturate(3.2) brightness(0.95); display: inline-block; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 0.95rem; margin-top: 5px; }
+  label { font-size: 0.85rem; color: var(--muted); display: block; margin-top: 10px; }
+  .nav-tabs { display: flex; background: #181818; position: sticky; top: 64px; width: 100%; border-bottom: 1px solid #333; z-index: 99; }
+  .nav-tab { flex: 1; padding: 11px 2px; text-align: center; color: var(--muted); font-size: 0.75rem; font-weight: bold; cursor: pointer; border: none; background: none; }
+  .nav-tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+  .filter-sticky-wrap { position: sticky; top: 105px; z-index: 95; background: var(--bg); padding-top: 4px; padding-bottom: 6px; margin-bottom: 8px; }
+  .filter-toggle-bar { background: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+  .bottom-counter-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #161616; border-top: 1px solid #333; padding: 8px 12px; text-align: center; font-size: 0.82rem; color: var(--muted); z-index: 90; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .wall-scroll { width: 100%; overflow: auto; border-radius: 8px; border: 2px solid #444; background: #000; max-height: 70vh; touch-action: pinch-zoom pan-x pan-y; }
+  .wall-wrapper { position: relative; width: 100%; transform-origin: top left; touch-action: pinch-zoom pan-x pan-y; }
+  .wall-wrapper img { width: 100%; display: block; user-select: none; }
+  .hold-dot { position: absolute; transform: translate(-50%, 35%); padding: 0 2px; font-size: 8.5px; font-weight: 800; color: rgba(255,255,255,0.48); text-shadow: 0 0 2px #000, 0 0 3px #000; background: transparent; border: none; cursor: pointer; }
+  .wall-wrapper.hide-unselected .hold-dot:not(.sel-hand):not(.sel-foot):not(.sel-bstart):not(.sel-bend) { color: transparent; text-shadow: none; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  .hold-dot.sel-hand { color: #ff1744; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 10; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
+  .hold-dot.sel-foot { color: #00e5ff; font-size: 13px; transform: translate(-50%, -50%) scale(1.15); z-index: 9; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .hold-dot.sel-bstart { color: #00e676; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 11; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .hold-dot.sel-bend { color: #d500f9; font-size: 14px; transform: translate(-50%, -50%) scale(1.2); z-index: 11; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
+  .prev-seq-badge { position: absolute; transform: translate(-50%, -50%); min-width: 21px; height: 21px; padding: 0 4px; border-radius: 50%; background: rgba(255, 23, 68, 0.88); color: #fff; border: 1.5px solid #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; z-index: 12; box-shadow: 0 1px 4px #000; }
+  .prev-seq-badge.seq-first { background: rgba(0, 200, 83, 0.95); color: #000; border: 2px solid #fff; transform: translate(-50%, -50%) scale(1.15); z-index: 13; }
+  .prev-foot-badge { position: absolute; transform: translate(-50%, -50%); width: 15px; height: 15px; border-radius: 50%; background: rgba(0, 229, 255, 0.65); border: 1.5px solid #fff; z-index: 10; }
+  .prev-boulder-circle { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; z-index: 12; pointer-events: none; }
+  .new-pill { display: inline-block; background: var(--success); color: #000; font-size: 0.64rem; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-left: 5px; vertical-align: middle; letter-spacing: 0.5px; }
+  .chips-box { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; padding: 8px; background: #161616; border-radius: 8px; min-height: 42px; }
+  .hold-chip { background: #333; color: #fff; padding: 5px 8px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 2px solid transparent; }
+  .hold-chip.editing { border-color: var(--warn); background: #4a3f00; color: var(--warn); animation: pulse 1s infinite; }
+  .hold-chip .del-x { color: #ff5252; font-weight: bold; padding: 0 3px; }
+  .insert-plus { background: #263238; color: var(--accent); border: 1px dashed var(--accent); border-radius: 50%; width: 24px; height: 24px; font-size: 14px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .insert-plus.inserting { background: var(--accent); color: #000; border-style: solid; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+  .route-item { background: #252525; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid var(--primary); }
+  .route-header { display: flex; justify-content: space-between; align-items: flex-start; font-weight: bold; font-size: 1.02rem; gap: 8px; }
+  .route-subrow { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #ccc; margin-top: 4px; gap: 8px; }
+  .route-meta { font-size: 0.78rem; opacity: 0.85; margin: 4px 0 0 0; }
+  .start-hand-banner { background: rgba(255, 87, 34, 0.2); border: 1px solid var(--primary); color: #fff; padding: 7px; border-radius: 6px; text-align: center; font-weight: bold; margin: 8px 0; font-size: 0.9rem; }
+  .help-box { background: rgba(0, 229, 255, 0.1); border-left: 3px solid var(--accent); padding: 10px; font-size: 0.85rem; border-radius: 4px; margin-bottom: 10px; }
+  .timer-display { font-size: 3rem; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; margin: 15px 0; letter-spacing: 2px; color: var(--accent); }
+  .acc-btn { width: 100%; background: #252525; color: #fff; border: 1px solid #3a3a3a; border-radius: 10px; padding: 13px 14px; font-size: 0.95rem; font-weight: bold; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .acc-btn.open { border-color: var(--primary); background: #2d221e; color: var(--primary); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-box { background: #161616; border: 1px solid #333; border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+  .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<!-- === FINE BLOCCO 2 === -->
+
+
+
+<!-- === INIZIO BLOCCO 3 - PARTE 1 === -->
+<div id="splashOverlay" style="position:fixed; inset:0; background:#121212; z-index:5000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;">
+  <img src="logo.png" alt="Logo Monkeys Planet" style="width:140px; height:140px; object-fit:contain; background:#fff; border-radius:22px; padding:8px; box-shadow:0 8px 30px rgba(0,0,0,0.8);">
+  <h2 style="color:var(--primary); margin:16px 0 4px 0; letter-spacing:2px;">VANZBOARD</h2>
+  <small style="color:var(--muted);">Monkeys' Planet</small>
+</div>
+
+<header>
+  <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+    <img src="logo.png" alt="Logo Monkeys Planet" style="width:40px; height:40px; object-fit:contain; background:#fff; border-radius:8px; padding:2px; flex-shrink:0;">
+    <div style="min-width:0; flex:1;">
+      <div style="display:flex; align-items:center; gap:5px;">
+        <h1 style="line-height:1.1;">VANZBOARD</h1>
+        <button id="btnHeaderInfo" class="btn-sm btn-info" style="display:none; margin:0; padding:2px 7px; font-size:0.75rem; border-radius:50%;" title="Istruzioni App" onclick="openHtmlDocModal('info')">ℹ️</button>
+        <button id="btnHeaderNews" class="btn-sm btn-warn" style="display:none; margin:0; padding:2px 7px; font-size:0.72rem;" title="News ed Eventi" onclick="openHtmlDocModal('news')">📰 News</button>
+      </div>
+      <small id="userDisplay" style="color:var(--accent); cursor:pointer; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="promptUsername()">Utente: Ospite</small>
+    </div>
+  </div>
+  <div style="text-align:right; flex-shrink:0;">
+    <div style="display:inline-flex; align-items:center; gap:4px;">
+      <span id="bleStatus" class="badge">Parete Libera</span>
+      <button class="btn-sm btn-secondary" style="margin:0; padding:4px 7px;" title="Aggiorna App" onclick="manualAppRefresh()">🔄</button>
+    </div><br>
+    <button id="btnDisconnectBLE" class="btn-sm btn-danger" onclick="disconnectBLE()" style="margin-top:4px; display:none;">Libera Parete</button>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button id="nav-climb" class="nav-tab active" onclick="switchTab('climb', this)">🧗 Arrampica</button>
+  <button id="nav-create" class="nav-tab" onclick="switchTab('create', this)">✏️ Traccia</button>
+  <button id="nav-random" class="nav-tab" style="display:none;" onclick="switchTab('random', this)">🎲 Random</button>
+  <button id="nav-timer" class="nav-tab" onclick="switchTab('timer', this)">💪 Allenamento</button>
+  <button id="nav-admin" class="nav-tab" onclick="switchTab('admin', this)">⚙️ Admin</button>
+</div>
+
+<div class="container">
+  <div id="page-climb" class="page active">
+    <div id="wallLockAlert" class="help-box" style="display:none; border-color:var(--warn); background:rgba(255,214,0,0.12);"></div>
+
+    <div class="filter-sticky-wrap">
+      <div class="filter-toggle-bar" onclick="toggleFilterDrawer()">
+        <span id="filterSummaryText" style="color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SX &bull; Circuiti &bull; Tutti</span>
+        <span id="filterDrawerArrow" style="color:#fff; flex-shrink:0; margin-left:8px;">🔍 Filtri ▼</span>
+      </div>
+      <div id="filterDrawerBody" class="card" style="display:none; margin-top:6px; margin-bottom:0; border:1px solid #444;">
+        <div class="row">
+          <div>
+            <label style="margin-top:0;">Parete Selezionata</label>
+            <select id="wallSelect" onchange="onFilterContextChange()">
+              <option value="SX">Parete Sinistra (SX)</option>
+              <option value="DX">Parete Destra (DX)</option>
+              <option value="UNITA">Parete Unita (SX + DX)</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0;">Tipo Percorso</label>
+            <select id="typeFilter" onchange="onFilterContextChange()">
+              <option value="circuito">Circuiti (5 prese a step)</option>
+              <option value="boulder">Boulder (Tutto acceso)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <div>
+            <label style="margin-top:0;">Lista Personale</label>
+            <select id="personalListFilter" onchange="renderRoutes()">
+              <option value="all">🌐 Tutti i percorsi</option>
+              <option value="fav">❤️ I miei Preferiti</option>
+              <option value="todo">💪 Project</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0;">Ordina per</label>
+            <select id="sortOrderFilter" onchange="renderRoutes()">
+              <option value="grade">📊 Grado (Facile → Difficile)</option>
+              <option value="newest">🆕 Ultime creazioni</option>
+              <option value="oldest">🕰️ Meno recenti</option>
+              <option value="rating">⭐ Più votati (Stelline)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <input type="text" id="searchInput" style="margin-top:0;" placeholder="🔍 Cerca ovunque (nome, grado, autore, data, gradi°...)" oninput="renderRoutes()">
+        </div>
+      </div>
+    </div>
+<!-- === FINE BLOCCO 3 - PARTE 1 === -->
+
+<!-- === INIZIO BLOCCO 3 - PARTE 2 === -->
+    <div id="playerCard" class="card" style="display:none; border: 3px solid var(--success);">
+      <div class="route-header">
+        <span id="activeTitle" style="word-break:break-word; flex:1;">Nome Percorso</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <span id="activeGrade" class="badge" style="background:var(--primary)">6A</span>
+          <button class="btn-sm btn-danger" style="margin:0; padding:3px 9px; font-size:0.9rem; line-height:1.2;" title="Chiudi scheda" onclick="closePlayerCard()">✖</button>
+        </div>
+      </div>
+      <div class="route-subrow">
+        <span id="activeAuthorSpan" style="word-break:break-word;">👤 Autore</span>
+        <span id="activeDateSpan" style="flex-shrink:0; color:#bbb;">📅 --/--/--</span>
+      </div>
+      <div id="activeMeta" class="route-meta"></div>
+      <div id="activeStartHand" class="start-hand-banner"></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin:8px 0;">
+        <button id="activePreviewBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="togglePreviewMap()">👁️ Anteprima</button>
+        <button id="activeFavBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('fav')"><span class="icon-pink">💗</span> Preferito</button>
+        <button id="activeTodoBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="toggleActivePersonal('todo')"><span class="icon-pink">💪</span> Project</button>
+        <button id="activeClosedBtn" class="btn btn-dark btn-sm" style="width:100%; height:34px; margin:0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="markActiveRouteClosed()">✅ Chiuso</button>
+      </div>
+      <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
+        <div class="wall-wrapper" id="previewWrapper">
+          <div style="position:relative;">
+            <img id="previewWallImg" src="">
+            <div id="previewDotsLayer"></div>
+          </div>
+        </div>
+      </div>
+      <div id="feetToggleBox" style="margin: 8px 0; display:none;">
+        <label style="color:var(--accent); font-weight:bold; cursor:pointer;">
+          <input type="checkbox" id="useFeetCheckbox" checked style="width:auto; margin-right:8px;">
+          Attiva prese PIEDI (Ciano) per questo circuito
+        </label>
+      </div>
+
+      <div id="voiceControlBox" style="display:none; background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin:8px 0;">
+        <label style="margin:0 0 4px 0; font-size:0.75rem; color:var(--accent);">Parola chiave vocale:</label>
+        <div style="display:flex; gap:8px; align-items:stretch;">
+          <input type="text" id="voiceKeywordInput" placeholder="Scrivi parola chiave..." style="flex:1.2; margin:0; height:36px; padding:6px 10px; font-size:0.9rem;" oninput="saveVoiceKeyword()">
+          <button id="btnToggleVoice" class="btn btn-secondary btn-sm" style="flex:1; margin:0; height:36px; padding:0 8px; display:flex; align-items:center; justify-content:center;" onclick="toggleVoiceControl()">🎙️ Vocale: OFF</button>
+        </div>
+        <div id="voiceStatusText" style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
+          Scrivi qui sopra la tua parola chiave personale per attivare i comandi vocali.
+        </div>
+        <div style="font-size:0.74rem; color:var(--warn); margin-top:4px; font-weight:bold;">
+          ⚠️ Nota: per inviare i comandi vocali il telefono deve rimanere sbloccato (l'app manterrà lo schermo attivo in automatico).
+        </div>
+      </div>
+
+      <div id="stepIndicator" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:8px 0 6px 0;">Pronto per iniziare</div>
+      <div id="progressBarContainer" style="width:100%; height:24px; background:#2c2c2c; border-radius:12px; overflow:hidden; margin-bottom:10px; border:1px solid #444;">
+        <div id="progressBarFill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--success)); transition:width 0.3s; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:bold; color:#000;">0%</div>
+      </div>
+      <button id="btnSaveRandomRoute" class="btn btn-primary" style="display:none; margin-bottom:10px;" onclick="promoteRandomToSave()">💾 SALVA E CONDIVIDI QUESTO CIRCUITO</button>
+      <div class="giant-grid">
+        <button id="btnStartStep" class="btn btn-success btn-giant" onclick="nextStep()">▶ INIZIA / AVANTI</button>
+        <button id="btnPrevStep" class="btn btn-warn btn-giant" onclick="prevStep()">◀ INDIETRO</button>
+        <button id="btnRestartStep" class="btn btn-secondary btn-giant" onclick="restartRoute()">🔄 RICOMINCIA</button>
+        <button id="btnClearStep" class="btn btn-danger btn-giant" onclick="clearWall()">✖ PULISCI</button>
+      </div>
+    </div>
+    <div id="routesList"></div>
+    <div id="bottomCounterBar" class="bottom-counter-bar">📊 Parete SX: 0 Circuiti &bull; 0 Boulder</div>
+  </div>
+<!-- === FINE BLOCCO 3 === -->
+
+
+
+<!-- === INIZIO BLOCCO 4 === -->
+  <div id="page-create" class="page">
+    <div class="card">
+      <button id="btnToggleTraceGuide" class="acc-btn" style="margin-bottom:8px;" onclick="toggleTraceGuide()">
+        <span>📖 Guida alla Tracciatura</span><span id="traceGuideArrow">▶</span>
+      </button>
+      <div id="traceGuideBox" class="help-box" style="display:none;">
+        <b>Circuiti:</b> tocca le prese in ordine (puoi ripetere una presa); tocca una presa in lista per sostituirla o <b>+</b> per inserirla in mezzo.<br>
+        <b>Boulder:</b> seleziona <b>Start</b> (min 1, max 4), <b>Intermedie</b> e <b>Top</b> (1 presa).
+      </div>
+
+      <div class="row">
+        <div>
+          <label style="margin-top:0;">Parete di Destinazione</label>
+          <select id="createWallSelect" onchange="loadWallImage('create')">
+            <option value="SX">Parete Sinistra (SX)</option>
+            <option value="DX">Parete Destra (DX)</option>
+            <option value="UNITA">Parete Unita (SX + DX)</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0;">Tipo Percorso</label>
+          <select id="createTypeSelect" onchange="toggleCreateMode()">
+            <option value="circuito">Circuito (5 prese a step)</option>
+            <option value="boulder">Boulder (Tutto acceso)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="circuitCategoryRow" class="row" style="margin-top:8px;">
+        <button id="btnModeHand" class="btn btn-danger btn-sm" onclick="setDrawMode('hand')">✋ MANI (Sequenza)</button>
+        <button id="btnModeFoot" class="btn btn-info btn-sm" style="display:none;" onclick="setDrawMode('foot')">👟 PIEDI (Ciano)</button>
+      </div>
+
+      <div id="boulderCategoryRow" class="row" style="margin-top:8px; display:none;">
+        <button id="btnModeBStart" class="btn btn-success btn-sm" onclick="setDrawMode('bStart')">🟢 START (1-4)</button>
+        <button id="btnModeBMid" class="btn btn-secondary btn-sm" onclick="setDrawMode('bMid')">⚪ INTERMEDIE</button>
+        <button id="btnModeBEnd" class="btn btn-primary btn-sm" style="background:#d500f9;" onclick="setDrawMode('bEnd')">🟣 TOP (1)</button>
+      </div>
+
+      <div id="liveTraceCounter" style="background:#161616; border:1px solid #3a3a3a; border-radius:8px; padding:8px 10px; margin-top:8px; text-align:center; font-size:0.88rem; font-weight:bold; color:var(--accent);">
+        ✋ Prese Mani inserite: 0
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button id="btnToggleCreateNums" class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="toggleHideNumbers('create')">👁️ Nascondi Numeri</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="resetPinchZoom('create')">🔍 Reset Zoom</button>
+      </div>
+
+      <div class="wall-scroll" id="createScroll" style="margin-top:8px;">
+        <div class="wall-wrapper" id="createWrapper">
+          <div style="position:relative;">
+            <img id="createWallImg" src="" alt="Nessuna foto caricata (vai in Admin)">
+            <div id="createDotsLayer"></div>
+          </div>
+        </div>
+      </div>
+
+      <label style="margin-top:10px;">🔢 Oppure aggiungi numero LED manualmente (0-555):</label>
+      <div class="row">
+        <input type="number" id="manualLedInput" placeholder="Es. 42" min="0" max="555" style="margin-top:0;">
+        <button class="btn btn-info btn-sm" style="flex:0.6; margin:0; height:42px;" onclick="addManualHold()">➕ Aggiungi</button>
+      </div>
+
+      <div id="circuitListsBox">
+        <label style="color:#ff5252; font-weight:bold;">Sequenza MANI (<span id="handCount">0</span>) - tocca un numero per sostituirlo:</label>
+        <div id="handsChips" class="chips-box"></div>
+        <label style="color:var(--accent); font-weight:bold; display:none;">Prese PIEDI (<span id="footCount">0</span>):</label>
+        <div id="feetChips" class="chips-box" style="display:none;"></div>
+      </div>
+
+      <div id="boulderListsBox" style="display:none;">
+        <label style="color:#00e676; font-weight:bold;">Prese START (<span id="bStartCount">0</span>/4):</label>
+        <div id="bStartChips" class="chips-box"></div>
+        <label style="color:#fff; font-weight:bold;">Prese INTERMEDIE (<span id="bMidCount">0</span>):</label>
+        <div id="bMidChips" class="chips-box"></div>
+        <label style="color:#ea80fc; font-weight:bold;">Presa TOP (<span id="bEndCount">0</span>/1):</label>
+        <div id="bEndChips" class="chips-box"></div>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="clearDraft()">🗑️ Svuota Tutto</button>
+        <button class="btn btn-info btn-sm" onclick="testDraftOnWall()">💡 PROVA IN PARETE</button>
+      </div>
+      <div id="draftTestControls" style="display:none; background:#161616; border:1px solid var(--accent); border-radius:8px; padding:8px; margin-top:8px; text-align:center;">
+        <div id="draftTestStatus" style="font-size:0.8rem; color:var(--accent); margin-bottom:6px; font-weight:bold;">Percorso acceso in parete</div>
+        <div class="row">
+          <button id="btnDraftNextStep" class="btn btn-success btn-sm" onclick="testDraftNextStep()">▶ Step Avanti</button>
+          <button class="btn btn-danger btn-sm" onclick="clearWall()">✖ Spegni LED</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Dettagli Percorso</h3>
+      <label>Nome Percorso *</label>
+      <input type="text" id="routeName" placeholder="Es. Il tetto della scimmia">
+      <div class="row">
+        <div>
+          <label>Grado *</label>
+          <select id="routeGrade">
+            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
+            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+            <option value="6A" selected>6A</option><option value="6B">6B</option><option value="6C">6C</option>
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
+            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
+            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+          </select>
+        </div>
+        <div>
+          <label>Inclinazione Parete *</label>
+          <select id="routeAngle">
+            <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option>
+            <option value="8">8°</option><option value="9">9°</option><option value="10" selected>10°</option>
+            <option value="11">11°</option><option value="12">12°</option><option value="13">13°</option>
+            <option value="14">14°</option><option value="15">15°</option>
+          </select>
+        </div>
+      </div>
+      <div id="startHandBox">
+        <label>Mano di Partenza (1ª presa) *</label>
+        <select id="routeStartHand">
+          <option value="Sinistra">Mano Sinistra</option>
+          <option value="Destra">Mano Destra</option>
+          <option value="Accoppiata">Accoppiata (Entrambe)</option>
+        </select>
+      </div>
+      <label>Tracciatore</label>
+      <input type="text" id="routeAuthor" readonly style="opacity:0.75;">
+      <button id="btnSaveRoute" class="btn btn-success" style="margin-top:15px" onclick="saveRoute()">💾 SALVA PERCORSO SUL SERVER</button>
+      <button id="btnCancelEdit" class="btn btn-secondary" style="margin-top:8px; display:none;" onclick="cancelEditRoute()">✖ Annulla Modifica</button>
+    </div>
+  </div>
+<!-- === FINE BLOCCO 4 === -->
+
+
+
+
+<!-- === INIZIO BLOCCO 5 - PARTE 1 === -->
+  <div id="page-random" class="page">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--accent)">🎲 Generatore Circuito Random</h3>
+      <div class="help-box">
+        Partenza dal grado dello stesso numero (es. 6A/6B/6C), stessa inclinazione esatta, sequenze reali fino a 2 prese uguali consecutive!
+      </div>
+      <label>Parete *</label>
+      <select id="rndWall">
+        <option value="SX">Parete Sinistra (SX)</option>
+        <option value="DX">Parete Destra (DX)</option>
+        <option value="UNITA">Parete Unita (SX + DX)</option>
+      </select>
+      <div class="row">
+        <div>
+          <label>Difficoltà Target (Obbligatoria) *</label>
+          <select id="rndGrade">
+            <option value="">-- Seleziona Grado --</option>
+            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
+            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+            <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option>
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
+            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
+            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+          </select>
+        </div>
+        <div>
+          <label>Inclinazione (Obbligatoria) *</label>
+          <select id="rndAngle">
+            <option value="">-- Seleziona ° --</option>
+            <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option>
+            <option value="8">8°</option><option value="9">9°</option><option value="10">10°</option>
+            <option value="11">11°</option><option value="12">12°</option><option value="13">13°</option>
+            <option value="14">14°</option><option value="15">15°</option>
+          </select>
+        </div>
+      </div>
+      <label>Numero Movimenti</label>
+      <input type="number" id="rndLen" value="15" min="5" max="40">
+      <div style="margin: 12px 0;">
+        <label style="color:var(--warn); font-weight:bold; cursor:pointer;">
+          <input type="checkbox" id="rndTopRated" checked style="width:auto; margin-right:8px;">
+          Dai priorità ai più votati (⭐)
+        </label>
+      </div>
+      <button class="btn btn-primary" onclick="generateRandomRoute()">⚡ GENERA E CARICA CIRCUITO</button>
+    </div>
+  </div>
+
+  <div id="page-timer" class="page">
+    <button id="accTrainStatsBtn" class="acc-btn open" onclick="toggleAccordion('train', 'Stats')">
+      <span>📊 1. Le Mie Prestazioni &amp; Diario Chiusure</span><span>▼</span>
+    </button>
+    <div id="accTrainStatsBody" class="card" style="display:block;">
+      <div class="stat-grid">
+        <div class="stat-box"><div id="statTotalClosed" class="stat-num">0</div><div class="stat-lbl">Percorsi Chiusi</div></div>
+        <div class="stat-box"><div id="statFlashRate" class="stat-num">0%</div><div class="stat-lbl">⚡ Flash (1° colpo)</div></div>
+        <div class="stat-box"><div id="statMaxCircuit" class="stat-num">-</div><div class="stat-lbl">Max Circuito</div></div>
+        <div class="stat-box"><div id="statMaxBoulder" class="stat-num">-</div><div class="stat-lbl">Max Boulder</div></div>
+        <div class="stat-box"><div id="statAvgTries" class="stat-num">-</div><div class="stat-lbl">Media Tentativi</div></div>
+        <div class="stat-box"><div id="statCreatedCount" class="stat-num">0</div><div class="stat-lbl">Percorsi Tracciati</div></div>
+      </div>
+      <label style="color:var(--accent); font-weight:bold;">📜 Storico Ultime 3 Chiusure (tocca per aprire):</label>
+      <div id="closedHistoryList" style="max-height:260px; overflow-y:auto; margin-top:8px;"></div>
+    </div>
+
+    <button id="accTrainStopBtn" class="acc-btn" onclick="toggleAccordion('train', 'Stop')">
+      <span>⏱️ 2. Cronometro Allenamento</span><span>▶</span>
+    </button>
+    <div id="accTrainStopBody" class="card" style="display:none;">
+      <div id="stopwatchDisplay" class="timer-display">00:00.0</div>
+      <div class="row">
+        <button class="btn btn-success" onclick="startStopwatch()">▶ Start</button>
+        <button class="btn btn-warn" onclick="stopStopwatch()">⏸ Stop</button>
+        <button class="btn btn-secondary" onclick="resetStopwatch()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <button id="accTrainTimerBtn" class="acc-btn" onclick="toggleAccordion('train', 'Timer')">
+      <span>⏳ 3. Timer Recupero (con Allarme)</span><span>▶</span>
+    </button>
+    <div id="accTrainTimerBody" class="card" style="display:none;">
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(1, 0)">1 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(2, 0)">2 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(3, 0)">3 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimerPreset(5, 0)">5 min</button>
+      </div>
+      <div class="row">
+        <div><label>Minuti</label><input type="number" id="timerMinInput" value="2" min="0" max="59"></div>
+        <div><label>Secondi</label><input type="number" id="timerSecInput" value="0" min="0" max="59"></div>
+      </div>
+      <div id="countdownDisplay" class="timer-display" style="color:var(--warn);">02:00</div>
+      <div class="row">
+        <button class="btn btn-primary" onclick="startCountdown()">▶ Avvia Timer</button>
+        <button class="btn btn-warn" onclick="pauseCountdown()">⏸ Pausa</button>
+        <button class="btn btn-secondary" onclick="resetCountdown()">🔄 Reset</button>
+      </div>
+    </div>
+  </div>
+<!-- === FINE BLOCCO 5 - PARTE 1 === -->
+
+
+<!-- === INIZIO BLOCCO 5 - PARTE 2 === -->
+  <div id="page-admin" class="page">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--warn)">👤 Il Tuo Account &amp; Accesso Gestore</h3>
+      <p style="font-size:0.9rem; word-break:break-word;">Loggato come: <b id="profileUserName" style="color:var(--accent)">-</b></p>
+      <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="promptUsername()">🚪 Cambia Utente / Esci</button>
+
+      <div id="adminLoginBox">
+        <label>Password Gestore (sblocca foto, diagnostica LED, Random, utenti e volantini):</label>
+        <input type="password" id="adminPassInput" placeholder="Password Gestore...">
+        <button class="btn btn-warn" onclick="unlockAdmin()">🔓 Sblocca Gestore</button>
+      </div>
+      <div id="adminUnlockedBadge" style="display:none; background:rgba(0,200,83,0.15); border:1px solid var(--success); padding:8px; border-radius:6px; color:var(--success); font-weight:bold; text-align:center;">
+        ✅ MODALITÀ GESTORE ATTIVA
+      </div>
+    </div>
+
+    <div id="adminSection" style="display:none;">
+      <button id="accAdminMapBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Map')">
+        <span>📷 1. Carica Foto Parete &amp; Mappa Prese</span><span>▶</span>
+      </button>
+      <div id="accAdminMapBody" class="card" style="display:none;">
+        <div class="help-box">
+          1. Scegli la parete (SX: 0-279, DX: 0-275, UNITA: 0-555) e premi <b>Scegli Foto Parete</b>.<br>
+          2. Imposta il N° LED e tocca la presa sulla foto (avanza da solo di +1). Tocca un numero per eliminarlo.<br>
+          3. Premi <b>Salva Foto e Mappatura</b> in fondo.
+        </div>
+        <label>Parete da configurare (3 foto separate)</label>
+        <select id="adminWallSelect" onchange="loadWallImage('map')">
+          <option value="SX">1. Parete Sinistra (SX - LED 0..279)</option>
+          <option value="DX">2. Parete Destra (DX - LED 0..275)</option>
+          <option value="UNITA">3. Parete Unita (SX + DX - LED 0..555)</option>
+        </select>
+
+        <input type="file" id="wallPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+        <button class="btn btn-primary" onclick="document.getElementById('wallPhotoInput').click()">📷 SCEGLI FOTO PARETE DAL DISPOSITIVO</button>
+
+        <label>Prossimo N° LED (0-555)</label>
+        <input type="number" id="nextLedNumber" value="0" min="0" max="555">
+
+        <div class="wall-scroll" id="mapScroll" style="margin-top:10px;">
+          <div class="wall-wrapper" id="mapWrapper">
+            <div style="position:relative;">
+              <img id="mapWallImg" src="" alt="Nessuna foto caricata">
+              <div id="mapDotsLayer"></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" style="width:100%; margin-top:10px; padding:10px;" onclick="clearAllMappedHolds()">🗑️ CANCELLA TUTTI I NUMERI DI QUESTA PARETE</button>
+        <button class="btn btn-success" style="margin-top:8px" onclick="saveWallConfig()">💾 SALVA FOTO E MAPPATURA SUL SERVER</button>
+      </div>
+
+      <button id="accAdminDiagBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Diag')">
+        <span>🔧 2. Diagnostica Striscia LED (Test Bianco)</span><span>▶</span>
+      </button>
+      <div id="accAdminDiagBody" class="card" style="display:none;">
+        <div class="help-box">
+          Tocca una presa sulla foto oppure usa i pulsanti <b>-10 / -1 / +1 / +10</b> per accendere quel singolo LED in <b>Bianco pieno</b> e individuare eventuali LED guasti.
+        </div>
+        <div class="row">
+          <div>
+            <label style="margin-top:0;">Parete da testare</label>
+            <select id="diagWallSelect" onchange="loadWallImage('diag')">
+              <option value="SX">Parete Sinistra (SX: 0..279)</option>
+              <option value="DX">Parete Destra (DX: 0..275)</option>
+              <option value="UNITA">Parete Unita (SX+DX: 0..555)</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0;">Numero LED attuale</label>
+            <input type="number" id="diagLedInput" value="0" min="0" max="555">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-10)">-10</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(-1)">-1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(1)">+1</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:44px; margin:0; font-size:1rem;" onclick="stepDiagLed(10)">+10</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:6px; margin-top:8px;">
+          <button class="btn btn-info btn-sm" style="width:100%; height:44px; margin:0;" onclick="testDiagLed()">💡 Accendi Bianco</button>
+          <button class="btn btn-danger btn-sm" style="width:100%; height:44px; margin:0;" onclick="clearWall()">✖ Spegni LED</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button id="btnToggleDiagNums" class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="toggleHideNumbers('diag')">👁️ Nascondi Numeri</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1; padding:8px;" onclick="resetPinchZoom('diag')">🔍 Reset Zoom</button>
+        </div>
+
+        <div class="wall-scroll" id="diagScroll" style="margin-top:8px;">
+          <div class="wall-wrapper" id="diagWrapper">
+            <div style="position:relative;">
+              <img id="diagWallImg" src="" alt="Nessuna foto caricata">
+              <div id="diagDotsLayer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<!-- === FINE BLOCCO 5 - PARTE 2 === -->
+
+
+<!-- === INIZIO BLOCCO 5 - PARTE 3A === -->
+      <button id="accAdminUsersBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Users')">
+        <span>👥 3. Gestione Utenti &amp; Permessi</span><span>▶</span>
+      </button>
+      <div id="accAdminUsersBody" class="card" style="display:none;">
+        <button id="btnGlobalMaintenance" class="btn btn-danger btn-sm" style="width:100%; margin:0 0 8px 0; padding:10px;" onclick="toggleGlobalMaintenance()">🚧 Blocca Tutti</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+          <button class="btn btn-info btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersFeetPerm(true)">👟 Piedi Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersFeetPerm(false)">🚫 Piedi Tutti: NO</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+          <button class="btn btn-success btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersRandomPerm(true)">🎲 Random Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersRandomPerm(false)">🚫 Random Tutti: NO</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+          <button class="btn btn-warn btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersVoicePerm(true)">🎙️ Vocale Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; margin:0; padding:8px 4px;" onclick="setAllUsersVoicePerm(false)">🚫 Vocale Tutti: NO</button>
+        </div>
+        <div id="usersCountBadge" style="font-size:0.8rem; color:var(--accent); margin-bottom:6px; font-weight:bold;"></div>
+        <input type="text" id="adminUserSearch" placeholder="🔍 Cerca utente per nome..." oninput="renderUsersAdminList()">
+        <div id="adminUsersList" style="margin-top:10px; max-height:340px; overflow-y:auto;"></div>
+      </div>
+
+      <button id="accAdminDocsBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Docs')">
+        <span>📄 4. Volantini &amp; Guide (HTML / Foto / PDF)</span><span>▶</span>
+      </button>
+      <div id="accAdminDocsBody" class="card" style="display:none;">
+        <div class="help-box">
+          Carica file <b>.html</b>, <b>immagini (JPG/PNG)</b>, <b>.pdf</b> o <b>.txt</b>: l'app li converte in automatico e li pubblica su Firebase.
+        </div>
+
+        <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b style="font-size:0.9rem;">📲 1. Istruzioni Bluetooth (Login)</b>
+            <span id="docStatus_bluetooth" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          </div>
+          <input type="file" id="docFileInput_bluetooth" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('bluetooth', event)">
+          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
+            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_bluetooth').click()">📂 Carica</button>
+            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('bluetooth')">👁️ Vedi</button>
+            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('bluetooth')">🗑️ Elimina</button>
+          </div>
+        </div>
+
+        <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b style="font-size:0.9rem;">ℹ️ 2. Guida App &amp; Parete (Tasto i)</b>
+            <span id="docStatus_info" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          </div>
+          <input type="file" id="docFileInput_info" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('info', event)">
+          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
+            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_info').click()">📂 Carica</button>
+            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('info')">👁️ Vedi</button>
+            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('info')">🗑️ Elimina</button>
+          </div>
+        </div>
+
+        <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b style="font-size:0.9rem;">📰 3. News / Gare / Eventi (Tasto News)</b>
+            <span id="docStatus_news" style="font-size:0.75rem; color:#888;">⚪ Non presente</span>
+          </div>
+          <input type="file" id="docFileInput_news" accept=".html,.htm,.txt,.pdf,image/*" style="display:none" onchange="uploadHtmlDocFile('news', event)">
+          <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:5px;">
+            <button class="btn btn-primary btn-sm" style="width:100%; margin:0;" onclick="document.getElementById('docFileInput_news').click()">📂 Carica</button>
+            <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="openHtmlDocModal('news')">👁️ Vedi</button>
+            <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="deleteHtmlDoc('news')">🗑️ Elimina</button>
+          </div>
+        </div>
+      </div>
+<!-- === FINE BLOCCO 5 - PARTE 3A === -->
+
+
+<!-- === INIZIO BLOCCO 5 - PARTE 3B === -->
+      <button id="accAdminSecBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Sec')">
+        <span>🔑 5. Sicurezza, Password &amp; Sblocco Pareti</span><span>▶</span>
+      </button>
+      <div id="accAdminSecBody" class="card" style="display:none;">
+        <label style="margin-top:0;">🔌 Controllo Connessioni Pareti (Sblocco Forzato):</label>
+        <div class="row">
+          <button class="btn btn-danger btn-sm" onclick="forceUnlockWall('SX')">🔓 Scollega Parete SX</button>
+          <button class="btn btn-danger btn-sm" onclick="forceUnlockWall('DX')">🔓 Scollega Parete DX</button>
+        </div>
+        <label>🔑 Cambia Password Gestore:</label>
+        <div class="row">
+          <input type="password" id="newAdminPassInput" placeholder="Nuova password...">
+          <button class="btn btn-primary btn-sm" style="flex:0.6" onclick="changeAdminPassword()">💾 Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="blockedOverlay" style="display:none; position:fixed; inset:0; background:#000000; z-index:2000; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto;">
+  <div style="max-width:380px; width:100%; text-align:center; border:2px solid var(--danger); border-radius:16px; padding:20px; background:#0d0d0d;">
+    <div style="font-size:2.6rem; margin-bottom:6px;">⛔</div>
+    <h2 style="color:var(--danger); margin:0 0 6px 0; letter-spacing:1px;">UTENTE BLOCCATO</h2>
+    <p id="blockedReasonText" style="font-size:0.88rem; color:#ccc; margin-bottom:14px;">L'accesso all'app è stato temporaneamente sospeso dall'Amministratore.</p>
+    <input type="password" id="unlockBlockedPassInput" placeholder="Inserisci Password Gestore..." onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
+    <button class="btn btn-warn" style="margin-top:10px;" onclick="unlockBlockedScreen()">🔓 SBLOCCA ACCESSO</button>
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="switchUserFromBlocked()">🚪 Cambia Utente</button>
+  </div>
+</div>
+
+<div id="loginModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:999; align-items:flex-start; justify-content:center; padding:18px 16px; overflow-y:auto;">
+  <div class="card" style="max-width:400px; width:100%; text-align:center; border:2px solid var(--primary); margin-bottom:160px;">
+    <img src="logo.png" alt="Logo Monkeys Planet" style="width:72px; height:72px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; margin:0 auto 8px auto; display:block;">
+    <h2 style="color:var(--primary); margin:0 0 6px 0;">VANZBOARD</h2>
+    <button id="btnLoginBleGuide" class="btn btn-info btn-sm" style="display:none; width:100%; margin:0 0 10px 0; padding:9px;" onclick="openHtmlDocModal('bluetooth')">📲 Come collegarsi al Bluetooth (Istruzioni)</button>
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <button id="tabAuthLogin" class="btn btn-primary btn-sm" style="flex:1; padding:9px;" onclick="setAuthMode('login')">🔑 Accedi</button>
+      <button id="tabAuthReg" class="btn btn-secondary btn-sm" style="flex:1; padding:9px;" onclick="setAuthMode('register')">📝 Nuovo Utente</button>
+    </div>
+    <input type="text" id="usernameInput" placeholder="Nome Utente" onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
+    <input type="password" id="userpassInput" placeholder="Password Personale" onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
+    <button id="btnAuthSubmit" class="btn btn-success" style="margin-top:12px" onclick="confirmUsername()">ENTRA NELL'APP</button>
+  </div>
+</div>
+
+<div id="htmlDocModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:3000; flex-direction:column; padding:12px;">
+  <div style="max-width:800px; width:100%; margin:0 auto; display:flex; justify-content:space-between; align-items:center; background:#1e1e1e; padding:10px 14px; border-radius:10px 10px 0 0; border:1px solid #333;">
+    <b id="htmlDocModalTitle" style="color:var(--accent); font-size:0.95rem;">Documento</b>
+    <button class="btn-sm btn-danger" style="margin:0; padding:5px 12px;" onclick="closeHtmlDocModal()">✖ Chiudi</button>
+  </div>
+  <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 10px 10px;"></iframe>
+</div>
+<!-- === FINE BLOCCO 5 === -->
+
+
+
+
+<!-- === INIZIO BLOCCO 6 === -->
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDC539fXnR2qfdvsEAPmNaevCjHSlzUESY",
+  authDomain: ["vanzboard-monkeys.", "firebaseapp", ".com"].join(""),
+  databaseURL: ["https", "://vanzboard-monkeys-default-rtdb.europe-west1.", "firebasedatabase", ".app"].join(""),
+  projectId: "vanzboard-monkeys",
+  storageBucket: ["vanzboard-monkeys.", "firebasestorage", ".app"].join(""),
+  messagingSenderId: "495996088035",
+  appId: "1:495996088035:web:3fc861673acfc452e8dfd6"
+};
+
+let db = null, useCloud = false;
+
+let currentUser = localStorage.getItem('vb_user') || 'Ospite';
+let isAdmin = false, routesData = [];
+let wallsConfig = { SX: { img: '', holds: [] }, DX: { img: '', holds: [] }, UNITA: { img: '', holds: [] } };
+let wallLocks = { SX: null, DX: null };
+let connectedWallKey = null;
+let activeRoute = null, currentStep = 0;
+let drawMode = 'hand', draftHands = [], draftFeet = [];
+let editingHandIndex = -1, insertAtIndex = -1, editingRouteId = null;
+let zoomLevels = { create: 100, map: 100, diag: 100 };
+
+const GRADES_ORDER = [
+  "4A","4B","4C","5A","5B","5C","6A","6B","6C",
+  "7A","7B","7C","8A","8B","8C","9A","9B","9C"
+];
+
+function startFirebaseCloud() {
+  const base = ["https", "://www.", "gstatic", ".com/firebasejs/9.22.0/"].join("");
+  const s1 = document.createElement('script');
+  s1.src = base + "firebase-app-compat.js";
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = base + "firebase-database-compat.js";
+    s2.onload = () => {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        useCloud = true;
+        console.log("✅ Firebase Cloud Connesso!");
+        if (typeof initAppData === 'function') initAppData();
+      } catch (e) { console.error("Errore Init Firebase:", e); }
+    };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+startFirebaseCloud();
+// === FINE BLOCCO 6 ===
+
+
+
+
+
+
+
+// === INIZIO BLOCCO 7 ===
+const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+let bleDevice = null, rxCharacteristic = null;
+let routeLoadedOnESP = false;
+
+let voiceActive = false;
+let speechRec = null;
+let wakeLock = null;
+
+function getVoiceKeyword() {
+  const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
+  return (localStorage.getItem(key) || '').trim().toLowerCase();
+}
+
+function saveVoiceKeyword() {
+  const inp = document.getElementById('voiceKeywordInput');
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase();
+  inp.value = val;
+  const key = 'vb_voice_kw_' + (currentUser || 'Ospite').toLowerCase();
+  localStorage.setItem(key, val);
+  updateVoiceHintText(val);
+}
+
+function updateVoiceHintText(kw) {
+  const statusTxt = document.getElementById('voiceStatusText');
+  if (!statusTxt || voiceActive) return;
+  if (kw) {
+    statusTxt.innerHTML = `Attiva per dire: "<b>${kw} avanti</b>", "<b>${kw} indietro</b>" o "<b>${kw} pulisci</b>".`;
+  } else {
+    statusTxt.innerHTML = `Scrivi qui sopra la tua parola chiave personale per attivare i comandi vocali.`;
+  }
+}
+
+function loadVoiceKeywordUI() {
+  const kw = getVoiceKeyword();
+  const inp = document.getElementById('voiceKeywordInput');
+  if (inp) inp.value = kw;
+  updateVoiceHintText(kw);
+}
+
+async function toggleVoiceControl() {
+  if (voiceActive) stopVoiceControl();
+  else await startVoiceControl();
+}
+
+async function startVoiceControl() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("⚠️ Il tuo browser non supporta i comandi vocali. Usa Google Chrome su Android o Safari su iPhone.");
+    return;
+  }
+
+  saveVoiceKeyword();
+  const kw = getVoiceKeyword();
+  if (!kw) {
+    alert("⚠️ Inserisci prima una parola chiave vocale nella casella a sinistra!");
+    const inp = document.getElementById('voiceKeywordInput');
+    if (inp) inp.focus();
+    return;
+  }
+
+  voiceActive = true;
+  const btn = document.getElementById('btnToggleVoice');
+  const statusTxt = document.getElementById('voiceStatusText');
+  btn.className = 'btn btn-danger btn-sm';
+  btn.innerText = '🎙️ Vocale: ON';
+  statusTxt.innerHTML = `🟢 In ascolto... Di' "<b>${kw} avanti</b>"`;
+
+  try {
+    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+  } catch (e) {}
+
+  speechRec = new SpeechRecognition();
+  speechRec.lang = 'it-IT';
+  speechRec.continuous = true;
+  speechRec.interimResults = false;
+
+  speechRec.onresult = (event) => {
+    const lastIdx = event.results.length - 1;
+    const resObj = event.results.item(lastIdx);
+    const transcript = resObj.item(0).transcript.trim().toLowerCase();
+    const activeKw = getVoiceKeyword();
+    statusTxt.innerHTML = `🗣️ Sentito: "<i>${transcript}</i>"`;
+
+    if (activeKw && transcript.includes(activeKw)) {
+      if (transcript.includes('avanti') || transcript.includes('vai')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>AVANTI</b>`;
+        nextStep();
+      } else if (transcript.includes('indietro')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>INDIETRO</b>`;
+        prevStep();
+      } else if (transcript.includes('pulisci') || transcript.includes('stop') || transcript.includes('spegni')) {
+        statusTxt.innerHTML = `✅ Comando riconosciuto: <b>PULISCI</b>`;
+        clearWall();
+      }
+    }
+  };
+
+  speechRec.onerror = () => {};
+  speechRec.onend = () => {
+    if (voiceActive) {
+      try { speechRec.start(); } catch (e) {}
+    }
+  };
+
+  try { speechRec.start(); } catch (e) {}
+}
+
+function stopVoiceControl() {
+  voiceActive = false;
+  if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; }
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  const btn = document.getElementById('btnToggleVoice');
+  if (btn) { btn.className = 'btn btn-secondary btn-sm'; btn.innerText = '🎙️ Vocale: OFF'; }
+  updateVoiceHintText(getVoiceKeyword());
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && rxCharacteristic && activeRoute) sendBLE('Q');
+});
+
+async function ensureConnectedToWall(routeWall) {
+  const neededKey = (routeWall === 'DX') ? 'DX' : 'SX';
+  const targetDeviceName = 'VANZBOARD_' + neededKey;
+
+  if (rxCharacteristic && connectedWallKey === neededKey) {
+    return true;
+  }
+
+  if (rxCharacteristic && connectedWallKey !== neededKey) {
+    await disconnectBLE();
+  }
+
+  if (useCloud && wallLocks.hasOwnProperty(neededKey) && wallLocks[neededKey] && wallLocks[neededKey].user !== currentUser) {
+    await db.ref('locks/' + neededKey).update({ forceDisconnect: true });
+    await new Promise(r => setTimeout(r, 850));
+  }
+
+  try {
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ name: targetDeviceName }],
+      optionalServices: [SERVICE_UUID]
+    });
+    connectedWallKey = neededKey;
+    bleDevice.addEventListener('gattserverdisconnected', onBLEDisconnected);
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    rxCharacteristic = await service.getCharacteristic(RX_UUID);
+    const txCharacteristic = await service.getCharacteristic(TX_UUID);
+    await txCharacteristic.startNotifications();
+    txCharacteristic.addEventListener('characteristicvaluechanged', (event) => {
+      const msg = new TextDecoder().decode(event.target.value).trim();
+      if (msg.startsWith('STEP:')) {
+        const parts = msg.substring(5).split('/');
+        updateProgressUI(parseInt(parts.at(0)), parseInt(parts.at(1)));
+      } else if (msg === 'FINE') {
+        routeLoadedOnESP = false;
+        updateProgressUI(activeRoute ? activeRoute.hands.length : 0, activeRoute ? activeRoute.hands.length : 0, true);
+      } else if (msg === 'BYE') {
+        disconnectBLE(true);
+      }
+    });
+    document.getElementById('bleStatus').innerText = 'Attiva: ' + targetDeviceName;
+    document.getElementById('bleStatus').classList.add('connected');
+    document.getElementById('btnDisconnectBLE').style.display = 'inline-block';
+    if (useCloud && connectedWallKey) {
+      db.ref('locks/' + connectedWallKey).set({ user: currentUser, forceDisconnect: false });
+    }
+    return true;
+  } catch (error) {
+    alert("Connessione a " + targetDeviceName + " annullata o non riuscita: " + error.message);
+    return false;
+  }
+}
+
+async function disconnectBLE(fromRemote = false) {
+  if (!fromRemote && rxCharacteristic) await sendBLE("DISCONNECT");
+  if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+  onBLEDisconnected();
+}
+
+function onBLEDisconnected() {
+  if (useCloud && connectedWallKey) db.ref('locks/' + connectedWallKey).remove();
+  connectedWallKey = null; rxCharacteristic = null; routeLoadedOnESP = false;
+  document.getElementById('bleStatus').innerText = 'Parete Libera';
+  document.getElementById('bleStatus').classList.remove('connected');
+  document.getElementById('btnDisconnectBLE').style.display = 'none';
+}
+
+async function sendBLE(cmd) {
+  if (!rxCharacteristic) return;
+  try { await rxCharacteristic.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (e) {}
+}
+// === FINE BLOCCO 7 ===
+
+
+
+
+
+// === INIZIO BLOCCO 8 ===
+let authMode = 'login';
+let usersRegistry = JSON.parse(localStorage.getItem('vb_users_reg') || '{}');
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabAuthLogin').className = mode === 'login' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('tabAuthReg').className = mode === 'register' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('btnAuthSubmit').innerText = mode === 'login' ? 'ACCEDI' : 'REGISTRA E ENTRA';
+}
+
+function promptUsername() {
+  document.getElementById('usernameInput').value = currentUser === 'Ospite' ? '' : currentUser;
+  document.getElementById('userpassInput').value = '';
+  setAuthMode('login');
+  document.getElementById('loginModal').style.display = 'flex';
+}
+
+function confirmUsername() {
+  const rawName = document.getElementById('usernameInput').value.trim();
+  const pass = document.getElementById('userpassInput').value.trim();
+  if (!rawName || !pass) return alert("Inserisci sia Nome Utente che Password Personale!");
+
+  const key = rawName.toLowerCase();
+
+  if (authMode === 'register') {
+    if (usersRegistry.hasOwnProperty(key)) return alert("⚠️ Questo nome utente è già registrato! Usa 'Accedi' oppure scegli un altro nome.");
+    const userObj = { name: rawName, pass: pass, randomAllowed: false, feetAllowed: false, voiceAllowed: false, blocked: false };
+    usersRegistry[key] = userObj;
+    if (useCloud) db.ref('users/' + key).set(userObj);
+    else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+    completeLogin(rawName, true);
+  } else {
+    if (!usersRegistry.hasOwnProperty(key)) return alert("⚠️ Utente non trovato! Se è la prima volta, tocca 'Nuovo Utente'.");
+    if (usersRegistry[key].pass !== pass) return alert("❌ Password errata per " + usersRegistry[key].name + "!");
+    completeLogin(usersRegistry[key].name, false);
+  }
+}
+
+function completeLogin(validName, isFirstRegistration = false) {
+  currentUser = validName;
+  localStorage.setItem('vb_user', currentUser);
+  document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
+  document.getElementById('profileUserName').innerText = currentUser;
+  const authorInput = document.getElementById('routeAuthor');
+  if (authorInput) authorInput.value = currentUser;
+  document.getElementById('loginModal').style.display = 'none';
+  if (typeof syncUserPersonalFromCloud === 'function') syncUserPersonalFromCloud();
+  loadVoiceKeywordUI();
+  if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+  if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
+  if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
+  if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+
+  if (isFirstRegistration && typeof htmlDocsStore !== 'undefined' && htmlDocsStore.info) {
+    setTimeout(() => openHtmlDocModal('info'), 350);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const sp = document.getElementById('splashOverlay');
+    if (sp) sp.style.display = 'none';
+  }, 1250);
+
+  if (!currentUser || currentUser === 'Ospite') {
+    setAuthMode('login');
+    document.getElementById('loginModal').style.display = 'flex';
+  } else {
+    document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
+    document.getElementById('profileUserName').innerText = currentUser;
+    loadVoiceKeywordUI();
+    if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+    if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
+    if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
+    if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+  }
+});
+// === FINE BLOCCO 8 ===
+
+
+
+
+// === INIZIO BLOCCO 9 ===
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tabName).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  const bottomBar = document.getElementById('bottomCounterBar');
+  if (bottomBar) bottomBar.style.display = (tabName === 'climb') ? 'block' : 'none';
+
+  if (tabName === 'create') {
+    document.getElementById('routeAuthor').value = currentUser;
+    loadWallImage('create');
+    if (typeof toggleCreateMode === 'function') toggleCreateMode();
+    if (typeof updateChipsUI === 'function') updateChipsUI();
+    if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
+  }
+  if (tabName === 'admin') {
+    loadWallImage('map');
+    loadWallImage('diag');
+  }
+  if (tabName === 'timer') {
+    renderTrainingStats();
+  }
+}
+
+function toggleTraceGuide() {
+  const box = document.getElementById('traceGuideBox');
+  const btn = document.getElementById('btnToggleTraceGuide');
+  const arr = document.getElementById('traceGuideArrow');
+  if (!box || !btn) return;
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  btn.classList.toggle('open', open);
+  if (arr) arr.innerText = open ? '▼' : '▶';
+}
+
+function toggleAccordion(group, sectionName) {
+  const sections = group === 'admin' ? ['Map', 'Diag', 'Users', 'Docs', 'Sec'] : ['Stats', 'Stop', 'Timer'];
+  sections.forEach(sec => {
+    const body = document.getElementById('acc' + (group === 'admin' ? 'Admin' : 'Train') + sec + 'Body');
+    const btn = document.getElementById('acc' + (group === 'admin' ? 'Admin' : 'Train') + sec + 'Btn');
+    if (!body || !btn) return;
+    const isTarget = (sec === sectionName);
+    const shouldOpen = isTarget && (body.style.display === 'none');
+    body.style.display = shouldOpen ? 'block' : 'none';
+    btn.classList.toggle('open', shouldOpen);
+    const arrow = btn.querySelector('span:last-child');
+    if (arrow) arrow.innerText = shouldOpen ? '▼' : '▶';
+    if (shouldOpen && group === 'admin' && sec === 'Map') loadWallImage('map');
+    if (shouldOpen && group === 'admin' && sec === 'Diag') loadWallImage('diag');
+  });
+}
+
+function updateRandomTabVisibility() {
+  const rndTab = document.getElementById('nav-random');
+  if (!rndTab) return;
+  const userKey = (currentUser || '').toLowerCase();
+  const allowedUser = (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(userKey) && usersRegistry[userKey].randomAllowed === true);
+  rndTab.style.display = (isAdmin || allowedUser) ? 'block' : 'none';
+}
+// === FINE BLOCCO 9 ===
+
+
+
+
+
+// === INIZIO BLOCCO 10 ===
+let globalMaintenanceBlocked = localStorage.getItem('vb_maint_block') === 'true';
+let htmlDocsStore = { bluetooth: '', info: '', news: '' };
+
+let routesStore = {
+  SX: { circuito: [], boulder: [] },
+  DX: { circuito: [], boulder: [] },
+  UNITA: { circuito: [], boulder: [] }
+};
+
+function getFolderForRoute(wall, type) {
+  return (type === 'boulder' ? 'boulder_' : 'circuiti_') + wall;
+}
+
+function refreshAllRoutesFromStore() {
+  routesData = [
+    ...routesStore.SX.circuito,
+    ...routesStore.SX.boulder,
+    ...routesStore.DX.circuito,
+    ...routesStore.DX.boulder,
+    ...routesStore.UNITA.circuito,
+    ...routesStore.UNITA.boulder
+  ];
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+}
+
+function updateHtmlDocsVisibility() {
+  const btnBle = document.getElementById('btnLoginBleGuide');
+  const btnInfo = document.getElementById('btnHeaderInfo');
+  const btnNews = document.getElementById('btnHeaderNews');
+  if (btnBle) btnBle.style.display = htmlDocsStore.bluetooth ? 'block' : 'none';
+  if (btnInfo) btnInfo.style.display = htmlDocsStore.info ? 'inline-block' : 'none';
+  if (btnNews) btnNews.style.display = htmlDocsStore.news ? 'inline-block' : 'none';
+
+  ['bluetooth', 'info', 'news'].forEach(k => {
+    const st = document.getElementById('docStatus_' + k);
+    if (st) {
+      st.innerText = htmlDocsStore[k] ? '🟢 Caricato su Firebase' : '⚪ Non presente';
+      st.style.color = htmlDocsStore[k] ? 'var(--success)' : '#888';
+    }
+  });
+}
+
+function syncUserPersonalFromCloud() {
+  const key = (currentUser || '').toLowerCase();
+  if (!key || key === 'ospite' || !usersRegistry.hasOwnProperty(key)) return;
+  const remoteP = usersRegistry[key].personalData;
+  const localKey = 'vb_personal_' + key;
+  if (remoteP) {
+    const merged = {
+      fav: remoteP.fav || [],
+      todo: remoteP.todo || [],
+      closed: remoteP.closed || []
+    };
+    localStorage.setItem(localKey, JSON.stringify(merged));
+    if (typeof updateActivePersonalButtons === 'function') updateActivePersonalButtons();
+    if (typeof renderTrainingStats === 'function') renderTrainingStats();
+  } else {
+    const localRaw = localStorage.getItem(localKey);
+    if (localRaw && useCloud) {
+      try {
+        const parsed = JSON.parse(localRaw);
+        if ((parsed.fav && parsed.fav.length) || (parsed.todo && parsed.todo.length) || (parsed.closed && parsed.closed.length)) {
+          db.ref('users/' + key + '/personalData').set(parsed);
+        }
+      } catch (e) {}
+    }
+  }
+}
+
+function initAppData() {
+  if (useCloud) {
+    db.ref('users').on('value', snap => {
+      if (snap.val()) {
+        usersRegistry = snap.val();
+        localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+        syncUserPersonalFromCloud();
+        if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
+        if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
+        if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
+        if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
+        if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+      }
+    });
+    db.ref('docs').on('value', snap => {
+      const val = snap.val() || {};
+      htmlDocsStore.bluetooth = val.bluetooth || '';
+      htmlDocsStore.info = val.info || '';
+      htmlDocsStore.news = val.news || '';
+      updateHtmlDocsVisibility();
+    });
+    db.ref('config/maintenanceBlock').on('value', snap => {
+      globalMaintenanceBlocked = snap.val() === true;
+      localStorage.setItem('vb_maint_block', globalMaintenanceBlocked ? 'true' : 'false');
+      if (typeof updateMaintenanceBtnUI === 'function') updateMaintenanceBtnUI();
+      if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+    });
+    db.ref('config/adminPassword').on('value', snap => {
+      if (snap.val()) {
+        adminPasswordSaved = snap.val();
+        localStorage.setItem('vb_admin_pass', adminPasswordSaved);
+      }
+    });
+    db.ref('walls').on('value', snap => {
+      if (snap.val()) {
+        const remoteWalls = snap.val();
+        wallsConfig.SX = { img: (remoteWalls.SX && remoteWalls.SX.img) || '', holds: Object.values((remoteWalls.SX && remoteWalls.SX.holds) || {}) };
+        wallsConfig.DX = { img: (remoteWalls.DX && remoteWalls.DX.img) || '', holds: Object.values((remoteWalls.DX && remoteWalls.DX.holds) || {}) };
+        wallsConfig.UNITA = { img: (remoteWalls.UNITA && remoteWalls.UNITA.img) || '', holds: Object.values((remoteWalls.UNITA && remoteWalls.UNITA.holds) || {}) };
+        loadWallImage('create');
+        loadWallImage('map');
+        loadWallImage('diag');
+      }
+    });
+
+    ['SX', 'DX', 'UNITA'].forEach(w => {
+      ['circuito', 'boulder'].forEach(t => {
+        const folder = getFolderForRoute(w, t);
+        db.ref(folder).on('value', snap => {
+          const val = snap.val();
+          routesStore[w][t] = val ? Object.keys(val).map(k => ({ id: k, wall: w, type: t, ...val[k] })) : [];
+          refreshAllRoutesFromStore();
+        });
+      });
+    });
+
+    db.ref('locks').on('value', snap => {
+      wallLocks = snap.val() || { SX: null, DX: null };
+      updateLockBanner();
+      if (connectedWallKey && wallLocks[connectedWallKey] && wallLocks[connectedWallKey].forceDisconnect) {
+        disconnectBLE(false);
+        alert("⚠️ La parete è stata liberata per il turno successivo o dal Gestore.");
+      }
+    });
+  } else {
+    wallsConfig = JSON.parse(localStorage.getItem('vb_walls') || '{"SX":{"img":"","holds":[]},"DX":{"img":"","holds":[]},"UNITA":{"img":"","holds":[]}}');
+    routesData = JSON.parse(localStorage.getItem('vb_routes') || '[]');
+    renderRoutes();
+  }
+}
+
+function updateLockBanner() {
+  const alertBox = document.getElementById('wallLockAlert');
+  let msgs = [];
+  if (wallLocks.SX && wallLocks.SX.user !== currentUser) msgs.push(`🔒 Parete SX in uso da <b>${wallLocks.SX.user}</b> (verrà ceduta in automatico al tuo turno)`);
+  if (wallLocks.DX && wallLocks.DX.user !== currentUser) msgs.push(`🔒 Parete DX in uso da <b>${wallLocks.DX.user}</b> (verrà ceduta in automatico al tuo turno)`);
+  if (msgs.length > 0) { alertBox.innerHTML = msgs.join('<br>'); alertBox.style.display = 'block'; }
+  else alertBox.style.display = 'none';
+}
+// === FINE BLOCCO 10 ===
+
+
+
+
+// === INIZIO BLOCCO 11 - PARTE 1 ===
+const BOULDER_GRADES = ["Bianco", "Blu", "Verde", "Giallo", "Rosso", "Nero"];
+
+function trySelectRoute(id) {
+  selectRoute(id);
+}
+
+function getPersonalData() {
+  const userKey = (currentUser || 'Ospite').toLowerCase();
+  const key = 'vb_personal_' + userKey;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '{"fav":[],"todo":[],"closed":[]}');
+    return {
+      fav: parsed.fav || [],
+      todo: parsed.todo || [],
+      closed: parsed.closed || []
+    };
+  } catch (e) {
+    return { fav: [], todo: [], closed: [] };
+  }
+}
+
+function savePersonalData(data) {
+  const userKey = (currentUser || 'Ospite').toLowerCase();
+  const key = 'vb_personal_' + userKey;
+  localStorage.setItem(key, JSON.stringify(data));
+  if (useCloud && userKey && userKey !== 'ospite' && usersRegistry.hasOwnProperty(userKey)) {
+    usersRegistry[userKey].personalData = data;
+    db.ref('users/' + userKey + '/personalData').set(data);
+  }
+}
+
+function togglePersonalTag(routeId, listType, event) {
+  if (event) event.stopPropagation();
+  const data = getPersonalData();
+  const arr = data[listType];
+  const idx = arr.indexOf(routeId);
+  if (idx === -1) arr.push(routeId);
+  else arr.splice(idx, 1);
+  savePersonalData(data);
+  updateActivePersonalButtons();
+  renderRoutes();
+}
+
+function toggleActivePersonal(listType) {
+  if (!activeRoute || activeRoute.isRandomDraft) return;
+  togglePersonalTag(activeRoute.id, listType);
+}
+
+function markActiveRouteClosed() {
+  if (!activeRoute) return;
+  if (activeRoute.isRandomDraft) {
+    alert("⚠️ Salva prima il circuito random sul server se vuoi registrarlo nel tuo diario prestazioni!");
+    return;
+  }
+  const pData = getPersonalData();
+  const existing = pData.closed.find(c => c.id === activeRoute.id);
+  const defaultTries = existing ? existing.tries : 1;
+
+  const ans = prompt(
+    `🏆 Registrazione Chiusura: "${activeRoute.name}" (${activeRoute.grade})\n\nIn quanti tentativi l'hai chiuso?\n(Scrivi 1 per Flash / 1° colpo, oppure il numero di giri):`,
+    defaultTries
+  );
+  if (ans === null) return;
+  const tries = parseInt(ans);
+  if (isNaN(tries) || tries < 1) {
+    alert("Inserisci un numero valido (minimo 1).");
+    return;
+  }
+
+  const today = new Date().toLocaleDateString('it-IT');
+  if (existing) {
+    existing.tries = Math.min(existing.tries, tries);
+    existing.lastTries = tries;
+    existing.date = today;
+  } else {
+    pData.closed.unshift({
+      id: activeRoute.id,
+      name: activeRoute.name,
+      grade: activeRoute.grade,
+      type: activeRoute.type,
+      wall: activeRoute.wall,
+      angle: activeRoute.angle || '?',
+      tries: tries,
+      lastTries: tries,
+      date: today
+    });
+  }
+
+  const todoIdx = pData.todo.indexOf(activeRoute.id);
+  if (todoIdx !== -1) pData.todo.splice(todoIdx, 1);
+
+  savePersonalData(pData);
+  updateActivePersonalButtons();
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+  alert(tries === 1
+    ? `⚡ Grande! "${activeRoute.name}" registrato come FLASH (1° colpo)!`
+    : `✅ Ottimo! "${activeRoute.name}" registrato come chiuso in ${tries} tentativi!`
+  );
+}
+// === FINE BLOCCO 11 - PARTE 1 ===
+
+// === INIZIO BLOCCO 11 - PARTE 2 ===
+function toggleFilterDrawer(forceState) {
+  const body = document.getElementById('filterDrawerBody');
+  const arr = document.getElementById('filterDrawerArrow');
+  if (!body) return;
+  const open = (typeof forceState === 'boolean') ? forceState : (body.style.display === 'none');
+  body.style.display = open ? 'block' : 'none';
+  if (arr) arr.innerText = open ? '🔍 Filtri ▲' : '🔍 Filtri ▼';
+}
+
+function toggleCardGearMenu(id, event) {
+  if (event) event.stopPropagation();
+  const box = document.getElementById('gearMenu_' + id);
+  if (!box) return;
+  box.style.display = (box.style.display === 'none') ? 'grid' : 'none';
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = String(dateStr).split('/');
+  if (parts.length === 3 && parts.at(2).length === 4) {
+    return `${parts.at(0)}/${parts.at(1)}/${parts.at(2).slice(-2)}`;
+  }
+  return dateStr;
+}
+
+function updateActivePersonalButtons() {
+  const favBtn = document.getElementById('activeFavBtn');
+  const todoBtn = document.getElementById('activeTodoBtn');
+  const closedBtn = document.getElementById('activeClosedBtn');
+  if (!favBtn || !todoBtn || !activeRoute) return;
+
+  if (activeRoute.isRandomDraft) {
+    favBtn.style.display = 'none';
+    todoBtn.style.display = 'none';
+    if (closedBtn) closedBtn.style.display = 'none';
+    return;
+  }
+  favBtn.style.display = 'flex';
+  todoBtn.style.display = 'flex';
+  if (closedBtn) closedBtn.style.display = 'flex';
+
+  const pData = getPersonalData();
+  const isFav = pData.fav.includes(activeRoute.id);
+  const isTodo = pData.todo.includes(activeRoute.id);
+  const closedRec = pData.closed.find(c => c.id === activeRoute.id);
+
+  favBtn.innerHTML = `<span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span><span>Preferito</span>`;
+  todoBtn.innerHTML = `<span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span><span>Project</span>`;
+  if (closedBtn) {
+    closedBtn.innerHTML = closedRec
+      ? `✅ Chiuso (${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})`
+      : `☑️ Chiuso`;
+    closedBtn.style.borderColor = closedRec ? 'var(--success)' : '#3a3a3a';
+  }
+}
+
+function onFilterContextChange() {
+  if (activeRoute) {
+    activeRoute = null;
+    currentStep = 0;
+    routeLoadedOnESP = false;
+    document.getElementById('playerCard').style.display = 'none';
+  }
+  renderRoutes();
+}
+
+function getBoulderColorHex(grade) {
+  switch (grade) {
+    case 'Bianco': return '#ffffff';
+    case 'Blu':    return '#2979ff';
+    case 'Verde':  return '#00e676';
+    case 'Giallo': return '#ffea00';
+    case 'Rosso':  return '#ff1744';
+    case 'Nero':   return '#9c27b0';
+    default:       return '#ff5722';
+  }
+}
+
+function getBoulderBadgeStyle(grade) {
+  switch (grade) {
+    case 'Bianco': return 'background:#ffffff; color:#000000; border:1px solid #bdbdbd;';
+    case 'Blu':    return 'background:#2979ff; color:#ffffff;';
+    case 'Verde':  return 'background:#00e676; color:#000000;';
+    case 'Giallo': return 'background:#ffea00; color:#000000;';
+    case 'Rosso':  return 'background:#ff1744; color:#ffffff;';
+    case 'Nero':   return 'background:#111111; color:#ffffff; border:1.5px solid #9c27b0;';
+    default:       return 'background:var(--primary); color:#ffffff;';
+  }
+}
+
+function getBoulderStyle(grade) {
+  const c = getBoulderColorHex(grade);
+  return `background:#252525; color:#f5f5f5; border:2px solid ${c}; border-left:8px solid ${c};`;
+}
+
+function getRouteTimestamp(r) {
+  if (r.createdAt) return Number(r.createdAt) || 0;
+  if (r.date && typeof r.date === 'string') {
+    const parts = r.date.split('/');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts.at(2)), parseInt(parts.at(1)) - 1, parseInt(parts.at(0)));
+      if (!isNaN(d.getTime())) return d.getTime();
+    }
+  }
+  return 0;
+}
+
+function isRouteNewBadge(r) {
+  const ts = getRouteTimestamp(r);
+  if (!ts) return false;
+  return (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
+}
+
+function matchesSearchAndPersonal(r, pFilter, search, pData) {
+  if (pFilter === 'fav' && !pData.fav.includes(r.id)) return false;
+  if (pFilter === 'todo' && !pData.todo.includes(r.id)) return false;
+  if (search) {
+    const totalHolds = r.type === 'boulder'
+      ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
+      : r.hands.length;
+    const allProps = [
+      r.name, r.grade, r.author,
+      r.angle ? (r.angle + '° ' + r.angle) : '',
+      r.startHand, r.wall, r.type, r.date, formatShortDate(r.date),
+      totalHolds + ' prese',
+      (r.feet && r.feet.length > 0) ? 'piedi' : '',
+      r.rating ? r.rating.toFixed(1) : ''
+    ].join(' ').toLowerCase();
+    if (!allProps.includes(search)) return false;
+  }
+  return true;
+}
+// === FINE BLOCCO 11 - PARTE 2 ===
+
+// === INIZIO BLOCCO 11 - PARTE 3 ===
+function renderRoutes() {
+  const wall = document.getElementById('wallSelect').value;
+  const type = document.getElementById('typeFilter').value;
+  const pFilter = document.getElementById('personalListFilter').value;
+  const sortEl = document.getElementById('sortOrderFilter');
+  const sortMode = sortEl ? sortEl.value : 'grade';
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const pData = getPersonalData();
+
+  const sumEl = document.getElementById('filterSummaryText');
+  if (sumEl) {
+    const typeLbl = type === 'boulder' ? 'Boulder' : 'Circuiti';
+    const listLbl = pFilter === 'fav' ? 'Preferiti' : (pFilter === 'todo' ? 'Project' : 'Tutti');
+    sumEl.innerText = `${wall} • ${typeLbl} • ${listLbl}${search ? ' • 🔍' : ''}`;
+  }
+
+  const matchingWallRoutes = routesData.filter(r => r.wall === wall && matchesSearchAndPersonal(r, pFilter, search, pData));
+  const countCircuits = matchingWallRoutes.filter(r => r.type === 'circuito').length;
+  const countBoulders = matchingWallRoutes.filter(r => r.type === 'boulder').length;
+
+  const bottomBar = document.getElementById('bottomCounterBar');
+  if (bottomBar) {
+    bottomBar.innerHTML = `📊 Parete <b>${wall}</b>: <b style="color:var(--accent);">${countCircuits}</b> Circuiti &bull; <b style="color:var(--primary);">${countBoulders}</b> Boulder &bull; Totale: <b>${countCircuits + countBoulders}</b>`;
+  }
+
+  let filtered = matchingWallRoutes.filter(r => r.type === type);
+  if (activeRoute) filtered = filtered.filter(r => r.id !== activeRoute.id);
+
+  filtered.sort((a, b) => {
+    if (sortMode === 'newest') return getRouteTimestamp(b) - getRouteTimestamp(a);
+    if (sortMode === 'oldest') return getRouteTimestamp(a) - getRouteTimestamp(b);
+    if (sortMode === 'rating') {
+      const diff = (b.rating || 0) - (a.rating || 0);
+      if (Math.abs(diff) > 0.001) return diff;
+      return (b.votesCount || 0) - (a.votesCount || 0);
+    }
+    const orderArr = type === 'boulder' ? BOULDER_GRADES : GRADES_ORDER;
+    const idxA = orderArr.indexOf(a.grade);
+    const idxB = orderArr.indexOf(b.grade);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    return a.grade.localeCompare(b.grade);
+  });
+
+  const list = document.getElementById('routesList');
+  list.innerHTML = filtered.length === 0 ? '<div class="card" style="text-align:center;color:#888">Nessun percorso trovato in questa lista.</div>' : '';
+
+  filtered.forEach(r => {
+    const canEdit = isAdmin || (r.author && r.author.toLowerCase() === currentUser.toLowerCase());
+    const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
+    const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
+    const totalHolds = r.type === 'boulder'
+      ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
+      : r.hands.length;
+    const cardStyle = r.type === 'boulder' ? getBoulderStyle(r.grade) : '';
+    const badgeStyle = r.type === 'boulder' ? getBoulderBadgeStyle(r.grade) : 'background:rgba(0,0,0,0.55); color:#fff;';
+    const isFav = pData.fav.includes(r.id);
+    const isTodo = pData.todo.includes(r.id);
+    const closedRec = pData.closed.find(c => c.id === r.id);
+    const closedBadge = closedRec ? ` ✅(${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})` : '';
+    const newPill = isRouteNewBadge(r) ? `<span class="new-pill">NEW</span>` : '';
+    const shortDate = r.date ? `📅 ${formatShortDate(r.date)}` : '';
+
+    const div = document.createElement('div');
+    div.className = 'route-item';
+    div.style.cssText = (cardStyle ? cardStyle : '') + ' cursor:pointer;';
+    div.onclick = () => trySelectRoute(r.id);
+
+    div.innerHTML = `
+      <div class="route-header">
+        <span style="word-break:break-word; flex:1;">${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}${closedBadge}${newPill}</span>
+        <span class="badge" style="${badgeStyle} flex-shrink:0;">${r.grade}</span>
+      </div>
+      <div class="route-subrow">
+        <span style="word-break:break-word;">👤 ${r.author || 'Anonimo'}</span>
+        <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
+      </div>
+      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
+      <div style="display:grid; grid-template-columns: ${canEdit ? '1.3fr 1fr 1fr 0.9fr' : '1.4fr 1fr 1fr'}; gap:6px; margin-top:8px;">
+        <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="event.stopPropagation(); voteRoute('${r.id}')">⭐ Vota</button>
+        <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
+        <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
+        ${canEdit ? `<button class="btn btn-dark btn-sm" style="width:100%; margin:0;" title="Opzioni percorso" onclick="toggleCardGearMenu('${r.id}', event)">⚙️</button>` : ''}
+      </div>
+      ${canEdit ? `
+      <div id="gearMenu_${r.id}" style="display:none; grid-template-columns: 1fr 1fr; gap:6px; margin-top:6px;">
+        <button class="btn btn-info btn-sm" style="width:100%; margin:0;" onclick="event.stopPropagation(); editExistingRoute('${r.id}')">✏️ Modifica</button>
+        <button class="btn btn-danger btn-sm" style="width:100%; margin:0;" onclick="event.stopPropagation(); deleteRoute('${r.id}')">🗑️ Elimina</button>
+      </div>` : ''}`;
+    list.appendChild(div);
+  });
+}
+// === FINE BLOCCO 11 ===
+
+
+
+
+
+
+
+// === INIZIO BLOCCO 12 ===
+function togglePreviewMap() {
+  const box = document.getElementById('previewWallBox');
+  if (box.style.display === 'block') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const wall = activeRoute.wall;
+  const data = wallsConfig[wall] || { img: '', holds: [] };
+  document.getElementById('previewWallImg').src = data.img || '';
+  const layer = document.getElementById('previewDotsLayer');
+  layer.innerHTML = '';
+
+  const isBoulder = activeRoute.type === 'boulder';
+  (data.holds || []).forEach(h => {
+    const dot = document.createElement('div');
+    dot.className = 'hold-dot';
+    dot.style.left = h.x + '%'; dot.style.top = h.y + '%';
+    dot.innerText = h.led;
+
+    if (isBoulder) {
+      if ((activeRoute.bStart || []).includes(h.led)) dot.classList.add('sel-bstart');
+      else if ((activeRoute.bEnd || []).includes(h.led)) dot.classList.add('sel-bend');
+      else if ((activeRoute.hands || []).includes(h.led)) dot.classList.add('sel-hand');
+    } else {
+      if ((activeRoute.hands || []).includes(h.led)) dot.classList.add('sel-hand');
+      else if ((activeRoute.feet || []).includes(h.led)) dot.classList.add('sel-foot');
+    }
+    layer.appendChild(dot);
+  });
+}
+
+async function restartRoute() {
+  if (!activeRoute) return;
+  routeLoadedOnESP = false;
+  await nextStep();
+}
+
+async function clearWall() {
+  routeLoadedOnESP = false;
+  if (voiceActive) stopVoiceControl();
+  await sendBLE('p');
+  if (activeRoute) {
+    if (activeRoute.type === 'boulder') {
+      const totB = (activeRoute.bStart ? activeRoute.bStart.length : 0) + activeRoute.hands.length + (activeRoute.bEnd ? activeRoute.bEnd.length : 0);
+      document.getElementById('stepIndicator').innerText = `Parete pulita. Totale prese Boulder: ${totB}`;
+    } else {
+      document.getElementById('stepIndicator').innerText = `Parete pulita (${activeRoute.hands.length} movimenti).`;
+      const bar = document.getElementById('progressBarFill');
+      if (bar) { bar.style.width = '0%'; bar.innerText = '0%'; }
+    }
+  }
+}
+// === FINE BLOCCO 12 ===
+
+
+
+
+// === INIZIO BLOCCO 13 ===
+function buildReadableRouteKey(grade, name, author) {
+  const clean = (str) => String(str || '')
+    .trim()
+    .replace(/[.#$\[\]\/\\]/g, '')
+    .replace(/\s+/g, '-')
+    .substring(0, 35);
+  return `${clean(grade)}_${clean(name)}_${clean(author)}`;
+}
+
+async function testDraftOnWall() {
+  const wall = document.getElementById('createWallSelect').value;
+  const type = document.getElementById('createTypeSelect').value;
+  const grade = document.getElementById('routeGrade').value;
+
+  if (type === 'circuito' && draftHands.length < 2) {
+    alert("Seleziona almeno 2 prese MANI prima di provare il circuito in parete!");
+    return;
+  }
+  if (type === 'boulder') {
+    if (draftBStart.length < 1 || draftBStart.length > 4) {
+      alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
+      return;
+    }
+    if (draftBEnd.length !== 1) {
+      alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
+      return;
+    }
+  }
+
+  const ok = await ensureConnectedToWall(wall);
+  if (!ok) return;
+
+  const box = document.getElementById('draftTestControls');
+  const status = document.getElementById('draftTestStatus');
+  const nextBtn = document.getElementById('btnDraftNextStep');
+  if (box) box.style.display = 'block';
+
+  await sendBLE('p');
+  await new Promise(r => setTimeout(r, 80));
+
+  if (type === 'boulder') {
+    const colCode = BOULDER_COLOR_CODES[grade] || 'W';
+    const cmd = `B,${colCode},${draftBStart.join('-')},${draftBMid.join('-')},${draftBEnd.join('-')}`;
+    await sendBLE(cmd);
+    if (nextBtn) nextBtn.style.display = 'none';
+    if (status) status.innerText = `💡 Boulder (${grade}) acceso in parete!`;
+  } else {
+    if (draftFeet.length > 0) {
+      await sendBLE('P,' + draftFeet.join(','));
+      await new Promise(r => setTimeout(r, 80));
+    }
+    await sendBLE('C,' + draftHands.join(','));
+    if (nextBtn) nextBtn.style.display = 'inline-block';
+    if (status) status.innerText = `💡 Circuito in prova (${draftHands.length} prese): usa Step Avanti o il telecomando!`;
+  }
+}
+
+async function testDraftNextStep() {
+  await sendBLE('k');
+}
+
+function editExistingRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  editingRouteId = r.id;
+  document.getElementById('createWallSelect').value = r.wall;
+  document.getElementById('createTypeSelect').value = r.type;
+  toggleCreateMode();
+
+  if (r.type === 'boulder') {
+    draftBStart = [...(r.bStart || [])].slice(0, 4);
+    draftBMid = [...(r.hands || [])];
+    draftBEnd = [...(r.bEnd || [])].slice(0, 1);
+  } else {
+    draftHands = [...(r.hands || [])];
+    draftFeet = [...(r.feet || [])];
+    document.getElementById('routeStartHand').value = r.startHand || 'Sinistra';
+  }
+
+  document.getElementById('routeName').value = r.name;
+  populateGradeOptions(r.type === 'boulder', r.grade);
+  document.getElementById('routeAngle').value = r.angle || '10';
+  document.getElementById('routeAuthor').value = r.author || currentUser;
+
+  document.getElementById('btnSaveRoute').innerText = '💾 AGGIORNA PERCORSO';
+  document.getElementById('btnCancelEdit').style.display = 'block';
+  const testBox = document.getElementById('draftTestControls');
+  if (testBox) testBox.style.display = 'none';
+
+  switchTab('create', document.getElementById('nav-create'));
+  updateChipsUI();
+}
+
+function cancelEditRoute() {
+  editingRouteId = null;
+  clearDraft();
+  document.getElementById('routeName').value = '';
+  document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+  const testBox = document.getElementById('draftTestControls');
+  if (testBox) testBox.style.display = 'none';
+}
+
+function saveRoute() {
+  const wall = document.getElementById('createWallSelect').value;
+  const type = document.getElementById('createTypeSelect').value;
+  const name = document.getElementById('routeName').value.trim();
+  const grade = document.getElementById('routeGrade').value;
+  const angle = document.getElementById('routeAngle').value;
+  const startHand = document.getElementById('routeStartHand').value;
+  const author = currentUser;
+
+  if (!name) return alert("Inserisci un nome per il percorso!");
+
+  let payload = {
+    wall, type, name, grade, angle, author,
+    date: new Date().toLocaleDateString('it-IT'),
+    createdAt: Date.now()
+  };
+
+  if (type === 'boulder') {
+    if (draftBStart.length < 1 || draftBStart.length > 4) {
+      return alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
+    }
+    if (draftBEnd.length !== 1) {
+      return alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
+    }
+    payload.bStart = draftBStart;
+    payload.hands = draftBMid;
+    payload.bEnd = draftBEnd;
+  } else {
+    if (draftHands.length < 2) return alert("Seleziona almeno 2 prese MANI!");
+    payload.hands = draftHands;
+    payload.feet = draftFeet;
+    payload.startHand = startHand;
+  }
+
+  const baseKey = buildReadableRouteKey(grade, name, author);
+  const targetFolder = getFolderForRoute(wall, type);
+
+  if (editingRouteId) {
+    const oldRoute = routesData.find(x => x.id === editingRouteId) || {};
+    const oldFolder = getFolderForRoute(oldRoute.wall || wall, oldRoute.type || type);
+    payload.rating = oldRoute.rating || 0;
+    payload.votesCount = oldRoute.votesCount || 0;
+    payload.date = oldRoute.date || payload.date;
+    payload.createdAt = oldRoute.createdAt || payload.createdAt;
+
+    if (useCloud) {
+      if (oldFolder !== targetFolder || editingRouteId !== baseKey) {
+        db.ref(oldFolder + '/' + editingRouteId).remove();
+      }
+      db.ref(targetFolder + '/' + baseKey).set(payload);
+    } else {
+      const idx = routesData.findIndex(x => x.id === editingRouteId);
+      if (idx !== -1) routesData[idx] = { id: baseKey, ...payload };
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
+      renderRoutes();
+    }
+    alert("✅ Percorso aggiornato!");
+    cancelEditRoute();
+  } else {
+    let finalKey = baseKey;
+    if (routesData.some(x => x.wall === wall && x.type === type && x.id === finalKey)) {
+      finalKey = baseKey + '_' + String(Date.now()).slice(-4);
+    }
+    payload.rating = 0;
+    payload.votesCount = 0;
+
+    if (useCloud) {
+      db.ref(targetFolder + '/' + finalKey).set(payload);
+    } else {
+      payload.id = finalKey;
+      routesData.push(payload);
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
+      renderRoutes();
+    }
+    alert("✅ Percorso salvato nella cartella " + targetFolder + "!");
+    clearDraft();
+    document.getElementById('routeName').value = '';
+  }
+  switchTab('climb', document.getElementById('nav-climb'));
+}
+
+function voteRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  const v = prompt(`Vota "${r.name}" da 1 a 5 stelle (Attuale: ${r.rating ? r.rating.toFixed(1) : 'N/D'}):`);
+  const num = parseFloat(v);
+  if (isNaN(num) || num < 1 || num > 5) return alert("Inserisci un numero valido tra 1 e 5.");
+  const count = (r.votesCount || 0) + 1;
+  const newRating = (((r.rating || 0) * (r.votesCount || 0)) + num) / count;
+  const folder = getFolderForRoute(r.wall, r.type);
+  if (useCloud) db.ref(folder + '/' + id).update({ rating: newRating, votesCount: count });
+  else { r.rating = newRating; r.votesCount = count; localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+}
+
+function deleteRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm(`Eliminare definitivamente "${r.name}"?`)) return;
+  const folder = getFolderForRoute(r.wall, r.type);
+  if (useCloud) db.ref(folder + '/' + id).remove();
+  else { routesData = routesData.filter(item => item.id !== id); localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+}
+// === FINE BLOCCO 13 ===
+
+
+
+
+
+
+
+
+
+// === INIZIO BLOCCO 14 ===
+function canCurrentUserUseVoice() {
+  if (isAdmin) return true;
+  const key = (currentUser || '').toLowerCase();
+  return (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].voiceAllowed === true);
+}
+
+function updateVoiceBoxVisibility() {
+  const vBox = document.getElementById('voiceControlBox');
+  if (!vBox) return;
+  const show = activeRoute && activeRoute.type !== 'boulder' && canCurrentUserUseVoice();
+  vBox.style.display = show ? 'block' : 'none';
+  if (!show && voiceActive) stopVoiceControl();
+}
+
+window.addEventListener('beforeunload', (e) => {
+  if (activeRoute) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+function manualAppRefresh() {
+  if (activeRoute) {
+    return alert("⚠️ Hai un circuito o boulder aperto! Chiudi prima la scheda con il tasto ✖ in alto a destra per aggiornare l'app senza perdere il percorso.");
+  }
+  window.location.reload();
+}
+
+function closePlayerCard() {
+  if (voiceActive) stopVoiceControl();
+  if (rxCharacteristic) sendBLE('p');
+  activeRoute = null;
+  currentStep = 0;
+  routeLoadedOnESP = false;
+  document.getElementById('playerCard').style.display = 'none';
+  renderRoutes();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  activeRoute = r;
+  currentStep = 0;
+  routeLoadedOnESP = false;
+  if (typeof toggleFilterDrawer === 'function') toggleFilterDrawer(false);
+
+  const isBoulder = r.type === 'boulder';
+  const pCard = document.getElementById('playerCard');
+  pCard.style.display = 'block';
+  if (isBoulder) {
+    const bCol = getBoulderColorHex(r.grade);
+    pCard.style.border = `3px solid ${bCol}`;
+    pCard.style.borderLeft = `9px solid ${bCol}`;
+  } else {
+    pCard.style.border = '3px solid var(--success)';
+  }
+
+  document.getElementById('activeTitle').innerText = r.name;
+  const gradeEl = document.getElementById('activeGrade');
+  gradeEl.innerText = r.grade;
+  gradeEl.style.cssText = isBoulder ? getBoulderBadgeStyle(r.grade) : 'background:var(--primary); color:#fff;';
+
+  const authSpan = document.getElementById('activeAuthorSpan');
+  const dateSpan = document.getElementById('activeDateSpan');
+  if (authSpan) authSpan.innerText = `👤 ${r.author || 'Anonimo'}`;
+  if (dateSpan) dateSpan.innerText = r.date ? `📅 ${formatShortDate(r.date)}` : '';
+
+  const totalHolds = isBoulder
+    ? ((r.bStart ? r.bStart.length : 0) + (r.hands ? r.hands.length : 0) + (r.bEnd ? r.bEnd.length : 0))
+    : (r.hands ? r.hands.length : 0);
+  const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
+
+  document.getElementById('activeMeta').innerText = `📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0})`;
+
+  const shBanner = document.getElementById('activeStartHand');
+  if (!isBoulder && r.startHand) {
+    shBanner.style.display = 'block';
+    shBanner.innerText = `🤚 Mano di Partenza (1ª presa): ${r.startHand.toUpperCase()}`;
+  } else {
+    shBanner.style.display = 'none';
+  }
+
+  document.getElementById('feetToggleBox').style.display = (!isBoulder && r.feet && r.feet.length > 0) ? 'block' : 'none';
+  document.getElementById('previewWallBox').style.display = 'none';
+  document.getElementById('btnSaveRandomRoute').style.display = 'none';
+  updateVoiceBoxVisibility();
+
+  const indEl = document.getElementById('stepIndicator');
+  const barCont = document.getElementById('progressBarContainer');
+
+  if (isBoulder) {
+    document.getElementById('btnStartStep').innerText = '💡 ACCENDI BOULDER';
+    document.getElementById('btnPrevStep').style.display = 'none';
+    document.getElementById('btnRestartStep').style.display = 'none';
+    if (indEl) indEl.style.display = 'none';
+    if (barCont) barCont.style.display = 'none';
+  } else {
+    document.getElementById('btnStartStep').innerText = '▶ INIZIA / AVANTI';
+    document.getElementById('btnPrevStep').style.display = 'flex';
+    document.getElementById('btnRestartStep').style.display = 'flex';
+    if (indEl) indEl.style.display = 'block';
+    if (barCont) barCont.style.display = 'block';
+    updateProgressUI(0, r.hands.length);
+  }
+
+  updateActivePersonalButtons();
+  renderRoutes();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function nextStep() {
+  if (!activeRoute) return;
+  const ok = await ensureConnectedToWall(activeRoute.wall);
+  if (!ok) return;
+
+  if (activeRoute.type === 'boulder') {
+    const colCode = BOULDER_COLOR_CODES[activeRoute.grade] || 'W';
+    const sList = (activeRoute.bStart || []).join('-');
+    const mList = (activeRoute.hands || []).join('-');
+    const eList = (activeRoute.bEnd || []).join('-');
+    await sendBLE(`B,${colCode},${sList},${mList},${eList}`);
+    const indEl = document.getElementById('stepIndicator');
+    if (indEl) {
+      indEl.style.display = 'block';
+      indEl.innerText = `💡 Boulder "${activeRoute.name}" acceso in parete!`;
+    }
+    return;
+  }
+
+  if (!routeLoadedOnESP) {
+    await sendBLE('p');
+    await new Promise(r => setTimeout(r, 80));
+    const useFeet = document.getElementById('useFeetCheckbox') && document.getElementById('useFeetCheckbox').checked;
+    if (useFeet && activeRoute.feet && activeRoute.feet.length > 0) {
+      await sendBLE('P,' + activeRoute.feet.join(','));
+      await new Promise(r => setTimeout(r, 80));
+    }
+    await sendBLE('C,' + activeRoute.hands.join(','));
+    routeLoadedOnESP = true;
+    updateProgressUI(Math.min(5, activeRoute.hands.length), activeRoute.hands.length);
+  } else {
+    await sendBLE('k');
+  }
+}
+
+async function prevStep() {
+  if (!activeRoute || activeRoute.type === 'boulder' || !routeLoadedOnESP) return;
+  await sendBLE('b');
+}
+
+function updateProgressUI(shown, total, finished = false) {
+  const ind = document.getElementById('stepIndicator');
+  const bar = document.getElementById('progressBarFill');
+  if (!ind || !bar) return;
+
+  if (finished) {
+    ind.innerText = `🎉 Circuito completato (${total}/${total} prese)!`;
+    bar.style.width = '100%';
+    bar.innerText = '100%';
+    return;
+  }
+
+  const pct = total > 0 ? Math.round((shown / total) * 100) : 0;
+  ind.innerText = `Prese accese: ${shown} di ${total}`;
+  bar.style.width = pct + '%';
+  bar.innerText = pct + '%';
+}
+// === FINE BLOCCO 14 ===
+
+
+
+
+// === INIZIO BLOCCO 15 ===
+async function restartRoute() {
+  if (!activeRoute || activeRoute.type === 'boulder') return;
+  const ok = await ensureConnectedToWall(activeRoute.wall);
+  if (!ok) return;
+  routeLoadedOnESP = false;
+  await nextStep();
+}
+
+async function clearWall() {
+  if (!rxCharacteristic && activeRoute) {
+    const ok = await ensureConnectedToWall(activeRoute.wall);
+    if (!ok) return;
+  }
+  await sendBLE('p');
+  routeLoadedOnESP = false;
+  if (activeRoute && activeRoute.type !== 'boulder') {
+    updateProgressUI(0, activeRoute.hands.length);
+  } else {
+    const indEl = document.getElementById('stepIndicator');
+    if (indEl) indEl.style.display = 'none';
+  }
+}
+
+function getBoulderPreviewRgba(grade) {
+  switch (grade) {
+    case 'Bianco': return { fill: 'rgba(255,255,255,0.58)', border: '#ffffff' };
+    case 'Blu':    return { fill: 'rgba(41,121,255,0.62)',  border: '#82b1ff' };
+    case 'Verde':  return { fill: 'rgba(0,230,118,0.60)',   border: '#69f0ae' };
+    case 'Giallo': return { fill: 'rgba(255,234,0,0.62)',   border: '#ffff8d' };
+    case 'Rosso':  return { fill: 'rgba(255,23,68,0.62)',   border: '#ff8a80' };
+    case 'Nero':   return { fill: 'rgba(156,39,176,0.65)',  border: '#ea80fc' };
+    default:       return { fill: 'rgba(255,87,34,0.60)',   border: '#ff9e80' };
+  }
+}
+
+function togglePreviewMap() {
+  const box = document.getElementById('previewWallBox');
+  if (box.style.display === 'none') {
+    box.style.display = 'block';
+    renderPreviewMap();
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function renderPreviewMap() {
+  if (!activeRoute) return;
+  const data = wallsConfig[activeRoute.wall] || { img: '', holds: [] };
+  document.getElementById('previewWallImg').src = data.img || '';
+  const layer = document.getElementById('previewDotsLayer');
+  layer.innerHTML = '';
+  if (typeof resetPinchZoom === 'function') resetPinchZoom('preview');
+
+  const holdsMap = {};
+  (data.holds || []).forEach(h => { holdsMap[h.led] = h; });
+
+  if (activeRoute.type === 'boulder') {
+    const diffStyle = getBoulderPreviewRgba(activeRoute.grade);
+    const drawCircle = (led, isMid) => {
+      const h = holdsMap[led];
+      if (!h) return;
+      const c = document.createElement('div');
+      c.className = 'prev-boulder-circle';
+      c.style.left = h.x + '%';
+      c.style.top = h.y + '%';
+      c.style.background = isMid ? 'rgba(255,255,255,0.48)' : diffStyle.fill;
+      c.style.border = isMid ? '2px solid #ffffff' : `2.5px solid ${diffStyle.border}`;
+      layer.appendChild(c);
+    };
+    (activeRoute.bStart || []).forEach(led => drawCircle(led, false));
+    (activeRoute.hands || []).forEach(led => drawCircle(led, true));
+    (activeRoute.bEnd || []).forEach(led => drawCircle(led, false));
+  } else {
+    (activeRoute.feet || []).forEach(led => {
+      const h = holdsMap[led];
+      if (!h) return;
+      const f = document.createElement('div');
+      f.className = 'prev-foot-badge';
+      f.style.left = h.x + '%';
+      f.style.top = h.y + '%';
+      layer.appendChild(f);
+    });
+
+    const seqByLed = {};
+    (activeRoute.hands || []).forEach((led, idx) => {
+      if (!seqByLed[led]) seqByLed[led] = [];
+      seqByLed[led].push(idx + 1);
+    });
+
+    Object.keys(seqByLed).forEach(ledKey => {
+      const h = holdsMap[ledKey];
+      if (!h) return;
+      const steps = seqByLed[ledKey];
+      const badge = document.createElement('div');
+      badge.className = 'prev-seq-badge' + (steps.includes(1) ? ' seq-first' : '');
+      badge.style.left = h.x + '%';
+      badge.style.top = h.y + '%';
+      badge.innerText = steps.join('/');
+      layer.appendChild(badge);
+    });
+  }
+}
+// === FINE BLOCCO 15 ===
+
+
+
+
+// === INIZIO BLOCCO 16 - PARTE 1 ===
+let draftBStart = [];
+let draftBMid = [];
+let draftBEnd = [];
+const BOULDER_COLOR_CODES = {
+  "Bianco": "W", "Blu": "B", "Verde": "G",
+  "Giallo": "Y", "Rosso": "R", "Nero": "N"
+};
+
+function populateGradeOptions(isBoulder, selectedVal) {
+  const gradeSel = document.getElementById('routeGrade');
+  if (!gradeSel) return;
+  const list = isBoulder ? BOULDER_GRADES : GRADES_ORDER;
+  gradeSel.innerHTML = '';
+  list.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.innerText = isBoulder ? (g === 'Nero' ? 'Nero (LED Viola)' : g) : g;
+    gradeSel.appendChild(opt);
+  });
+  if (selectedVal && list.includes(selectedVal)) {
+    gradeSel.value = selectedVal;
+  } else {
+    gradeSel.value = isBoulder ? 'Bianco' : '6A';
+  }
+}
+
+function canCurrentUserTraceFeet() {
+  if (isAdmin) return true;
+  const key = (currentUser || '').toLowerCase();
+  return (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].feetAllowed === true);
+}
+
+function updateFeetCreateVisibility() {
+  const allowed = canCurrentUserTraceFeet();
+  const btnFoot = document.getElementById('btnModeFoot');
+  const feetBox = document.getElementById('feetChips');
+  if (btnFoot) btnFoot.style.display = allowed ? 'block' : 'none';
+  if (feetBox) {
+    feetBox.style.display = allowed ? 'flex' : 'none';
+    const prevLbl = feetBox.previousElementSibling;
+    if (prevLbl && prevLbl.tagName === 'LABEL') {
+      prevLbl.style.display = allowed ? 'block' : 'none';
+    }
+  }
+  if (!allowed && drawMode === 'foot') {
+    setDrawMode('hand');
+  }
+  updateLiveTraceCounter();
+}
+
+function updateLiveTraceCounter() {
+  const bar = document.getElementById('liveTraceCounter');
+  const typeSel = document.getElementById('createTypeSelect');
+  if (!bar || !typeSel) return;
+  if (typeSel.value === 'boulder') {
+    bar.innerHTML = `🟢 Start: <b>${draftBStart.length}/4</b> &bull; ⚪ Intermedie: <b>${draftBMid.length}</b> &bull; 🟣 Top: <b>${draftBEnd.length}/1</b>`;
+  } else {
+    const feetPart = canCurrentUserTraceFeet() ? ` &bull; 👟 Piedi: <b>${draftFeet.length}</b>` : '';
+    bar.innerHTML = `✋ Prese Mani inserite: <b>${draftHands.length}</b>${feetPart}`;
+  }
+}
+
+function renderDots(mode) {
+  let wall = 'SX', layerId = 'createDotsLayer';
+  if (mode === 'create') {
+    wall = document.getElementById('createWallSelect').value;
+    layerId = 'createDotsLayer';
+  } else if (mode === 'map') {
+    wall = document.getElementById('adminWallSelect').value;
+    layerId = 'mapDotsLayer';
+  }
+  const layer = document.getElementById(layerId);
+  if (!layer) return;
+  layer.innerHTML = '';
+
+  const typeSel = document.getElementById('createTypeSelect');
+  const isBoulder = typeSel && typeSel.value === 'boulder';
+  const lastFiveHands = draftHands.slice(-5);
+  const data = wallsConfig[wall] || { img: '', holds: [] };
+
+  (data.holds || []).forEach(h => {
+    const dot = document.createElement('div');
+    dot.className = 'hold-dot';
+    dot.style.left = h.x + '%';
+    dot.style.top = h.y + '%';
+    dot.innerText = h.led;
+
+    if (mode === 'create') {
+      if (isBoulder) {
+        if (draftBStart.includes(h.led)) dot.classList.add('sel-bstart');
+        else if (draftBEnd.includes(h.led)) dot.classList.add('sel-bend');
+        else if (draftBMid.includes(h.led)) dot.classList.add('sel-hand');
+      } else {
+        if (lastFiveHands.includes(h.led)) dot.classList.add('sel-hand');
+        else if (draftFeet.includes(h.led)) dot.classList.add('sel-foot');
+      }
+      dot.onclick = (e) => {
+        e.stopPropagation();
+        toggleHoldSelection(h.led);
+      };
+    } else if (mode === 'map') {
+      dot.onclick = (e) => {
+        e.stopPropagation();
+        if (confirm(`Eliminare il LED n. ${h.led} dalla mappa?`)) {
+          wallsConfig[wall].holds = wallsConfig[wall].holds.filter(item => item.led !== h.led);
+          renderDots('map');
+        }
+      };
+    }
+    layer.appendChild(dot);
+  });
+}
+
+function toggleHideNumbers(mode) {
+  const wrap = document.getElementById(mode + 'Wrapper');
+  const btn = document.getElementById(mode === 'create' ? 'btnToggleCreateNums' : 'btnToggleDiagNums');
+  if (!wrap || !btn) return;
+  const hidden = wrap.classList.toggle('hide-unselected');
+  btn.innerText = hidden ? '👁️ Mostra Numeri' : '👁️ Nascondi Numeri';
+}
+
+function resetPinchZoom(mode) {
+  zoomLevels[mode] = 100;
+  const wrap = document.getElementById(mode + 'Wrapper');
+  if (wrap) wrap.style.width = '100%';
+}
+
+function toggleCreateMode() {
+  const typeSel = document.getElementById('createTypeSelect');
+  if (!typeSel) return;
+  const isBoulder = typeSel.value === 'boulder';
+  document.getElementById('circuitCategoryRow').style.display = isBoulder ? 'none' : 'flex';
+  document.getElementById('boulderCategoryRow').style.display = isBoulder ? 'flex' : 'none';
+  document.getElementById('circuitListsBox').style.display = isBoulder ? 'none' : 'block';
+  document.getElementById('boulderListsBox').style.display = isBoulder ? 'block' : 'none';
+  document.getElementById('startHandBox').style.display = isBoulder ? 'none' : 'block';
+  populateGradeOptions(isBoulder, document.getElementById('routeGrade').value);
+  updateFeetCreateVisibility();
+  updateLiveTraceCounter();
+  setDrawMode(isBoulder ? 'bStart' : 'hand');
+  renderDots('create');
+}
+// === FINE BLOCCO 16 - PARTE 1 ===
+
+// === INIZIO BLOCCO 16 - PARTE 2 ===
+function setDrawMode(mode) {
+  if (mode === 'foot' && !canCurrentUserTraceFeet()) mode = 'hand';
+  drawMode = mode;
+  ['btnModeHand', 'btnModeFoot', 'btnModeBStart', 'btnModeBMid', 'btnModeBEnd'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.outline = 'none';
+  });
+  const mapIds = {
+    hand: 'btnModeHand', foot: 'btnModeFoot',
+    bStart: 'btnModeBStart', bMid: 'btnModeBMid', bEnd: 'btnModeBEnd'
+  };
+  const activeEl = document.getElementById(mapIds[mode]);
+  if (activeEl) activeEl.style.outline = '3px solid #fff';
+}
+
+function addManualHold() {
+  const inp = document.getElementById('manualLedInput');
+  const val = parseInt(inp.value);
+  const wall = document.getElementById('createWallSelect').value;
+  const maxLed = wall === 'UNITA' ? 555 : (wall === 'DX' ? 275 : 279);
+  if (isNaN(val) || val < 0 || val > maxLed) {
+    return alert(`Inserisci un numero LED valido tra 0 e ${maxLed}!`);
+  }
+  toggleHoldSelection(val);
+  inp.value = '';
+  inp.focus();
+}
+
+function toggleHoldSelection(led) {
+  if (editingHandIndex !== -1) {
+    draftHands[editingHandIndex] = led;
+    editingHandIndex = -1;
+  } else if (insertAtIndex !== -1) {
+    draftHands.splice(insertAtIndex, 0, led);
+    insertAtIndex = -1;
+  } else if (drawMode === 'bStart') {
+    if (draftBStart.includes(led)) {
+      draftBStart = draftBStart.filter(x => x !== led);
+    } else {
+      if (draftBStart.length >= 4) {
+        return alert("⚠️ Puoi selezionare massimo 4 prese START nel Boulder!");
+      }
+      draftBStart = [...draftBStart, led];
+    }
+  } else if (drawMode === 'bMid') {
+    draftBMid = draftBMid.includes(led) ? draftBMid.filter(x => x !== led) : [...draftBMid, led];
+  } else if (drawMode === 'bEnd') {
+    draftBEnd = draftBEnd.includes(led) ? [] : [led];
+  } else if (drawMode === 'hand') {
+    draftHands.push(led);
+  } else if (drawMode === 'foot' && canCurrentUserTraceFeet()) {
+    draftFeet = draftFeet.includes(led) ? draftFeet.filter(x => x !== led) : [...draftFeet, led];
+  }
+  updateChipsUI();
+  renderDots('create');
+}
+
+function clearDraft() {
+  draftHands = []; draftFeet = [];
+  draftBStart = []; draftBMid = []; draftBEnd = [];
+  editingHandIndex = -1; insertAtIndex = -1;
+  updateChipsUI();
+  renderDots('create');
+}
+
+function updateChipsUI() {
+  document.getElementById('handCount').innerText = draftHands.length;
+  document.getElementById('footCount').innerText = draftFeet.length;
+  document.getElementById('bStartCount').innerText = draftBStart.length;
+  document.getElementById('bMidCount').innerText = draftBMid.length;
+  document.getElementById('bEndCount').innerText = draftBEnd.length;
+  updateLiveTraceCounter();
+
+  const hBox = document.getElementById('handsChips');
+  hBox.innerHTML = '';
+  draftHands.forEach((led, idx) => {
+    const plus = document.createElement('span');
+    plus.className = 'insert-plus' + (insertAtIndex === idx ? ' inserting' : '');
+    plus.innerText = '+';
+    plus.onclick = () => {
+      editingHandIndex = -1;
+      insertAtIndex = (insertAtIndex === idx) ? -1 : idx;
+      updateChipsUI();
+    };
+    hBox.appendChild(plus);
+
+    const chip = document.createElement('span');
+    chip.className = 'hold-chip' + (editingHandIndex === idx ? ' editing' : '');
+    chip.innerHTML = `${idx + 1}. <b>${led}</b> <span class="del-x">✕</span>`;
+    chip.onclick = (e) => {
+      if (e.target.classList.contains('del-x')) {
+        draftHands.splice(idx, 1);
+        editingHandIndex = -1;
+        insertAtIndex = -1;
+      } else {
+        insertAtIndex = -1;
+        editingHandIndex = (editingHandIndex === idx) ? -1 : idx;
+      }
+      updateChipsUI();
+      renderDots('create');
+    };
+    hBox.appendChild(chip);
+  });
+
+  const renderSimpleChips = (arr, boxId) => {
+    const box = document.getElementById(boxId);
+    box.innerHTML = '';
+    arr.forEach((led, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'hold-chip';
+      chip.innerHTML = `<b>${led}</b> <span class="del-x">✕</span>`;
+      chip.onclick = () => {
+        arr.splice(idx, 1);
+        updateChipsUI();
+        renderDots('create');
+      };
+      box.appendChild(chip);
+    });
+  };
+
+  renderSimpleChips(draftFeet, 'feetChips');
+  renderSimpleChips(draftBStart, 'bStartChips');
+  renderSimpleChips(draftBMid, 'bMidChips');
+  renderSimpleChips(draftBEnd, 'bEndChips');
+}
+// === FINE BLOCCO 16 ===
+
+
+
+
+
+
+
+// === INIZIO BLOCCO 17 ===
+function quickOpenClosedRoute(routeId, wall, type) {
+  const found = routesData.find(r => r.id === routeId);
+  if (!found) {
+    return alert("⚠️ Questo percorso non è più presente sul server.");
+  }
+  document.getElementById('wallSelect').value = wall || found.wall;
+  document.getElementById('typeFilter').value = type || found.type;
+  switchTab('climb', document.getElementById('nav-climb'));
+  selectRoute(routeId);
+}
+
+function renderTrainingStats() {
+  const pData = getPersonalData();
+  const closed = pData.closed || [];
+  const totClosed = closed.length;
+
+  const flashCount = closed.filter(c => c.tries === 1).length;
+  const flashRate = totClosed > 0 ? Math.round((flashCount / totClosed) * 100) + '%' : '0%';
+  const avgTries = totClosed > 0
+    ? (closed.reduce((acc, c) => acc + (c.tries || 1), 0) / totClosed).toFixed(1)
+    : '-';
+
+  let maxCircuit = '-';
+  let maxCircuitIdx = -1;
+  let maxBoulder = '-';
+  let maxBoulderIdx = -1;
+
+  closed.forEach(c => {
+    if (c.type === 'boulder') {
+      const idx = BOULDER_GRADES.indexOf(c.grade);
+      if (idx > maxBoulderIdx) { maxBoulderIdx = idx; maxBoulder = c.grade; }
+    } else {
+      const idx = GRADES_ORDER.indexOf(c.grade);
+      if (idx > maxCircuitIdx) { maxCircuitIdx = idx; maxCircuit = c.grade; }
+    }
+  });
+
+  const createdCount = routesData.filter(r => r.author && r.author.toLowerCase() === (currentUser || '').toLowerCase()).length;
+
+  const elTot = document.getElementById('statTotalClosed');
+  if (elTot) {
+    elTot.innerText = totClosed;
+    document.getElementById('statFlashRate').innerText = flashRate;
+    document.getElementById('statMaxCircuit').innerText = maxCircuit;
+    document.getElementById('statMaxBoulder').innerText = maxBoulder;
+    document.getElementById('statAvgTries').innerText = avgTries;
+    document.getElementById('statCreatedCount').innerText = createdCount;
+  }
+
+  const histBox = document.getElementById('closedHistoryList');
+  if (!histBox) return;
+  if (closed.length === 0) {
+    histBox.innerHTML = '<div style="text-align:center; color:#888; font-size:0.85rem; padding:12px;">Nessun percorso registrato ancora. Quando chiudi un circuito o un boulder, premi <b>☑️ Chiuso</b> nella scheda Arrampica!</div>';
+    return;
+  }
+
+  histBox.innerHTML = '';
+  closed.slice(0, 3).forEach((c, idx) => {
+    const badgeTries = c.tries === 1 ? '⚡ Flash (1° colpo)' : `✅ ${c.tries} tentativi`;
+    const row = document.createElement('div');
+    row.style.cssText = 'background:#161616; border:1px solid #333; border-radius:6px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;';
+    row.onclick = () => quickOpenClosedRoute(c.id, c.wall, c.type);
+    row.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-weight:bold; font-size:0.9rem;">${c.name} <span class="badge" style="background:var(--primary); color:#fff; font-size:0.65rem; padding:2px 6px; vertical-align:middle;">${c.grade}</span></div>
+        <div style="font-size:0.75rem; color:var(--muted);">📅 ${c.date} | 📐 ${c.angle || '?'}° | Parete ${c.wall} | <b style="color:var(--success);">${badgeTries}</b></div>
+      </div>
+      <button class="btn btn-danger btn-sm" style="margin:0;" title="Rimuovi dallo storico" onclick="event.stopPropagation(); removeClosedRecord(${idx})">🗑️</button>
+    `;
+    histBox.appendChild(row);
+  });
+}
+
+function removeClosedRecord(index) {
+  if (!confirm("Rimuovere questa chiusura dal tuo storico?")) return;
+  const pData = getPersonalData();
+  pData.closed.splice(index, 1);
+  savePersonalData(pData);
+  renderTrainingStats();
+  renderRoutes();
+  updateActivePersonalButtons();
+}
+
+let swInterval = null, swElapsed = 0, swStartTime = 0;
+function formatStopwatch(ms) {
+  const totalTenths = Math.floor(ms / 100);
+  const tenths = totalTenths % 10;
+  const totalSec = Math.floor(totalTenths / 10);
+  const secs = totalSec % 60;
+  const mins = Math.floor(totalSec / 60);
+  return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+}
+function startStopwatch() {
+  if (swInterval) return;
+  swStartTime = Date.now() - swElapsed;
+  swInterval = setInterval(() => {
+    swElapsed = Date.now() - swStartTime;
+    document.getElementById('stopwatchDisplay').innerText = formatStopwatch(swElapsed);
+  }, 100);
+}
+function stopStopwatch() { clearInterval(swInterval); swInterval = null; }
+function resetStopwatch() { stopStopwatch(); swElapsed = 0; document.getElementById('stopwatchDisplay').innerText = '00:00.0'; }
+
+let cdInterval = null, cdRemainingSec = 120;
+function updateCountdownUI() {
+  const m = Math.floor(cdRemainingSec / 60);
+  const s = cdRemainingSec % 60;
+  document.getElementById('countdownDisplay').innerText = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function setTimerPreset(m, s) {
+  pauseCountdown();
+  document.getElementById('timerMinInput').value = m;
+  document.getElementById('timerSecInput').value = s;
+  cdRemainingSec = m * 60 + s;
+  updateCountdownUI();
+}
+function startCountdown() {
+  if (cdInterval) return;
+  if (cdRemainingSec <= 0) {
+    const m = parseInt(document.getElementById('timerMinInput').value) || 0;
+    const s = parseInt(document.getElementById('timerSecInput').value) || 0;
+    cdRemainingSec = m * 60 + s;
+  }
+  if (cdRemainingSec <= 0) return;
+  cdInterval = setInterval(() => {
+    cdRemainingSec--;
+    updateCountdownUI();
+    if (cdRemainingSec <= 0) {
+      pauseCountdown();
+      playAlarmBeep();
+      alert("⏰ Tempo di recupero terminato! Tocca a te!");
+    }
+  }, 1000);
+}
+function pauseCountdown() { clearInterval(cdInterval); cdInterval = null; }
+function resetCountdown() {
+  pauseCountdown();
+  const m = parseInt(document.getElementById('timerMinInput').value) || 0;
+  const s = parseInt(document.getElementById('timerSecInput').value) || 0;
+  cdRemainingSec = m * 60 + s;
+  updateCountdownUI();
+}
+function playAlarmBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(delay => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.18);
+    });
+  } catch (e) {}
+}
+// === FINE BLOCCO 17 ===
+
+
+
+
+
+// === INIZIO BLOCCO 18 - PARTE 1A ===
+function updateMaintenanceBtnUI() {
+  const btn = document.getElementById('btnGlobalMaintenance');
+  if (!btn) return;
+  if (globalMaintenanceBlocked) {
+    btn.className = 'btn btn-success btn-sm';
+    btn.innerText = '✅ Sblocca Tutti';
+  } else {
+    btn.className = 'btn btn-danger btn-sm';
+    btn.innerText = '🚧 Blocca Tutti';
+  }
+}
+
+function toggleGlobalMaintenance() {
+  if (!isAdmin) return;
+  const nextVal = !globalMaintenanceBlocked;
+  const msg = nextVal
+    ? "🚧 Vuoi BLOCCARE TUTTI gli utenti? Non potranno usare l'app finché non inserisci la Password Gestore."
+    : "✅ Vuoi SBLOCCARE tutti gli utenti?";
+  if (!confirm(msg)) return;
+  globalMaintenanceBlocked = nextVal;
+  localStorage.setItem('vb_maint_block', nextVal ? 'true' : 'false');
+  if (useCloud) db.ref('config/maintenanceBlock').set(nextVal);
+  updateMaintenanceBtnUI();
+  alert(nextVal ? "🚧 Tutti gli utenti sono ora bloccati." : "✅ Blocco globale disattivato.");
+}
+
+function setAllUsersFeetPerm(allow) {
+  if (!isAdmin) return;
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) return alert("Nessun utente registrato.");
+  if (!confirm(allow ? "Abilitare le PRESE PIEDI per TUTTI gli utenti registrati?" : "Disabilitare le PRESE PIEDI per TUTTI gli utenti registrati?")) return;
+  keys.forEach(k => {
+    usersRegistry[k].feetAllowed = allow;
+    if (useCloud) db.ref('users/' + k + '/feetAllowed').set(allow);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateFeetCreateVisibility();
+  alert(allow ? "✅ Presa piedi abilitata per tutti gli utenti!" : "🚫 Presa piedi disabilitata per tutti gli utenti.");
+}
+
+function setAllUsersRandomPerm(allow) {
+  if (!isAdmin) return;
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) return alert("Nessun utente registrato.");
+  if (!confirm(allow ? "Abilitare la scheda RANDOM per TUTTI gli utenti registrati?" : "Disabilitare la scheda RANDOM per TUTTI gli utenti registrati?")) return;
+  keys.forEach(k => {
+    usersRegistry[k].randomAllowed = allow;
+    if (useCloud) db.ref('users/' + k + '/randomAllowed').set(allow);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateRandomTabVisibility();
+  alert(allow ? "✅ Scheda Random abilitata per tutti gli utenti!" : "🚫 Scheda Random disabilitata per tutti gli utenti.");
+}
+
+function setAllUsersVoicePerm(allow) {
+  if (!isAdmin) return;
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) return alert("Nessun utente registrato.");
+  if (!confirm(allow ? "Abilitare il COMANDO VOCALE per TUTTI gli utenti registrati?" : "Disabilitare il COMANDO VOCALE per TUTTI gli utenti registrati?")) return;
+  keys.forEach(k => {
+    usersRegistry[k].voiceAllowed = allow;
+    if (useCloud) db.ref('users/' + k + '/voiceAllowed').set(allow);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateVoiceBoxVisibility();
+  alert(allow ? "✅ Comando vocale abilitato per tutti gli utenti!" : "🚫 Comando vocale disabilitato per tutti gli utenti.");
+}
+// === FINE BLOCCO 18 - PARTE 1A ===
+
+// === INIZIO BLOCCO 18 - PARTE 1B ===
+function uploadHtmlDocFile(docKey, event) {
+  if (!isAdmin) return alert("⚠️ Solo il Gestore può caricare documenti.");
+  const file = event && event.target && event.target.files && event.target.files.item(0);
+  if (!file) return;
+
+  const fname = file.name.toLowerCase();
+  const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/.test(fname);
+  const isPdf = file.type === 'application/pdf' || fname.endsWith('.pdf');
+  const isTxt = file.type === 'text/plain' || fname.endsWith('.txt');
+
+  const saveConvertedHtml = (htmlContent) => {
+    htmlDocsStore[docKey] = htmlContent;
+    if (useCloud) {
+      db.ref('docs/' + docKey).set(htmlContent)
+        .then(() => {
+          updateHtmlDocsVisibility();
+          alert(`✅ File "${file.name}" caricato e pubblicato su Firebase!`);
+        })
+        .catch(err => alert("Errore caricamento Firebase: " + err.message));
+    } else {
+      updateHtmlDocsVisibility();
+      alert(`✅ File "${file.name}" caricato in locale.`);
+    }
+  };
+
+  if (isImage) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_W = 1000;
+        const scale = Math.min(1, MAX_W / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:flex-start;"><img src="${dataUrl}" style="width:100%;max-width:800px;height:auto;display:block;"></body></html>`;
+        saveConvertedHtml(wrappedHtml);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else if (isPdf) {
+    if (file.size > 1500000) {
+      alert("⚠️ Il PDF è troppo pesante (max 1.5 MB). Salvalo come immagine JPG o comprimi il PDF.");
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const pdfUrl = ev.target.result;
+      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;"><embed src="${pdfUrl}" type="application/pdf" width="100%" height="100%"></body></html>`;
+      saveConvertedHtml(wrappedHtml);
+    };
+    reader.readAsDataURL(file);
+  } else if (isTxt) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const safeTxt = String(ev.target.result || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;padding:18px;line-height:1.5;color:#111;background:#fff;white-space:pre-wrap;">${safeTxt}</body></html>`;
+      saveConvertedHtml(wrappedHtml);
+    };
+    reader.readAsText(file, 'UTF-8');
+  } else {
+    if (file.size > 1500000) {
+      alert("⚠️ Il file HTML è troppo grande (max ~1.5 MB).");
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => saveConvertedHtml(ev.target.result || '');
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  event.target.value = '';
+}
+
+function openHtmlDocModal(docKey) {
+  const htmlContent = htmlDocsStore[docKey];
+  if (!htmlContent) {
+    return alert("ℹ️ Questo documento non è attualmente caricato.");
+  }
+  const titles = {
+    bluetooth: '📲 Istruzioni Collegamento Bluetooth',
+    info: 'ℹ️ Guida App & Parete',
+    news: '📰 News / Gare / Eventi'
+  };
+  const modal = document.getElementById('htmlDocModal');
+  const titleEl = document.getElementById('htmlDocModalTitle');
+  const frame = document.getElementById('htmlDocFrame');
+  if (titleEl) titleEl.innerText = titles[docKey] || 'Documento';
+  if (frame) frame.srcdoc = htmlContent;
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeHtmlDocModal() {
+  const modal = document.getElementById('htmlDocModal');
+  const frame = document.getElementById('htmlDocFrame');
+  if (frame) frame.srcdoc = '';
+  if (modal) modal.style.display = 'none';
+}
+
+function deleteHtmlDoc(docKey) {
+  if (!isAdmin) return;
+  if (!confirm("Vuoi eliminare questo documento da Firebase?")) return;
+  htmlDocsStore[docKey] = '';
+  if (useCloud) db.ref('docs/' + docKey).remove();
+  updateHtmlDocsVisibility();
+  alert("🗑️ Documento eliminato.");
+}
+
+function renderUsersAdminList() {
+  const box = document.getElementById('adminUsersList');
+  if (!box) return;
+  updateMaintenanceBtnUI();
+  const q = (document.getElementById('adminUserSearch') ? document.getElementById('adminUserSearch').value : '').trim().toLowerCase();
+  const keys = Object.keys(usersRegistry || {}).sort((a, b) => (usersRegistry[a].name || a).localeCompare(usersRegistry[b].name || b));
+
+  const countBadge = document.getElementById('usersCountBadge');
+  if (countBadge) countBadge.innerText = `Utenti registrati: ${keys.length}`;
+
+  const filteredKeys = keys.filter(k => {
+    const u = usersRegistry[k];
+    return !q || (u.name || k).toLowerCase().includes(q);
+  });
+
+  if (filteredKeys.length === 0) {
+    box.innerHTML = '<div style="color:#888; font-size:0.85rem; text-align:center; padding:10px;">Nessun utente trovato.</div>';
+    return;
+  }
+
+  box.innerHTML = '';
+  filteredKeys.forEach(k => {
+    const u = usersRegistry[k];
+    const displayName = u.name || k;
+    const isBlocked = u.blocked === true;
+    const rndAllow = u.randomAllowed === true;
+    const feetAllow = u.feetAllowed === true;
+    const voiceAllow = u.voiceAllowed === true;
+
+    const item = document.createElement('div');
+    item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : '#333'}; border-radius:8px; padding:10px; margin-bottom:8px;`;
+    item.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+        <b style="font-size:0.95rem; color:${isBlocked ? 'var(--danger)' : '#fff'}; word-break:break-word; flex:1;">${displayName} ${isBlocked ? '⛔' : ''}</b>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
+          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button class="btn ${rndAllow ? 'btn-success' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserRandomPerm('${k}')">
+          🎲 Random: ${rndAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn ${feetAllow ? 'btn-info' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserFeetPerm('${k}')">
+          👟 Piedi: ${feetAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn ${voiceAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserVoicePerm('${k}')">
+          🎙️ Vocale: ${voiceAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn ${isBlocked ? 'btn-success' : 'btn-danger'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserBlock('${k}')">
+          ${isBlocked ? '🔓 Sblocca' : '🚫 Blocca'}
+        </button>
+      </div>
+    `;
+    box.appendChild(item);
+  });
+}
+// === FINE BLOCCO 18 - PARTE 1B ===
+
+
+
+
+
+// === INIZIO BLOCCO 18 - PARTE 2 ===
+let adminPasswordSaved = localStorage.getItem('vb_admin_pass') || 'monkeys2025';
+let localMaintBypass = sessionStorage.getItem('vb_maint_bypass') === 'true';
+
+function checkUserBlockStatus() {
+  const overlay = document.getElementById('blockedOverlay');
+  const reasonTxt = document.getElementById('blockedReasonText');
+  if (!overlay) return;
+
+  if (isAdmin) {
+    overlay.style.display = 'none';
+    return;
+  }
+
+  const key = (currentUser || '').toLowerCase();
+  const userBlocked = (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked === true);
+  const maintActive = globalMaintenanceBlocked && !localMaintBypass;
+
+  if (maintActive || userBlocked) {
+    if (reasonTxt) {
+      reasonTxt.innerText = maintActive
+        ? "Manutenzione parete in corso: l'accesso a tutti gli utenti è temporaneamente sospeso."
+        : "Questo utente è stato temporaneamente bloccato dall'Amministratore.";
+    }
+    overlay.style.display = 'flex';
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+
+function unlockBlockedScreen() {
+  const inp = document.getElementById('unlockBlockedPassInput');
+  const pass = inp ? inp.value.trim() : '';
+  if (pass !== adminPasswordSaved) {
+    return alert("❌ Password Gestore errata!");
+  }
+  if (inp) inp.value = '';
+
+  const key = (currentUser || '').toLowerCase();
+  if (usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked) {
+    usersRegistry[key].blocked = false;
+    if (useCloud) db.ref('users/' + key).update({ blocked: false });
+    else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  }
+  if (globalMaintenanceBlocked) {
+    localMaintBypass = true;
+    sessionStorage.setItem('vb_maint_bypass', 'true');
+  }
+  checkUserBlockStatus();
+  if (isAdmin) renderUsersAdminList();
+  alert("✅ Accesso riattivato per questo dispositivo!");
+}
+
+function switchUserFromBlocked() {
+  document.getElementById('blockedOverlay').style.display = 'none';
+  promptUsername();
+}
+
+function unlockAdmin() {
+  const pass = document.getElementById('adminPassInput').value.trim();
+  if (pass === adminPasswordSaved) {
+    isAdmin = true;
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminUnlockedBadge').style.display = 'block';
+    document.getElementById('adminSection').style.display = 'block';
+    loadWallImage('map');
+    loadWallImage('diag');
+    updateMaintenanceBtnUI();
+    updateHtmlDocsVisibility();
+    renderUsersAdminList();
+    renderRoutes();
+    updateRandomTabVisibility();
+    updateFeetCreateVisibility();
+    updateVoiceBoxVisibility();
+    checkUserBlockStatus();
+  } else alert("Password Gestore errata!");
+}
+
+function toggleUserRandomPerm(userKey) {
+  if (!usersRegistry[userKey]) return;
+  const newVal = !(usersRegistry[userKey].randomAllowed === true);
+  usersRegistry[userKey].randomAllowed = newVal;
+  if (useCloud) db.ref('users/' + userKey).update({ randomAllowed: newVal });
+  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateRandomTabVisibility();
+}
+
+function toggleUserFeetPerm(userKey) {
+  if (!usersRegistry[userKey]) return;
+  const newVal = !(usersRegistry[userKey].feetAllowed === true);
+  usersRegistry[userKey].feetAllowed = newVal;
+  if (useCloud) db.ref('users/' + userKey).update({ feetAllowed: newVal });
+  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateFeetCreateVisibility();
+}
+
+function toggleUserVoicePerm(userKey) {
+  if (!usersRegistry[userKey]) return;
+  const newVal = !(usersRegistry[userKey].voiceAllowed === true);
+  usersRegistry[userKey].voiceAllowed = newVal;
+  if (useCloud) db.ref('users/' + userKey).update({ voiceAllowed: newVal });
+  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateVoiceBoxVisibility();
+}
+
+function toggleUserBlock(userKey) {
+  if (!usersRegistry[userKey]) return;
+  const newVal = !(usersRegistry[userKey].blocked === true);
+  usersRegistry[userKey].blocked = newVal;
+  if (useCloud) db.ref('users/' + userKey).update({ blocked: newVal });
+  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  checkUserBlockStatus();
+}
+
+function renameRegisteredUser(oldKey) {
+  const oldObj = usersRegistry[oldKey];
+  if (!oldObj) return;
+  const newName = prompt(`Inserisci il nuovo nome per "${oldObj.name}":`, oldObj.name);
+  if (!newName || !newName.trim() || newName.trim() === oldObj.name) return;
+  const cleanNew = newName.trim();
+  const newKey = cleanNew.toLowerCase();
+  if (usersRegistry[newKey] && newKey !== oldKey) return alert("⚠️ Esiste già un utente con questo nome!");
+
+  const updatedObj = {
+    name: cleanNew,
+    pass: oldObj.pass,
+    randomAllowed: oldObj.randomAllowed || false,
+    feetAllowed: oldObj.feetAllowed || false,
+    voiceAllowed: oldObj.voiceAllowed || false,
+    blocked: oldObj.blocked || false,
+    personalData: oldObj.personalData || null
+  };
+  delete usersRegistry[oldKey];
+  usersRegistry[newKey] = updatedObj;
+
+  if (useCloud) {
+    if (newKey !== oldKey) db.ref('users/' + oldKey).remove();
+    db.ref('users/' + newKey).set(updatedObj);
+  } else {
+    localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  }
+
+  routesData.forEach(r => {
+    if (r.author && r.author.toLowerCase() === oldKey) {
+      r.author = cleanNew;
+      if (useCloud) {
+        const folder = getFolderForRoute(r.wall, r.type);
+        db.ref(folder + '/' + r.id).update({ author: cleanNew });
+      }
+    }
+  });
+  if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
+
+  if (currentUser.toLowerCase() === oldKey) {
+    currentUser = cleanNew;
+    localStorage.setItem('vb_user', currentUser);
+    document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
+    document.getElementById('profileUserName').innerText = currentUser;
+  }
+  renderUsersAdminList();
+  renderRoutes();
+  alert(`✅ Utente rinominato in "${cleanNew}"!`);
+}
+
+function deleteRegisteredUser(userKey) {
+  const uObj = usersRegistry[userKey];
+  if (!uObj) return;
+  const userRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === userKey);
+
+  if (userRoutes.length > 0) {
+    const newOwner = prompt(
+      `⚠️ L'utente "${uObj.name}" ha tracciato ${userRoutes.length} percorsi.\n\nScrivi il nome dell'utente a cui trasferire i suoi percorsi prima di eliminarlo (lascia vuoto per "Admin"):`,
+      "Admin"
+    );
+    if (newOwner === null) return;
+    const targetAuthor = newOwner.trim() || "Admin";
+    userRoutes.forEach(r => {
+      r.author = targetAuthor;
+      if (useCloud) {
+        const folder = getFolderForRoute(r.wall, r.type);
+        db.ref(folder + '/' + r.id).update({ author: targetAuthor });
+      }
+    });
+    if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
+  } else {
+    if (!confirm(`Eliminare definitivamente l'utente "${uObj.name}"?`)) return;
+  }
+
+  delete usersRegistry[userKey];
+  if (useCloud) db.ref('users/' + userKey).remove();
+  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+
+  renderUsersAdminList();
+  renderRoutes();
+  alert(`✅ Utente "${uObj.name}" eliminato!`);
+}
+
+function changeAdminPassword() {
+  const newPass = document.getElementById('newAdminPassInput').value.trim();
+  if (newPass.length < 4) return alert("La password deve avere almeno 4 caratteri.");
+  adminPasswordSaved = newPass;
+  localStorage.setItem('vb_admin_pass', newPass);
+  if (useCloud) db.ref('config/adminPassword').set(newPass);
+  document.getElementById('newAdminPassInput').value = '';
+  alert("✅ Password Gestore aggiornata!");
+}
+
+function forceUnlockWall(wall) {
+  if (useCloud) db.ref('locks/' + wall).set({ user: 'Sblocco Admin', forceDisconnect: true });
+  setTimeout(() => { if (useCloud) db.ref('locks/' + wall).remove(); }, 1500);
+  alert("Comando di sblocco forzato inviato alla parete " + wall);
+}
+// === FINE BLOCCO 18A ===
+
+
+// === INIZIO BLOCCO 18B ===
+let activeDiagLed = -1;
+
+function enablePinchZoom(scrollId, wrapperId, modeKey) {
+  const scrollEl = document.getElementById(scrollId);
+  const wrapEl = document.getElementById(wrapperId);
+  if (!scrollEl || !wrapEl) return;
+
+  let startDist = 0;
+  let startZoom = 100;
+  let midRatioX = 0.5;
+  let midRatioY = 0.5;
+
+  const getDist = (t) => Math.hypot(t.item(0).clientX - t.item(1).clientX, t.item(0).clientY - t.item(1).clientY);
+
+  scrollEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      startDist = getDist(e.touches);
+      startZoom = zoomLevels[modeKey] || 100;
+      const rect = scrollEl.getBoundingClientRect();
+      const midX = (e.touches.item(0).clientX + e.touches.item(1).clientX) / 2 - rect.left;
+      const midY = (e.touches.item(0).clientY + e.touches.item(1).clientY) / 2 - rect.top;
+      midRatioX = (scrollEl.scrollLeft + midX) / Math.max(1, wrapEl.offsetWidth);
+      midRatioY = (scrollEl.scrollTop + midY) / Math.max(1, wrapEl.offsetHeight);
+    }
+  }, { passive: true });
+
+  scrollEl.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const ratio = getDist(e.touches) / startDist;
+      let newZoom = Math.round(startZoom * ratio);
+      if (newZoom < 100) newZoom = 100;
+      if (newZoom > 400) newZoom = 400;
+      zoomLevels[modeKey] = newZoom;
+      wrapEl.style.width = newZoom + '%';
+
+      const rect = scrollEl.getBoundingClientRect();
+      const midX = (e.touches.item(0).clientX + e.touches.item(1).clientX) / 2 - rect.left;
+      const midY = (e.touches.item(0).clientY + e.touches.item(1).clientY) / 2 - rect.top;
+      scrollEl.scrollLeft = midRatioX * wrapEl.offsetWidth - midX;
+      scrollEl.scrollTop = midRatioY * wrapEl.offsetHeight - midY;
+    }
+  }, { passive: false });
+
+  scrollEl.addEventListener('touchend', () => {
+    startDist = 0;
+  }, { passive: true });
+}
+
+enablePinchZoom('createScroll', 'createWrapper', 'create');
+enablePinchZoom('mapScroll', 'mapWrapper', 'map');
+enablePinchZoom('diagScroll', 'diagWrapper', 'diag');
+enablePinchZoom('previewWallBox', 'previewWrapper', 'preview');
+
+async function testDiagLed(customLed) {
+  const wall = document.getElementById('diagWallSelect').value;
+  const inp = document.getElementById('diagLedInput');
+  let led = (typeof customLed === 'number') ? customLed : parseInt(inp.value);
+  const maxLed = wall === 'SX' ? 279 : (wall === 'DX' ? 275 : 555);
+  if (isNaN(led) || led < 0) led = 0;
+  if (led > maxLed) led = maxLed;
+  inp.value = led;
+  activeDiagLed = led;
+
+  const ok = await ensureConnectedToWall(wall);
+  if (!ok) return;
+  await sendBLE('S,' + led);
+  renderDiagDots();
+}
+
+function stepDiagLed(delta) {
+  const wall = document.getElementById('diagWallSelect').value;
+  const inp = document.getElementById('diagLedInput');
+  const maxLed = wall === 'SX' ? 279 : (wall === 'DX' ? 275 : 555);
+  let curr = parseInt(inp.value) || 0;
+  curr += delta;
+  if (curr < 0) curr = 0;
+  if (curr > maxLed) curr = maxLed;
+  testDiagLed(curr);
+}
+
+function renderDiagDots() {
+  const wall = document.getElementById('diagWallSelect').value;
+  const layer = document.getElementById('diagDotsLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  const data = wallsConfig[wall] || { img: '', holds: [] };
+  (data.holds || []).forEach(h => {
+    const dot = document.createElement('div');
+    dot.className = 'hold-dot';
+    dot.style.left = h.x + '%';
+    dot.style.top = h.y + '%';
+    dot.innerText = h.led;
+    if (h.led === activeDiagLed) dot.classList.add('sel-hand');
+    dot.onclick = (e) => {
+      e.stopPropagation();
+      testDiagLed(h.led);
+    };
+    layer.appendChild(dot);
+  });
+}
+
+function handlePhotoUpload(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX_W = 1000;
+      const scale = Math.min(1, MAX_W / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const wall = document.getElementById('adminWallSelect').value;
+      if (!wallsConfig[wall]) wallsConfig[wall] = { img: '', holds: [] };
+      wallsConfig[wall].img = canvas.toDataURL('image/jpeg', 0.65);
+      loadWallImage('map');
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadWallImage(mode) {
+  let wall = 'SX';
+  if (mode === 'create') wall = document.getElementById('createWallSelect').value;
+  else if (mode === 'map') wall = document.getElementById('adminWallSelect').value;
+  else if (mode === 'diag') wall = document.getElementById('diagWallSelect').value;
+
+  const data = wallsConfig[wall] || { img: '', holds: [] };
+  if (mode === 'create') {
+    document.getElementById('createWallImg').src = data.img || '';
+    renderDots('create');
+    resetPinchZoom('create');
+  } else if (mode === 'map') {
+    document.getElementById('mapWallImg').src = data.img || '';
+    renderDots('map');
+    resetPinchZoom('map');
+    document.getElementById('nextLedNumber').value = data.holds.length;
+  } else if (mode === 'diag') {
+    document.getElementById('diagWallImg').src = data.img || '';
+    renderDiagDots();
+    resetPinchZoom('diag');
+  }
+}
+
+document.getElementById('mapWallImg').addEventListener('click', function(e) {
+  const wall = document.getElementById('adminWallSelect').value;
+  if (!wallsConfig[wall] || !wallsConfig[wall].img) return alert("Carica prima la foto della parete!");
+  const rect = this.getBoundingClientRect();
+  const x = +(((e.clientX - rect.left) / rect.width) * 100).toFixed(2);
+  const y = +(((e.clientY - rect.top) / rect.height) * 100).toFixed(2);
+  const ledInput = document.getElementById('nextLedNumber');
+  const led = parseInt(ledInput.value);
+  const maxLed = wall === 'SX' ? 279 : (wall === 'DX' ? 275 : 555);
+  if (isNaN(led) || led < 0 || led > maxLed) return alert(`Numero LED non valido per parete ${wall} (0-${maxLed})!`);
+
+  wallsConfig[wall].holds = wallsConfig[wall].holds.filter(h => h.led !== led);
+  wallsConfig[wall].holds.push({ led, x, y });
+  ledInput.value = led + 1;
+  renderDots('map');
+});
+
+function clearAllMappedHolds() {
+  const wall = document.getElementById('adminWallSelect').value;
+  const count = (wallsConfig[wall] && wallsConfig[wall].holds) ? wallsConfig[wall].holds.length : 0;
+  if (count === 0) return alert("Non ci sono numeri mappati su questa parete.");
+  if (!confirm(`⚠️ Sei sicuro di voler cancellare tutti i ${count} numeri mappati sulla parete ${wall}?\n(Ricorda poi di premere 'Salva Foto e Mappatura sul Server' per confermare sul cloud)`)) return;
+  wallsConfig[wall].holds = [];
+  document.getElementById('nextLedNumber').value = 0;
+  renderDots('map');
+}
+
+function saveWallConfig() {
+  try {
+    if (useCloud) db.ref('walls').set(wallsConfig);
+    else localStorage.setItem('vb_walls', JSON.stringify(wallsConfig));
+    loadWallImage('create');
+    alert("✅ Foto e mappatura prese salvate con successo!");
+  } catch (err) { alert("Errore salvataggio: " + err.message); }
+}
+
+if (typeof toggleCreateMode === 'function') toggleCreateMode();
+if (typeof updateChipsUI === 'function') updateChipsUI();
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
+<!-- === FINE BLOCCO 18B === -->
+
+
+
