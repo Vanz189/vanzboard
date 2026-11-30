@@ -1622,8 +1622,9 @@ function renderRoutes() {
     const isFav = pData.fav.includes(r.id);
     const isTodo = pData.todo.includes(r.id);
     const closedRec = pData.closed.find(c => c.id === r.id);
-    const closedBadge = closedRec ? ` ✅(${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'})` : '';
-    const newPill = isRouteNewBadge(r) ? `<span class="new-pill" style="margin-left:0; margin-right:6px;">NEW</span>` : '';
+    const feetBadge = (r.type === 'circuito' && r.feet && r.feet.length > 0) ? `<span style="font-size:0.85rem;">👟</span>` : '';
+    const closedBadge = closedRec ? `<span style="font-size:0.76rem; color:var(--success); white-space:nowrap;">✅${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'}</span>` : '';
+    const newPill = isRouteNewBadge(r) ? `<span class="new-pill" style="margin:0; flex-shrink:0;">NEW</span>` : '';
     const shortDate = r.date ? `📅 ${formatShortDate(r.date)}` : '';
 
     const div = document.createElement('div');
@@ -1632,12 +1633,16 @@ function renderRoutes() {
     div.onclick = () => trySelectRoute(r.id);
 
     div.innerHTML = `
-      <div class="route-header">
-        <span style="word-break:break-word; flex:1;">${newPill}${r.name} ${(r.type === 'circuito' && r.feet && r.feet.length > 0) ? '👟' : ''}${closedBadge}</span>
-        <span class="badge" style="${badgeStyle} flex-shrink:0;">${r.grade}</span>
+      <div class="route-header" style="align-items:center; gap:6px;">
+        ${newPill}
+        <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.name}</span>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          ${feetBadge}${closedBadge}
+          <span class="badge" style="${badgeStyle}">${r.grade}</span>
+        </div>
       </div>
-      <div class="route-subrow">
-        <span style="word-break:break-word;">👤 ${r.author || 'Anonimo'}</span>
+      <div class="route-subrow" style="gap:8px;">
+        <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👤 ${r.author || 'Anonimo'}</span>
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
       <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
@@ -1656,6 +1661,7 @@ function renderRoutes() {
   });
 }
 // === FINE BLOCCO 11 ===
+
 
 
 
