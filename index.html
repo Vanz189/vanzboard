@@ -2555,7 +2555,10 @@ function toggleHoldSelection(led) {
     return;
   }
 
-  if (drawMode === 'hand') {
+  if (drawMode === 'foot' && canCurrentUserTraceFeet()) {
+    if (draftFeet.includes(led)) draftFeet = draftFeet.filter(x => x !== led);
+    else draftFeet.push(led);
+  } else {
     if (editingHandIndex !== null) {
       draftHands[editingHandIndex] = led;
       editingHandIndex = null;
@@ -2569,10 +2572,6 @@ function toggleHoldSelection(led) {
       }
       draftHands.push(led);
     }
-  } else {
-    if (!canCurrentUserTraceFeet()) return;
-    if (draftFeet.includes(led)) draftFeet = draftFeet.filter(x => x !== led);
-    else draftFeet.push(led);
   }
   updateChipsUI();
   renderDots('create');
@@ -2695,9 +2694,6 @@ function clearDraft() {
   renderDots('create');
 }
 // === FINE BLOCCO 16 ===
-
-
-
 
 
 
@@ -2870,6 +2866,45 @@ function playAlarmBeep() {
 
 
 // === INIZIO BLOCCO 18 - PARTE 1 DI 5 ===
+function unlockAdmin() {
+  const pass = document.getElementById('adminPassInput').value.trim();
+  if (pass === adminPasswordSaved) {
+    isAdmin = true;
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminUnlockedBadge').style.display = 'block';
+    document.getElementById('adminSection').style.display = 'block';
+    updateRandomTabVisibility();
+    updateFeetCreateVisibility();
+    updateVoiceBoxVisibility();
+    renderRoutes();
+    renderUsersAdminList();
+    updateHtmlDocsVisibility();
+  } else {
+    alert("❌ Password Gestore errata!");
+  }
+}
+
+function changeAdminPassword() {
+  if (!isAdmin) return;
+  const np = document.getElementById('newAdminPassInput').value.trim();
+  if (np.length < 4) return alert("La nuova password deve avere almeno 4 caratteri.");
+  adminPasswordSaved = np;
+  localStorage.setItem('vb_admin_pass', np);
+  if (useCloud) db.ref('config/adminPassword').set(np);
+  document.getElementById('newAdminPassInput').value = '';
+  alert("✅ Password Gestore aggiornata!");
+}
+
+function forceUnlockWall(wallKey) {
+  if (!isAdmin) return;
+  if (!confirm(`Vuoi scollegare forzatamente chi sta usando la Parete ${wallKey}?`)) return;
+  if (useCloud) {
+    db.ref('locks/' + wallKey).set({ user: 'ADMIN_RESET', forceDisconnect: true, ts: Date.now() });
+    setTimeout(() => db.ref('locks/' + wallKey).remove(), 2500);
+  }
+  alert(`🔓 Segnale di sblocco inviato alla Parete ${wallKey}.`);
+}
+
 function toggleAccordion(group, section) {
   const map = {
     train: ['Stats', 'Stop', 'Timer'],
