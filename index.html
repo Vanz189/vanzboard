@@ -473,19 +473,31 @@
 
   <div id="page-timer" class="page">
     <button id="accTrainStatsBtn" class="acc-btn open" onclick="toggleAccordion('train', 'Stats')">
-      <span>📊 1. Le Mie Prestazioni &amp; Diario Chiusure</span><span>▼</span>
+      <span>📊 1. Le Mie Prestazioni</span><span>▼</span>
     </button>
     <div id="accTrainStatsBody" class="card" style="display:block;">
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">🔁 CIRCUITI</div>
       <div class="stat-grid">
-        <div class="stat-box"><div id="statTotalClosed" class="stat-num">0</div><div class="stat-lbl">Percorsi Chiusi</div></div>
-        <div class="stat-box"><div id="statFlashRate" class="stat-num">0%</div><div class="stat-lbl">⚡ Flash (1° colpo)</div></div>
-        <div class="stat-box"><div id="statMaxCircuit" class="stat-num">-</div><div class="stat-lbl">Max Circuito</div></div>
-        <div class="stat-box"><div id="statMaxBoulder" class="stat-num">-</div><div class="stat-lbl">Max Boulder</div></div>
-        <div class="stat-box"><div id="statAvgTries" class="stat-num">-</div><div class="stat-lbl">Media Tentativi</div></div>
-        <div class="stat-box"><div id="statCreatedCount" class="stat-num">0</div><div class="stat-lbl">Percorsi Tracciati</div></div>
+        <div class="stat-box"><div id="statCirClosed" class="stat-num" style="color:#f5f5f5;">0</div><div class="stat-lbl">Circuiti Chiusi</div></div>
+        <div class="stat-box"><div id="statCirFlash" class="stat-num" style="color:#f5f5f5;">0%</div><div class="stat-lbl">⚡ Flash Circuiti</div></div>
+        <div class="stat-box"><div id="statCirMax" class="stat-num" style="color:#f5f5f5;">-</div><div class="stat-lbl">Grado Massimo</div></div>
+        <div class="stat-box"><div id="statCirAvg" class="stat-num" style="color:#f5f5f5;">-</div><div class="stat-lbl">Media Tentativi</div></div>
       </div>
-      <label style="color:var(--accent); font-weight:bold;">📜 Storico Ultime 3 Chiusure (tocca per aprire):</label>
-      <div id="closedHistoryList" style="max-height:260px; overflow-y:auto; margin-top:8px;"></div>
+
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin:10px 0 6px 0;">🪨 BOULDER</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div id="statBldClosed" class="stat-num" style="color:#f5f5f5;">0</div><div class="stat-lbl">Boulder Chiusi</div></div>
+        <div class="stat-box"><div id="statBldFlash" class="stat-num" style="color:#f5f5f5;">0%</div><div class="stat-lbl">⚡ Flash Boulder</div></div>
+        <div class="stat-box"><div id="statBldMax" class="stat-num" style="color:#f5f5f5;">-</div><div class="stat-lbl">Colore Massimo</div></div>
+        <div class="stat-box"><div id="statBldAvg" class="stat-num" style="color:#f5f5f5;">-</div><div class="stat-lbl">Media Tentativi</div></div>
+      </div>
+
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin:10px 0 6px 0;">🏆 I MIEI RECORD PERSONALI</div>
+      <div id="bestRecordsList"></div>
+
+      <div id="statCreatedSummary" style="margin-top:8px; padding-top:8px; border-top:1px solid #2e2e2e; text-align:center; font-size:0.78rem; color:var(--muted);">
+        ✏️ Tracciati da te: 0 Circuiti &bull; 0 Boulder
+      </div>
     </div>
 
     <button id="accTrainStopBtn" class="acc-btn" onclick="toggleAccordion('train', 'Stop')">
@@ -1982,212 +1994,111 @@ function deleteRoute(id) {
 
 
 // === INIZIO BLOCCO 13 ===
-function buildReadableRouteKey(grade, name, author) {
-  const clean = (str) => String(str || '')
-    .trim()
-    .replace(/[.#$\[\]\/\\]/g, '')
-    .replace(/\s+/g, '-')
-    .substring(0, 35);
-  return `${clean(grade)}_${clean(name)}_${clean(author)}`;
-}
-
-async function testDraftOnWall() {
-  const wall = document.getElementById('createWallSelect').value;
-  const type = document.getElementById('createTypeSelect').value;
-  const grade = document.getElementById('routeGrade').value;
-
-  if (type === 'circuito' && draftHands.length < 2) {
-    alert("Seleziona almeno 2 prese MANI prima di provare il circuito in parete!");
-    return;
-  }
-  if (type === 'boulder') {
-    if (draftBStart.length < 1 || draftBStart.length > 4) {
-      alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
-      return;
-    }
-    if (draftBEnd.length !== 1) {
-      alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
-      return;
-    }
-  }
-
-  const ok = await ensureConnectedToWall(wall);
-  if (!ok) return;
-
-  const box = document.getElementById('draftTestControls');
-  const status = document.getElementById('draftTestStatus');
-  const nextBtn = document.getElementById('btnDraftNextStep');
-  if (box) box.style.display = 'block';
-
-  await sendBLE('p');
-  await new Promise(r => setTimeout(r, 80));
-
-  if (type === 'boulder') {
-    const colCode = BOULDER_COLOR_CODES[grade] || 'W';
-    const cmd = `B,${colCode},${draftBStart.join('-')},${draftBMid.join('-')},${draftBEnd.join('-')}`;
-    await sendBLE(cmd);
-    if (nextBtn) nextBtn.style.display = 'none';
-    if (status) status.innerText = `💡 Boulder (${grade}) acceso in parete!`;
-  } else {
-    if (draftFeet.length > 0) {
-      await sendBLE('P,' + draftFeet.join(','));
-      await new Promise(r => setTimeout(r, 80));
-    }
-    await sendBLE('C,' + draftHands.join(','));
-    if (nextBtn) nextBtn.style.display = 'inline-block';
-    if (status) status.innerText = `💡 Circuito in prova (${draftHands.length} prese): usa Step Avanti o il telecomando!`;
-  }
-}
-
-async function testDraftNextStep() {
-  await sendBLE('k');
-}
-
-function editExistingRoute(id) {
+function openRouteFromHistory(id) {
   const r = routesData.find(x => x.id === id);
-  if (!r) return;
-  editingRouteId = r.id;
-  document.getElementById('createWallSelect').value = r.wall;
-  document.getElementById('createTypeSelect').value = r.type;
-  toggleCreateMode();
-
-  if (r.type === 'boulder') {
-    draftBStart = [...(r.bStart || [])].slice(0, 4);
-    draftBMid = [...(r.hands || [])];
-    draftBEnd = [...(r.bEnd || [])].slice(0, 1);
-  } else {
-    draftHands = [...(r.hands || [])];
-    draftFeet = [...(r.feet || [])];
-    document.getElementById('routeStartHand').value = r.startHand || 'Sinistra';
-  }
-
-  document.getElementById('routeName').value = r.name;
-  populateGradeOptions(r.type === 'boulder', r.grade);
-  document.getElementById('routeAngle').value = r.angle || '10';
-  document.getElementById('routeAuthor').value = r.author || currentUser;
-
-  document.getElementById('btnSaveRoute').innerText = '💾 AGGIORNA PERCORSO';
-  document.getElementById('btnCancelEdit').style.display = 'block';
-  const testBox = document.getElementById('draftTestControls');
-  if (testBox) testBox.style.display = 'none';
-
-  switchTab('create', document.getElementById('nav-create'));
-  updateChipsUI();
+  if (!r) return alert("Questo percorso non è più presente nell'elenco.");
+  document.getElementById('wallSelect').value = r.wall;
+  document.getElementById('typeFilter').value = r.type;
+  document.getElementById('personalListFilter').value = 'all';
+  document.getElementById('searchInput').value = '';
+  switchTab('climb', document.getElementById('nav-climb'));
+  trySelectRoute(r.id);
 }
 
-function cancelEditRoute() {
-  editingRouteId = null;
-  clearDraft();
-  document.getElementById('routeName').value = '';
-  document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
-  document.getElementById('btnCancelEdit').style.display = 'none';
-  const testBox = document.getElementById('draftTestControls');
-  if (testBox) testBox.style.display = 'none';
-}
+function renderTrainingStats() {
+  const pData = getPersonalData();
+  const closed = pData.closed || [];
 
-function saveRoute() {
-  const wall = document.getElementById('createWallSelect').value;
-  const type = document.getElementById('createTypeSelect').value;
-  const name = document.getElementById('routeName').value.trim();
-  const grade = document.getElementById('routeGrade').value;
-  const angle = document.getElementById('routeAngle').value;
-  const startHand = document.getElementById('routeStartHand').value;
-  const author = currentUser;
+  const cirClosed = closed.filter(c => (c.type || 'circuito') !== 'boulder');
+  const bldClosed = closed.filter(c => c.type === 'boulder');
 
-  if (!name) return alert("Inserisci un nome per il percorso!");
+  const calcStats = (arr, orderList) => {
+    const tot = arr.length;
+    const flashCount = arr.filter(c => c.tries === 1).length;
+    const flashPct = tot > 0 ? Math.round((flashCount / tot) * 100) : 0;
+    const sumTries = arr.reduce((acc, c) => acc + (Number(c.tries) || 1), 0);
+    const avgTries = tot > 0 ? (sumTries / tot).toFixed(1) : '-';
 
-  let payload = {
-    wall, type, name, grade, angle, author,
-    date: new Date().toLocaleDateString('it-IT'),
-    createdAt: Date.now()
+    let maxRec = null;
+    let maxIdx = -1;
+    arr.forEach(c => {
+      const idx = orderList.indexOf(c.grade);
+      if (idx > maxIdx) {
+        maxIdx = idx;
+        maxRec = c;
+      } else if (idx === maxIdx && maxRec) {
+        if ((Number(c.tries) || 1) < (Number(maxRec.tries) || 1)) {
+          maxRec = c;
+        }
+      }
+    });
+    return { tot, flashPct, avgTries, maxRec };
   };
 
-  if (type === 'boulder') {
-    if (draftBStart.length < 1 || draftBStart.length > 4) {
-      return alert("Nel Boulder devi selezionare minimo 1 e massimo 4 prese START!");
-    }
-    if (draftBEnd.length !== 1) {
-      return alert("Nel Boulder devi selezionare esattamente 1 presa TOP!");
-    }
-    payload.bStart = draftBStart;
-    payload.hands = draftBMid;
-    payload.bEnd = draftBEnd;
-  } else {
-    if (draftHands.length < 2) return alert("Seleziona almeno 2 prese MANI!");
-    payload.hands = draftHands;
-    payload.feet = draftFeet;
-    payload.startHand = startHand;
+  const cStat = calcStats(cirClosed, GRADES_ORDER);
+  const bStat = calcStats(bldClosed, BOULDER_GRADES);
+
+  const elCirTot = document.getElementById('statCirClosed');
+  if (elCirTot) elCirTot.innerText = cStat.tot;
+  const elCirFl = document.getElementById('statCirFlash');
+  if (elCirFl) elCirFl.innerText = cStat.flashPct + '%';
+  const elCirMax = document.getElementById('statCirMax');
+  if (elCirMax) elCirMax.innerText = cStat.maxRec ? cStat.maxRec.grade : '-';
+  const elCirAvg = document.getElementById('statCirAvg');
+  if (elCirAvg) elCirAvg.innerText = cStat.avgTries;
+
+  const elBldTot = document.getElementById('statBldClosed');
+  if (elBldTot) elBldTot.innerText = bStat.tot;
+  const elBldFl = document.getElementById('statBldFlash');
+  if (elBldFl) elBldFl.innerText = bStat.flashPct + '%';
+  const elBldMax = document.getElementById('statBldMax');
+  if (elBldMax) elBldMax.innerText = bStat.maxRec ? bStat.maxRec.grade : '-';
+  const elBldAvg = document.getElementById('statBldAvg');
+  if (elBldAvg) elBldAvg.innerText = bStat.avgTries;
+
+  const myRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === currentUser.toLowerCase());
+  const myCir = myRoutes.filter(r => r.type !== 'boulder').length;
+  const myBld = myRoutes.filter(r => r.type === 'boulder').length;
+  const elCreated = document.getElementById('statCreatedSummary');
+  if (elCreated) {
+    elCreated.innerHTML = `✏️ Tracciati da te: <b>${myCir}</b> Circuiti &bull; <b>${myBld}</b> Boulder`;
   }
 
-  const baseKey = buildReadableRouteKey(grade, name, author);
-  const targetFolder = getFolderForRoute(wall, type);
-
-  if (editingRouteId) {
-    const oldRoute = routesData.find(x => x.id === editingRouteId) || {};
-    const oldFolder = getFolderForRoute(oldRoute.wall || wall, oldRoute.type || type);
-    payload.rating = oldRoute.rating || 0;
-    payload.votesCount = oldRoute.votesCount || 0;
-    payload.date = oldRoute.date || payload.date;
-    payload.createdAt = oldRoute.createdAt || payload.createdAt;
-
-    if (useCloud) {
-      if (oldFolder !== targetFolder || editingRouteId !== baseKey) {
-        db.ref(oldFolder + '/' + editingRouteId).remove();
+  const bestList = document.getElementById('bestRecordsList');
+  if (bestList) {
+    const buildRecordCard = (label, rec, isBoulder) => {
+      if (!rec) {
+        return `<div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:6px; font-size:0.82rem; color:#888;">
+          ${label}: <i>nessuna chiusura registrata</i>
+        </div>`;
       }
-      db.ref(targetFolder + '/' + baseKey).set(payload);
-    } else {
-      const idx = routesData.findIndex(x => x.id === editingRouteId);
-      if (idx !== -1) routesData[idx] = { id: baseKey, ...payload };
-      localStorage.setItem('vb_routes', JSON.stringify(routesData));
-      renderRoutes();
-    }
-    alert("✅ Percorso aggiornato!");
-    cancelEditRoute();
-  } else {
-    let finalKey = baseKey;
-    if (routesData.some(x => x.wall === wall && x.type === type && x.id === finalKey)) {
-      finalKey = baseKey + '_' + String(Date.now()).slice(-4);
-    }
-    payload.rating = 0;
-    payload.votesCount = 0;
+      const badgeStyle = isBoulder ? getBoulderBadgeStyle(rec.grade) : 'background:#333; color:#fff;';
+      const triesTxt = rec.tries === 1 ? '⚡ Flash (1° colpo)' : `${rec.tries} tentativi`;
+      return `<div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:6px; cursor:pointer;" onclick="openRouteFromHistory('${rec.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.74rem; color:var(--muted); font-weight:bold;">${label}</span>
+          <span class="badge" style="${badgeStyle} font-size:0.72rem; flex-shrink:0;">${rec.grade}</span>
+        </div>
+        <div style="font-size:0.92rem; font-weight:bold; color:#f5f5f5; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rec.name}</div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">Parete ${rec.wall || '?'} &bull; ${triesTxt} &bull; ${rec.date || ''}</div>
+      </div>`;
+    };
 
-    if (useCloud) {
-      db.ref(targetFolder + '/' + finalKey).set(payload);
-    } else {
-      payload.id = finalKey;
-      routesData.push(payload);
-      localStorage.setItem('vb_routes', JSON.stringify(routesData));
-      renderRoutes();
-    }
-    alert("✅ Percorso salvato nella cartella " + targetFolder + "!");
-    clearDraft();
-    document.getElementById('routeName').value = '';
+    bestList.innerHTML =
+      buildRecordCard('🔁 MIGLIOR CIRCUITO CHIUSO', cStat.maxRec, false) +
+      buildRecordCard('🪨 MIGLIOR BOULDER CHIUSO', bStat.maxRec, true);
   }
-  switchTab('climb', document.getElementById('nav-climb'));
 }
 
-function voteRoute(id) {
-  const r = routesData.find(x => x.id === id);
-  if (!r) return;
-  const v = prompt(`Vota "${r.name}" da 1 a 5 stelle (Attuale: ${r.rating ? r.rating.toFixed(1) : 'N/D'}):`);
-  const num = parseFloat(v);
-  if (isNaN(num) || num < 1 || num > 5) return alert("Inserisci un numero valido tra 1 e 5.");
-  const count = (r.votesCount || 0) + 1;
-  const newRating = (((r.rating || 0) * (r.votesCount || 0)) + num) / count;
-  const folder = getFolderForRoute(r.wall, r.type);
-  if (useCloud) db.ref(folder + '/' + id).update({ rating: newRating, votesCount: count });
-  else { r.rating = newRating; r.votesCount = count; localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
-}
-
-function deleteRoute(id) {
-  const r = routesData.find(x => x.id === id);
-  if (!r) return;
-  if (!confirm(`Eliminare definitivamente "${r.name}"?`)) return;
-  const folder = getFolderForRoute(r.wall, r.type);
-  if (useCloud) db.ref(folder + '/' + id).remove();
-  else { routesData = routesData.filter(item => item.id !== id); localStorage.setItem('vb_routes', JSON.stringify(routesData)); renderRoutes(); }
+function trySelectRoute(id) {
+  if (activeRoute && activeRoute.id !== id) {
+    alert("⚠️ Hai già una scheda aperta! Chiudila prima con il tasto ✖ in alto a destra della scheda attiva.");
+    return;
+  }
+  selectRoute(id);
 }
 // === FINE BLOCCO 13 ===
+
 
 
 
