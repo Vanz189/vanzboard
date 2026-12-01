@@ -228,7 +228,11 @@
       </div>
 
       <div id="previewWallBox" class="wall-scroll" style="display:none; margin-top:8px;">
-        <div class="wall-wrapper" id="previewWrapper">
+        <div style="position:sticky; top:0; left:0; z-index:20; display:flex; justify-content:space-between; align-items:center; background:rgba(15,15,16,0.92); padding:5px 8px; border-bottom:1px solid #333;">
+          <span style="font-size:0.74rem; color:var(--muted);">Pizzica per zoomare • Doppio tocco per reset</span>
+          <button class="btn btn-secondary btn-sm" style="height:26px; padding:0 8px; font-size:0.74rem;" onclick="resetPinchZoom('preview')">🔍 Reset Zoom</button>
+        </div>
+        <div class="wall-wrapper" id="previewWrapper" ondblclick="resetPinchZoom('preview')">
           <div style="position:relative;">
             <img id="previewWallImg" src="">
             <div id="previewDotsLayer"></div>
@@ -266,9 +270,10 @@
       </div>
     </div>
     <div id="routesList"></div>
-    <div id="bottomCounterBar" class="bottom-counter-bar">Parete SX &bull; 0 Circuiti &bull; 0 Boulder</div>
+    <div id="bottomCounterBar" class="bottom-counter-bar" style="background:#000000; padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));">Parete SX &bull; 0 Circuiti &bull; 0 Boulder</div>
   </div>
 <!-- === FINE BLOCCO 3 - PARTE 2 === -->
+
 
 
 
@@ -546,7 +551,7 @@
       <button class="btn btn-secondary" style="margin-bottom:14px;" onclick="promptUsername()">🚪 Cambia Utente / Esci</button>
 
       <div id="adminLoginBox">
-        <label>Password Gestore (sblocca foto, diagnostica LED, Random, utenti e volantini):</label>
+        <label>Password Gestore</label>
         <input type="password" id="adminPassInput" placeholder="Password Gestore...">
         <button class="btn btn-secondary" style="color:var(--warn); border-color:var(--warn);" onclick="unlockAdmin()">🔓 Sblocca Gestore</button>
       </div>
@@ -639,6 +644,7 @@
         </div>
       </div>
 <!-- === FINE BLOCCO 5 - PARTE 2 === -->
+
 
 
 
