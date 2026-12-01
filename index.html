@@ -1997,7 +1997,6 @@ function deleteRoute(id) {
 
 
 
-
 // === INIZIO BLOCCO 13 ===
 function openRouteFromHistory(id) {
   const r = routesData.find(x => x.id === id);
@@ -2014,12 +2013,13 @@ function renderTrainingStats() {
   const pData = getPersonalData();
   const closed = pData.closed || [];
 
-  const cirClosed = closed.filter(c => (c.type || 'circuito') !== 'boulder');
-  const bldClosed = closed.filter(c => c.type === 'boulder');
+  const isClosedBoulder = (c) => (c.type === 'boulder' || BOULDER_GRADES.includes(c.grade));
+  const cirClosed = closed.filter(c => !isClosedBoulder(c));
+  const bldClosed = closed.filter(c => isClosedBoulder(c));
 
   const calcStats = (arr, orderList) => {
     const tot = arr.length;
-    const flashCount = arr.filter(c => c.tries === 1).length;
+    const flashCount = arr.filter(c => Number(c.tries) === 1).length;
     const flashPct = tot > 0 ? Math.round((flashCount / tot) * 100) : 0;
     const sumTries = arr.reduce((acc, c) => acc + (Number(c.tries) || 1), 0);
     const avgTries = tot > 0 ? (sumTries / tot).toFixed(1) : '-';
@@ -2061,7 +2061,7 @@ function renderTrainingStats() {
   const elBldAvg = document.getElementById('statBldAvg');
   if (elBldAvg) elBldAvg.innerText = bStat.avgTries;
 
-  const myRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === currentUser.toLowerCase());
+  const myRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === (currentUser || '').toLowerCase());
   const myCir = myRoutes.filter(r => r.type !== 'boulder').length;
   const myBld = myRoutes.filter(r => r.type === 'boulder').length;
   const elCreated = document.getElementById('statCreatedSummary');
@@ -2078,7 +2078,7 @@ function renderTrainingStats() {
         </div>`;
       }
       const badgeStyle = isBoulder ? getBoulderBadgeStyle(rec.grade) : 'background:#333; color:#fff;';
-      const triesTxt = rec.tries === 1 ? '⚡ Flash (1° colpo)' : `${rec.tries} tentativi`;
+      const triesTxt = Number(rec.tries) === 1 ? '⚡ Flash (1° colpo)' : `${rec.tries} tentativi`;
       return `<div style="background:#161616; border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:6px; cursor:pointer;" onclick="openRouteFromHistory('${rec.id}')">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span style="font-size:0.74rem; color:var(--muted); font-weight:bold;">${label}</span>
@@ -2103,6 +2103,7 @@ function trySelectRoute(id) {
   selectRoute(id);
 }
 // === FINE BLOCCO 13 ===
+
 
 
 
@@ -2802,94 +2803,378 @@ function clearDraft() {
 // === FINE BLOCCO 16 ===
 
 
+// === INIZIO BLOCCO 16B - PARTE 1 DI 2 ===
+let draftTestActive = false;
+
+async function testDraftOnWall() {
+  const wall = document.getElementById('createWallSelect').value;
+  const isBoulder = document.getElementById('createTypeSelect').value === 'boulder';
+
+  if (isBoulder) {
+    if (draftBStart.length === 0 || draftBEnd.length === 0) {
+      return alert("⚠️ Seleziona almeno 1 presa di START e 1 presa di TOP per provare il boulder!");
+    }
+    const ok = await ensureConnectedToWall(wall);
+    if (!ok) return;
+    const grade = document.getElementById('routeGrade').value;
+    const colCode = BOULDER_COLOR_CODES[grade] || 'W';
+    await sendBLE(`B,${colCode},${draftBStart.join('-')},${draftBMid.join('-')},${draftBEnd.join('-')}`);
+    draftTestActive = true;
+    document.getElementById('draftTestControls').style.display = 'block';
+    document.getElementById('btnDraftNextStep').style.display = 'none';
+    document.getElementById('draftTestStatus').innerText = `💡 Boulder di prova acceso sulla parete ${wall}!`;
+  } else {
+    if (draftHands.length === 0) {
+      return alert("⚠️ Inserisci almeno 1 presa MANI per provare il circuito!");
+    }
+    const ok = await ensureConnectedToWall(wall);
+    if (!ok) return;
+    await sendBLE('p');
+    await new Promise(r => setTimeout(r, 80));
+    if (draftFeet.length > 0 && canCurrentUserTraceFeet()) {
+      await sendBLE('P,' + draftFeet.join(','));
+      await new Promise(r => setTimeout(r, 80));
+    }
+    await sendBLE('C,' + draftHands.join(','));
+    draftTestActive = true;
+    document.getElementById('draftTestControls').style.display = 'block';
+    document.getElementById('btnDraftNextStep').style.display = 'inline-flex';
+    document.getElementById('draftTestStatus').innerText = `💡 Circuito di prova (${draftHands.length} prese) caricato su ${wall}!`;
+  }
+}
+
+async function testDraftNextStep() {
+  if (!draftTestActive) return;
+  await sendBLE('k');
+}
+
+function saveRoute() {
+  const name = document.getElementById('routeName').value.trim();
+  if (!name) return alert("⚠️ Inserisci il Nome del Percorso!");
+
+  const wall = document.getElementById('createWallSelect').value;
+  const type = document.getElementById('createTypeSelect').value;
+  const grade = document.getElementById('routeGrade').value;
+  const angle = document.getElementById('routeAngle').value;
+  const startHand = document.getElementById('routeStartHand').value;
+  const author = currentUser || 'Anonimo';
+
+  let routeObj = {
+    name: name,
+    wall: wall,
+    type: type,
+    grade: grade,
+    angle: angle,
+    author: author,
+    date: new Date().toLocaleDateString('it-IT'),
+    createdAt: Date.now()
+  };
+
+  if (type === 'boulder') {
+    if (draftBStart.length < 1 || draftBStart.length > 4) {
+      return alert("⚠️ Un Boulder deve avere da 1 a 4 prese di START!");
+    }
+    if (draftBEnd.length !== 1) {
+      return alert("⚠️ Un Boulder deve avere esattamente 1 presa di TOP!");
+    }
+    routeObj.bStart = [...draftBStart];
+    routeObj.hands = [...draftBMid];
+    routeObj.bEnd = [...draftBEnd];
+  } else {
+    if (draftHands.length < 2) {
+      return alert("⚠️ Un Circuito deve avere almeno 2 prese MANI!");
+    }
+    routeObj.hands = [...draftHands];
+    routeObj.feet = canCurrentUserTraceFeet() ? [...draftFeet] : [];
+    routeObj.startHand = startHand;
+  }
+
+  if (editingRouteId) {
+    const oldRoute = routesData.find(x => x.id === editingRouteId);
+    if (oldRoute) {
+      routeObj.rating = oldRoute.rating || 0;
+      routeObj.votesCount = oldRoute.votesCount || 0;
+      routeObj.author = oldRoute.author || author;
+      routeObj.date = oldRoute.date || routeObj.date;
+      routeObj.createdAt = oldRoute.createdAt || routeObj.createdAt;
+    }
+    if (useCloud) {
+      const oldFolder = oldRoute ? getFolderForRoute(oldRoute.wall, oldRoute.type) : getFolderForRoute(wall, type);
+      const newFolder = getFolderForRoute(wall, type);
+      if (oldFolder !== newFolder) {
+        db.ref(oldFolder + '/' + editingRouteId).remove();
+      }
+      db.ref(newFolder + '/' + editingRouteId).set(routeObj);
+    } else {
+      const idx = routesData.findIndex(x => x.id === editingRouteId);
+      if (idx !== -1) routesData[idx] = { id: editingRouteId, ...routeObj };
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
+      renderRoutes();
+    }
+    alert(`✅ Percorso "${name}" aggiornato con successo!`);
+    cancelEditRoute();
+  } else {
+    routeObj.rating = 0;
+    routeObj.votesCount = 0;
+    if (useCloud) {
+      const folder = getFolderForRoute(wall, type);
+      db.ref(folder).push(routeObj);
+    } else {
+      routesData.push({ id: 'loc_' + Date.now(), ...routeObj });
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
+      renderRoutes();
+    }
+    alert(`✅ Percorso "${name}" salvato con successo!`);
+    clearDraft();
+    document.getElementById('routeName').value = '';
+  }
+
+  document.getElementById('wallSelect').value = wall;
+  document.getElementById('typeFilter').value = type;
+  switchTab('climb', document.getElementById('nav-climb'));
+}
+
+function editExistingRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  editingRouteId = id;
+
+  document.getElementById('createWallSelect').value = r.wall || 'SX';
+  document.getElementById('createTypeSelect').value = r.type || 'circuito';
+  if (typeof syncCreatePhase1Pills === 'function') syncCreatePhase1Pills();
+  toggleCreateMode();
+
+  document.getElementById('routeName').value = r.name || '';
+  populateGradeOptions(r.type === 'boulder', r.grade);
+  document.getElementById('routeAngle').value = r.angle || '10';
+  if (r.startHand) document.getElementById('routeStartHand').value = r.startHand;
+  document.getElementById('routeAuthor').value = r.author || currentUser;
+
+  if (r.type === 'boulder') {
+    draftBStart = [...(r.bStart || [])];
+    draftBMid = [...(r.hands || [])];
+    draftBEnd = [...(r.bEnd || [])];
+    draftHands = [];
+    draftFeet = [];
+  } else {
+    draftHands = [...(r.hands || [])];
+    draftFeet = [...(r.feet || [])];
+    draftBStart = [];
+    draftBMid = [];
+    draftBEnd = [];
+  }
+
+  updateChipsUI();
+  renderDots('create');
+  document.getElementById('btnSaveRoute').innerText = '💾 AGGIORNA PERCORSO MODIFICATO';
+  document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+  switchTab('create', document.getElementById('nav-create'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEditRoute() {
+  editingRouteId = null;
+  clearDraft();
+  document.getElementById('routeName').value = '';
+  document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+}
+// === FINE BLOCCO 16B - PARTE 1 DI 2 ===
+
+// === INIZIO BLOCCO 16B - PARTE 2 DI 2 ===
+function generateRandomRoute() {
+  const wall = document.getElementById('rndWall').value;
+  const targetGrade = document.getElementById('rndGrade').value;
+  const targetAngle = document.getElementById('rndAngle').value;
+  const len = parseInt(document.getElementById('rndLen').value) || 15;
+  const topRated = document.getElementById('rndTopRated').checked;
+
+  if (!targetGrade) return alert("⚠️ Seleziona una Difficoltà Target!");
+  if (!targetAngle) return alert("⚠️ Seleziona un'Inclinazione!");
+
+  const gradeNum = targetGrade.charAt(0);
+  const pool = routesData.filter(r =>
+    r.wall === wall &&
+    r.type === 'circuito' &&
+    r.grade && r.grade.charAt(0) === gradeNum &&
+    String(r.angle) === String(targetAngle) &&
+    r.hands && r.hands.length >= 2
+  );
+
+  if (pool.length === 0) {
+    return alert(`⚠️ Nessun circuito di grado ${gradeNum}A/${gradeNum}B/${gradeNum}C trovato sulla parete ${wall} a ${targetAngle}°!\nTraccia prima qualche circuito con questi parametri.`);
+  }
+
+  let weightedPool = [];
+  pool.forEach(r => {
+    const weight = topRated ? Math.max(1, Math.round(r.rating || 1)) : 1;
+    for (let i = 0; i < weight; i++) weightedPool.push(r);
+  });
+
+  const startRoute = weightedPool.at(Math.floor(Math.random() * weightedPool.length));
+  let generatedHands = [];
+  let startHand = startRoute.startHand || 'Sinistra';
+
+  const startChunk = startRoute.hands.slice(0, Math.min(4, startRoute.hands.length));
+  generatedHands.push(...startChunk);
+
+  let safety = 0;
+  while (generatedHands.length < len && safety < 200) {
+    safety++;
+    const cand = weightedPool.at(Math.floor(Math.random() * weightedPool.length));
+    const candHands = cand.hands;
+    const startIdx = Math.floor(Math.random() * candHands.length);
+    const sliceLen = Math.min(3, candHands.length - startIdx);
+    for (let j = 0; j < sliceLen && generatedHands.length < len; j++) {
+      const nextHold = candHands.at(startIdx + j);
+      const gl = generatedHands.length;
+      if (gl >= 2 && generatedHands.at(gl - 1) === nextHold && generatedHands.at(gl - 2) === nextHold) {
+        continue;
+      }
+      generatedHands.push(nextHold);
+    }
+  }
+
+  const rndRoute = {
+    id: 'rnd_' + Date.now(),
+    name: `Random ${targetGrade} (${targetAngle}°)`,
+    wall: wall,
+    type: 'circuito',
+    grade: targetGrade,
+    angle: targetAngle,
+    hands: generatedHands,
+    feet: [],
+    startHand: startHand,
+    author: currentUser || 'Random',
+    date: new Date().toLocaleDateString('it-IT'),
+    rating: 0,
+    votesCount: 0,
+    isRandomDraft: true
+  };
+
+  document.getElementById('wallSelect').value = wall;
+  document.getElementById('typeFilter').value = 'circuito';
+  switchTab('climb', document.getElementById('nav-climb'));
+
+  activeRoute = rndRoute;
+  currentStep = 0;
+  routeLoadedOnESP = false;
+
+  const pCard = document.getElementById('playerCard');
+  pCard.style.display = 'block';
+  pCard.style.border = '2px solid var(--accent)';
+  pCard.style.borderLeft = '8px solid var(--accent)';
+
+  document.getElementById('activeTitle').innerText = rndRoute.name;
+  const gradeEl = document.getElementById('activeGrade');
+  gradeEl.innerText = rndRoute.grade;
+  gradeEl.style.cssText = 'background:#333; color:#fff;';
+
+  const authSpan = document.getElementById('activeAuthorSpan');
+  const dateSpan = document.getElementById('activeDateSpan');
+  if (authSpan) authSpan.innerText = `🎲 Generato per ${rndRoute.author}`;
+  if (dateSpan) dateSpan.innerText = `📅 ${formatShortDate(rndRoute.date)}`;
+
+  document.getElementById('activeMeta').innerText = `${rndRoute.angle}° • ${rndRoute.hands.length} prese • Da provare`;
+  const shBanner = document.getElementById('activeStartHand');
+  shBanner.style.display = 'block';
+  shBanner.innerText = `🤚 Partenza: ${rndRoute.startHand.toUpperCase()}`;
+
+  document.getElementById('feetToggleBox').style.display = 'none';
+  document.getElementById('previewWallBox').style.display = 'none';
+  document.getElementById('btnSaveRandomRoute').style.display = 'flex';
+  updateVoiceBoxVisibility();
+
+  document.getElementById('btnStartStep').innerText = '▶ INIZIA / AVANTI';
+  document.getElementById('btnPrevStep').style.display = 'flex';
+  document.getElementById('btnRestartStep').style.display = 'flex';
+  document.getElementById('stepIndicator').style.display = 'block';
+  document.getElementById('progressBarContainer').style.display = 'block';
+  updateProgressUI(0, rndRoute.hands.length);
+  updateActivePersonalButtons();
+  renderRoutes();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function promoteRandomToSave() {
+  if (!activeRoute || !activeRoute.isRandomDraft) return;
+  const r = activeRoute;
+
+  editingRouteId = null;
+  document.getElementById('createWallSelect').value = r.wall || 'SX';
+  document.getElementById('createTypeSelect').value = 'circuito';
+  if (typeof syncCreatePhase1Pills === 'function') syncCreatePhase1Pills();
+  toggleCreateMode();
+
+  document.getElementById('routeName').value = r.name || '';
+  populateGradeOptions(false, r.grade);
+  document.getElementById('routeAngle').value = r.angle || '10';
+  if (r.startHand) document.getElementById('routeStartHand').value = r.startHand;
+  document.getElementById('routeAuthor').value = currentUser || 'Anonimo';
+
+  draftHands = [...(r.hands || [])];
+  draftFeet = [];
+  draftBStart = [];
+  draftBMid = [];
+  draftBEnd = [];
+
+  updateChipsUI();
+  renderDots('create');
+  document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+  switchTab('create', document.getElementById('nav-create'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function checkUserBlockStatus() {
+  const overlay = document.getElementById('blockedOverlay');
+  if (!overlay) return;
+  if (isAdmin) {
+    overlay.style.display = 'none';
+    return;
+  }
+  const key = (currentUser || '').toLowerCase();
+  const userBlocked = (key && usersRegistry && usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked === true);
+  if (globalMaintenanceBlocked || userBlocked) {
+    const reasonEl = document.getElementById('blockedReasonText');
+    if (reasonEl) {
+      reasonEl.innerText = globalMaintenanceBlocked
+        ? "L'app è attualmente in manutenzione per tutti gli utenti. Contatta il Gestore."
+        : "Il tuo account è stato temporaneamente sospeso dal Gestore.";
+    }
+    overlay.style.display = 'flex';
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+
+function unlockBlockedScreen() {
+  const pass = document.getElementById('unlockBlockedPassInput').value.trim();
+  if (pass === adminPasswordSaved) {
+    isAdmin = true;
+    document.getElementById('blockedOverlay').style.display = 'none';
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminUnlockedBadge').style.display = 'block';
+    document.getElementById('adminSection').style.display = 'block';
+    updateRandomTabVisibility();
+    updateFeetCreateVisibility();
+    updateVoiceBoxVisibility();
+    renderRoutes();
+  } else {
+    alert("❌ Password Gestore errata!");
+  }
+}
+
+function switchUserFromBlocked() {
+  document.getElementById('blockedOverlay').style.display = 'none';
+  promptUsername();
+}
+// === FINE BLOCCO 16B - PARTE 2 DI 2 ===
 
 
 
 
 // === INIZIO BLOCCO 17 ===
-function quickOpenClosedRoute(routeId, wall, type) {
-  const found = routesData.find(r => r.id === routeId);
-  if (!found) {
-    return alert("⚠️ Questo percorso non è più presente sul server.");
-  }
-  document.getElementById('wallSelect').value = wall || found.wall;
-  document.getElementById('typeFilter').value = type || found.type;
-  switchTab('climb', document.getElementById('nav-climb'));
-  selectRoute(routeId);
-}
-
-function renderTrainingStats() {
-  const pData = getPersonalData();
-  const closed = pData.closed || [];
-  const totClosed = closed.length;
-
-  const flashCount = closed.filter(c => c.tries === 1).length;
-  const flashRate = totClosed > 0 ? Math.round((flashCount / totClosed) * 100) + '%' : '0%';
-  const avgTries = totClosed > 0
-    ? (closed.reduce((acc, c) => acc + (c.tries || 1), 0) / totClosed).toFixed(1)
-    : '-';
-
-  let maxCircuit = '-';
-  let maxCircuitIdx = -1;
-  let maxBoulder = '-';
-  let maxBoulderIdx = -1;
-
-  closed.forEach(c => {
-    if (c.type === 'boulder') {
-      const idx = BOULDER_GRADES.indexOf(c.grade);
-      if (idx > maxBoulderIdx) { maxBoulderIdx = idx; maxBoulder = c.grade; }
-    } else {
-      const idx = GRADES_ORDER.indexOf(c.grade);
-      if (idx > maxCircuitIdx) { maxCircuitIdx = idx; maxCircuit = c.grade; }
-    }
-  });
-
-  const createdCount = routesData.filter(r => r.author && r.author.toLowerCase() === (currentUser || '').toLowerCase()).length;
-
-  const elTot = document.getElementById('statTotalClosed');
-  if (elTot) {
-    elTot.innerText = totClosed;
-    document.getElementById('statFlashRate').innerText = flashRate;
-    document.getElementById('statMaxCircuit').innerText = maxCircuit;
-    document.getElementById('statMaxBoulder').innerText = maxBoulder;
-    document.getElementById('statAvgTries').innerText = avgTries;
-    document.getElementById('statCreatedCount').innerText = createdCount;
-  }
-
-  const histBox = document.getElementById('closedHistoryList');
-  if (!histBox) return;
-  if (closed.length === 0) {
-    histBox.innerHTML = '<div style="text-align:center; color:#888; font-size:0.85rem; padding:12px;">Nessun percorso registrato ancora. Quando chiudi un circuito o un boulder, premi <b>☑️ Chiuso</b> nella scheda Arrampica!</div>';
-    return;
-  }
-
-  histBox.innerHTML = '';
-  closed.slice(0, 3).forEach((c, idx) => {
-    const badgeTries = c.tries === 1 ? '⚡ Flash (1° colpo)' : `✅ ${c.tries} tentativi`;
-    const row = document.createElement('div');
-    row.style.cssText = 'background:#161616; border:1px solid #333; border-radius:6px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;';
-    row.onclick = () => quickOpenClosedRoute(c.id, c.wall, c.type);
-    row.innerHTML = `
-      <div style="flex:1;">
-        <div style="font-weight:bold; font-size:0.9rem;">${c.name} <span class="badge" style="background:var(--primary); color:#fff; font-size:0.65rem; padding:2px 6px; vertical-align:middle;">${c.grade}</span></div>
-        <div style="font-size:0.75rem; color:var(--muted);">📅 ${c.date} | 📐 ${c.angle || '?'}° | Parete ${c.wall} | <b style="color:var(--success);">${badgeTries}</b></div>
-      </div>
-      <button class="btn btn-danger btn-sm" style="margin:0;" title="Rimuovi dallo storico" onclick="event.stopPropagation(); removeClosedRecord(${idx})">🗑️</button>
-    `;
-    histBox.appendChild(row);
-  });
-}
-
-function removeClosedRecord(index) {
-  if (!confirm("Rimuovere questa chiusura dal tuo storico?")) return;
-  const pData = getPersonalData();
-  pData.closed.splice(index, 1);
-  savePersonalData(pData);
-  renderTrainingStats();
-  renderRoutes();
-  updateActivePersonalButtons();
-}
-
 let swInterval = null, swElapsed = 0, swStartTime = 0;
 function formatStopwatch(ms) {
   const totalTenths = Math.floor(ms / 100);
