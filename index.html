@@ -1,10 +1,11 @@
 <!-- === INIZIO BLOCCO 1 === -->
 <!DOCTYPE html>
-<html lang="it" style="overscroll-behavior-y: none; color-scheme: dark; background-color: #121212;">
+<html lang="it" style="overscroll-behavior-y: none; color-scheme: dark; background-color: #0f0f10;">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#0f0f10">
+<meta name="msapplication-navbutton-color" content="#0f0f10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -14,19 +15,20 @@
 <title>VANZBOARD - Climbing LED</title>
 <style>
   :root {
-    --bg: #121212; --card: #1e1e1e; --text: #f5f5f5; --muted: #aaa;
+    --bg: #0f0f10; --card: #1e1e1e; --text: #f5f5f5; --muted: #aaa;
     --primary: #ff5722; --accent: #00e5ff; --success: #00c853; --danger: #ff1744; --warn: #ffd600;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; background-color: #121212; color-scheme: dark; }
+  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; background-color: #0f0f10; color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 62px; }
-  header { background: #181818; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; gap: 8px; }
+  header { background: #141416; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c2c2e; position: sticky; top: 0; z-index: 100; gap: 8px; }
   h1 { margin: 0; font-size: 1.15rem; letter-spacing: 1px; color: var(--primary); }
   .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: #333; }
   .badge.connected { background: var(--success); color: #000; }
   .container { max-width: 800px; margin: 0 auto; padding: 12px; }
   .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #2c2c2c; }
 <!-- === FINE BLOCCO 1 === -->
+
 
 
 
@@ -1642,7 +1644,6 @@ function renderRoutes() {
   }
 
   let filtered = matchingWallRoutes.filter(r => r.type === type);
-  if (activeRoute) filtered = filtered.filter(r => r.id !== activeRoute.id);
 
   filtered.sort((a, b) => {
     if (sortMode === 'newest') return getRouteTimestamp(b) - getRouteTimestamp(a);
@@ -1660,9 +1661,22 @@ function renderRoutes() {
   });
 
   const list = document.getElementById('routesList');
+  const pCard = document.getElementById('playerCard');
+  const climbPage = document.getElementById('page-climb');
+  if (pCard && climbPage && pCard.parentNode !== climbPage) {
+    climbPage.insertBefore(pCard, list);
+  }
+
   list.innerHTML = filtered.length === 0 ? '<div class="card" style="text-align:center;color:#888">Nessun percorso trovato in questa lista.</div>' : '';
 
+  let insertedActiveCard = false;
   filtered.forEach(r => {
+    if (activeRoute && r.id === activeRoute.id && pCard) {
+      list.appendChild(pCard);
+      insertedActiveCard = true;
+      return;
+    }
+
     const canEdit = isAdmin || (r.author && r.author.toLowerCase() === currentUser.toLowerCase());
     const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
     const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
@@ -1711,9 +1725,12 @@ function renderRoutes() {
       </div>` : ''}`;
     list.appendChild(div);
   });
+
+  if (activeRoute && !insertedActiveCard && pCard && climbPage) {
+    climbPage.insertBefore(pCard, list);
+  }
 }
 // === FINE BLOCCO 11 ===
-
 
 
 
@@ -2029,9 +2046,14 @@ function closePlayerCard() {
   activeRoute = null;
   currentStep = 0;
   routeLoadedOnESP = false;
-  document.getElementById('playerCard').style.display = 'none';
+  const pCard = document.getElementById('playerCard');
+  const list = document.getElementById('routesList');
+  const climbPage = document.getElementById('page-climb');
+  if (pCard && climbPage && list && pCard.parentNode !== climbPage) {
+    climbPage.insertBefore(pCard, list);
+  }
+  if (pCard) pCard.style.display = 'none';
   renderRoutes();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function selectRoute(id) {
@@ -2104,7 +2126,12 @@ function selectRoute(id) {
 
   updateActivePersonalButtons();
   renderRoutes();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  setTimeout(() => {
+    try {
+      pCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {}
+  }, 60);
 }
 
 async function nextStep() {
@@ -2535,8 +2562,9 @@ function toggleHoldSelection(led) {
       draftHands.splice(insertingAfterIndex + 1, 0, led);
       insertingAfterIndex = null;
     } else {
-      if (draftHands.length > 0 && draftHands[draftHands.length - 1] === led) {
-        return alert("⚠️ Non puoi selezionare la stessa presa due volte di seguito!");
+      const len = draftHands.length;
+      if (len >= 2 && draftHands[len - 1] === led && draftHands[len - 2] === led) {
+        return alert("⚠️ Non puoi selezionare la stessa presa più di 2 volte di seguito!");
       }
       draftHands.push(led);
     }
@@ -2666,6 +2694,7 @@ function clearDraft() {
   renderDots('create');
 }
 // === FINE BLOCCO 16 ===
+
 
 
 
@@ -2913,184 +2942,150 @@ function setAllUsersVoicePerm(allow) {
 // === FINE BLOCCO 18 - PARTE 1A ===
 
 // === INIZIO BLOCCO 18 - PARTE 1B ===
-function uploadHtmlDocFile(docKey, event) {
-  if (!isAdmin) return alert("⚠️ Solo il Gestore può caricare documenti.");
-  const file = event && event.target && event.target.files && event.target.files.item(0);
-  if (!file) return;
-
-  const fname = file.name.toLowerCase();
-  const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/.test(fname);
-  const isPdf = file.type === 'application/pdf' || fname.endsWith('.pdf');
-  const isTxt = file.type === 'text/plain' || fname.endsWith('.txt');
-
-  const saveConvertedHtml = (htmlContent) => {
-    htmlDocsStore[docKey] = htmlContent;
-    htmlDocsNames[docKey] = file.name;
-    if (useCloud) {
-      Promise.all([
-        db.ref('docs/' + docKey).set(htmlContent),
-        db.ref('docs/_names/' + docKey).set(file.name)
-      ])
-        .then(() => {
-          updateHtmlDocsVisibility();
-          alert(`✅ File "${file.name}" caricato e pubblicato su Firebase!`);
-        })
-        .catch(err => alert("Errore caricamento Firebase: " + err.message));
-    } else {
-      updateHtmlDocsVisibility();
-      alert(`✅ File "${file.name}" caricato in locale.`);
-    }
-  };
-
-  if (isImage) {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_W = 1000;
-        const scale = Math.min(1, MAX_W / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:flex-start;"><img src="${dataUrl}" style="width:100%;max-width:800px;height:auto;display:block;"></body></html>`;
-        saveConvertedHtml(wrappedHtml);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  } else if (isPdf) {
-    if (file.size > 1500000) {
-      alert("⚠️ Il PDF è troppo pesante (max 1.5 MB). Salvalo come immagine JPG o comprimi il PDF.");
-      event.target.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const pdfUrl = ev.target.result;
-      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;"><embed src="${pdfUrl}" type="application/pdf" width="100%" height="100%"></body></html>`;
-      saveConvertedHtml(wrappedHtml);
-    };
-    reader.readAsDataURL(file);
-  } else if (isTxt) {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const safeTxt = String(ev.target.result || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;padding:18px;line-height:1.5;color:#111;background:#fff;white-space:pre-wrap;">${safeTxt}</body></html>`;
-      saveConvertedHtml(wrappedHtml);
-    };
-    reader.readAsText(file, 'UTF-8');
-  } else {
-    if (file.size > 1500000) {
-      alert("⚠️ Il file HTML è troppo grande (max ~1.5 MB).");
-      event.target.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => saveConvertedHtml(ev.target.result || '');
-    reader.readAsText(file, 'UTF-8');
-  }
-
-  event.target.value = '';
-}
-
-function openHtmlDocModal(docKey) {
-  const htmlContent = htmlDocsStore[docKey];
-  if (!htmlContent) {
-    return alert("ℹ️ Questo documento non è attualmente caricato.");
-  }
-  const titles = {
-    bluetooth: '📲 Istruzioni Collegamento Bluetooth',
-    info: 'ℹ️ Guida App & Parete',
-    news: '📰 News / Gare / Eventi'
-  };
-  const modal = document.getElementById('htmlDocModal');
-  const titleEl = document.getElementById('htmlDocModalTitle');
-  const frame = document.getElementById('htmlDocFrame');
-  if (titleEl) titleEl.innerText = titles[docKey] || 'Documento';
-  if (frame) frame.srcdoc = htmlContent;
-  if (modal) modal.style.display = 'flex';
-}
-
-function closeHtmlDocModal() {
-  const modal = document.getElementById('htmlDocModal');
-  const frame = document.getElementById('htmlDocFrame');
-  if (frame) frame.srcdoc = '';
-  if (modal) modal.style.display = 'none';
-}
-
-function deleteHtmlDoc(docKey) {
+function setAllUsersPermissionBulk(field, label, value) {
   if (!isAdmin) return;
-  if (!confirm("Vuoi eliminare questo documento da Firebase?")) return;
-  htmlDocsStore[docKey] = '';
-  htmlDocsNames[docKey] = '';
-  if (useCloud) {
-    db.ref('docs/' + docKey).remove();
-    db.ref('docs/_names/' + docKey).remove();
-  }
-  updateHtmlDocsVisibility();
-  alert("🗑️ Documento eliminato.");
+  const keys = Object.keys(usersRegistry || {}).filter(k => k !== 'admin');
+  if (!keys.length) return alert("Nessun utente registrato.");
+  if (!confirm(`${value ? 'Abilitare' : 'Disabilitare'} "${label}" per TUTTI gli utenti (${keys.length})?`)) return;
+  keys.forEach(k => {
+    usersRegistry[k][field] = value;
+    if (useCloud) db.ref('users/' + k + '/' + field).set(value);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
 }
 
 function renderUsersAdminList() {
-  const box = document.getElementById('adminUsersList');
+  const box = document.getElementById('usersAdminList');
   if (!box) return;
-  updateMaintenanceBtnUI();
-  const q = (document.getElementById('adminUserSearch') ? document.getElementById('adminUserSearch').value : '').trim().toLowerCase();
-  const keys = Object.keys(usersRegistry || {}).sort((a, b) => (usersRegistry[a].name || a).localeCompare(usersRegistry[b].name || b));
-
-  const countBadge = document.getElementById('usersCountBadge');
-  if (countBadge) countBadge.innerText = `Utenti registrati: ${keys.length}`;
-
-  const filteredKeys = keys.filter(k => {
-    const u = usersRegistry[k];
-    return !q || (u.name || k).toLowerCase().includes(q);
-  });
-
-  if (filteredKeys.length === 0) {
-    box.innerHTML = '<div style="color:#888; font-size:0.85rem; text-align:center; padding:10px;">Nessun utente trovato.</div>';
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) {
+    box.innerHTML = '<div style="color:#888; font-size:0.85rem;">Nessun utente registrato.</div>';
     return;
   }
-
   box.innerHTML = '';
-  filteredKeys.forEach(k => {
+  keys.forEach(k => {
     const u = usersRegistry[k];
-    const displayName = u.name || k;
+    const isAdminUser = (k === 'admin');
     const isBlocked = u.blocked === true;
-    const rndAllow = u.randomAllowed === true;
-    const feetAllow = u.feetAllowed === true;
-    const voiceAllow = u.voiceAllowed === true;
+    const isRandomAllowed = u.randomAllowed === true;
+    const isFeetAllowed = u.feetAllowed === true;
+    const isVoiceAllowed = u.voiceAllowed === true;
 
-    const item = document.createElement('div');
-    item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : '#333'}; border-radius:8px; padding:10px; margin-bottom:8px;`;
-    item.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
-        <b style="font-size:0.95rem; color:${isBlocked ? 'var(--danger)' : '#fff'}; word-break:break-word; flex:1;">${displayName} ${isBlocked ? '⛔' : ''}</b>
-        <div style="display:flex; gap:4px; flex-shrink:0;">
-          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
-          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
-        </div>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-        <button class="btn ${rndAllow ? 'btn-success' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserRandomPerm('${k}')">
-          🎲 Random: ${rndAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn ${feetAllow ? 'btn-info' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserFeetPerm('${k}')">
-          👟 Piedi: ${feetAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn ${voiceAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserVoicePerm('${k}')">
-          🎙️ Vocale: ${voiceAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn ${isBlocked ? 'btn-success' : 'btn-danger'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserBlock('${k}')">
-          ${isBlocked ? '🔓 Sblocca' : '🚫 Blocca'}
-        </button>
-      </div>
-    `;
-    box.appendChild(item);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#141414; border:1px solid #2e2e2e; border-radius:8px;';
+
+    const info = document.createElement('div');
+    info.style.cssText = 'flex:1; min-width:160px;';
+    info.innerHTML = `<b>${u.name || k}</b> <span style="font-size:0.78rem; color:#999;">(@${k})</span>`
+      + (isAdminUser ? ` <span class="badge" style="background:var(--primary); color:#fff; font-size:0.68rem;">ADMIN</span>` : '')
+      + (isBlocked ? ` <span class="badge" style="background:var(--danger); color:#fff; font-size:0.68rem;">BLOCCATO</span>` : '')
+      + `<br><span style="font-size:0.75rem; color:#888;">Pass: ${u.password || ''}</span>`;
+
+    row.appendChild(info);
+
+    if (!isAdminUser) {
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; align-items:center;';
+
+      const btnRnd = document.createElement('button');
+      btnRnd.className = isRandomAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
+      btnRnd.style.cssText = 'margin:0; width:auto;';
+      btnRnd.innerText = isRandomAllowed ? '🎲 Random: SÌ' : '🎲 Random: NO';
+      btnRnd.onclick = () => toggleUserRandomPermission(k);
+      actions.appendChild(btnRnd);
+
+      const btnFeet = document.createElement('button');
+      btnFeet.className = isFeetAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
+      btnFeet.style.cssText = 'margin:0; width:auto;';
+      btnFeet.innerText = isFeetAllowed ? '👟 Piedi: SÌ' : '👟 Piedi: NO';
+      btnFeet.onclick = () => toggleUserFeetPermission(k);
+      actions.appendChild(btnFeet);
+
+      const btnVoice = document.createElement('button');
+      btnVoice.className = isVoiceAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
+      btnVoice.style.cssText = 'margin:0; width:auto;';
+      btnVoice.innerText = isVoiceAllowed ? '🎙️ Vocale: SÌ' : '🎙️ Vocale: NO';
+      btnVoice.onclick = () => toggleUserVoicePermission(k);
+      actions.appendChild(btnVoice);
+
+      const btnBlk = document.createElement('button');
+      btnBlk.className = 'btn btn-dark btn-sm';
+      btnBlk.style.cssText = isBlocked
+        ? 'margin:0; width:auto; color:var(--success); border-color:var(--success);'
+        : 'margin:0; width:auto; color:var(--danger); border-color:var(--danger);';
+      btnBlk.innerText = isBlocked ? '🔓 Sblocca' : '🚫 Blocca';
+      btnBlk.onclick = () => toggleUserBlock(k);
+      actions.appendChild(btnBlk);
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'btn btn-danger btn-sm';
+      btnDel.style.cssText = 'margin:0; width:auto;';
+      btnDel.innerText = '🗑️';
+      btnDel.onclick = () => deleteUserAccount(k);
+      actions.appendChild(btnDel);
+
+      row.appendChild(actions);
+    }
+    box.appendChild(row);
   });
 }
+
+function toggleUserRandomPermission(key) {
+  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  const nextVal = !(usersRegistry[key].randomAllowed === true);
+  usersRegistry[key].randomAllowed = nextVal;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/randomAllowed').set(nextVal);
+  renderUsersAdminList();
+  if (currentUser && currentUser.toLowerCase() === key && typeof updateRandomTabVisibility === 'function') {
+    updateRandomTabVisibility();
+  }
+}
+
+function toggleUserFeetPermission(key) {
+  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  const nextVal = !(usersRegistry[key].feetAllowed === true);
+  usersRegistry[key].feetAllowed = nextVal;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/feetAllowed').set(nextVal);
+  renderUsersAdminList();
+  if (currentUser && currentUser.toLowerCase() === key && typeof updateFeetCreateVisibility === 'function') {
+    updateFeetCreateVisibility();
+  }
+}
+
+function toggleUserVoicePermission(key) {
+  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  const nextVal = !(usersRegistry[key].voiceAllowed === true);
+  usersRegistry[key].voiceAllowed = nextVal;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/voiceAllowed').set(nextVal);
+  renderUsersAdminList();
+  if (currentUser && currentUser.toLowerCase() === key && typeof updateVoiceBoxVisibility === 'function') {
+    updateVoiceBoxVisibility();
+  }
+}
+
+function toggleUserBlock(key) {
+  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  const nextBlocked = !(usersRegistry[key].blocked === true);
+  usersRegistry[key].blocked = nextBlocked;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/blocked').set(nextBlocked);
+  renderUsersAdminList();
+}
+
+function deleteUserAccount(key) {
+  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  if (!confirm(`Eliminare definitivamente l'account "${usersRegistry[key].name || key}" (@${key})?`)) return;
+  delete usersRegistry[key];
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key).remove();
+  renderUsersAdminList();
+}
 // === FINE BLOCCO 18 - PARTE 1B ===
+
 
 
 
