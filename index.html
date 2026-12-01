@@ -2688,6 +2688,9 @@ function toggleCreateMode() {
 
 
 // === INIZIO BLOCCO 16 - PARTE 2 ===
+editingHandIndex = null;
+insertingAfterIndex = null;
+
 function setDrawMode(mode) {
   if (mode === 'foot' && !canCurrentUserTraceFeet()) mode = 'hand';
   drawMode = mode;
@@ -2744,13 +2747,15 @@ function toggleHoldSelection(led) {
     if (draftFeet.includes(led)) draftFeet = draftFeet.filter(x => x !== led);
     else draftFeet.push(led);
   } else {
-    if (editingHandIndex !== null) {
+    if (typeof editingHandIndex === 'number' && editingHandIndex >= 0 && editingHandIndex < draftHands.length) {
       draftHands[editingHandIndex] = led;
       editingHandIndex = null;
-    } else if (insertingAfterIndex !== null) {
+    } else if (typeof insertingAfterIndex === 'number' && insertingAfterIndex >= 0 && insertingAfterIndex < draftHands.length) {
       draftHands.splice(insertingAfterIndex + 1, 0, led);
       insertingAfterIndex = null;
     } else {
+      editingHandIndex = null;
+      insertingAfterIndex = null;
       const len = draftHands.length;
       if (len >= 2 && draftHands[len - 1] === led && draftHands[len - 2] === led) {
         return alert("⚠️ Non puoi selezionare la stessa presa più di 2 volte di seguito!");
