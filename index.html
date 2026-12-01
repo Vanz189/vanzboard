@@ -1792,9 +1792,9 @@ let cvSelectedStars = 0;
 
 function selectCloseTries(n) {
   cvSelectedTries = n;
-  const nums =;
+  const nums = new Array(1, 2, 3, 4, 5);
   for (let i = 0; i < nums.length; i++) {
-    const k = nums[i];
+    const k = nums.at(i);
     const btn = document.getElementById('cvTryBtn_' + k);
     if (!btn) continue;
     if (k === n) {
@@ -1991,6 +1991,7 @@ function deleteRoute(id) {
   }
 }
 // === FINE BLOCCO 12 ===
+
 
 
 
