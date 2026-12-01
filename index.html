@@ -1792,9 +1792,11 @@ let cvSelectedStars = 0;
 
 function selectCloseTries(n) {
   cvSelectedTries = n;
-  [1, 2, 3, 4, 5].forEach(k => {
+  const nums =;
+  for (let i = 0; i < nums.length; i++) {
+    const k = nums[i];
     const btn = document.getElementById('cvTryBtn_' + k);
-    if (!btn) return;
+    if (!btn) continue;
     if (k === n) {
       btn.className = 'btn btn-dark btn-sm';
       btn.style.color = 'var(--danger)';
@@ -1804,7 +1806,7 @@ function selectCloseTries(n) {
       btn.style.color = '#f5f5f5';
       btn.style.borderColor = '#3f3f3f';
     }
-  });
+  }
   const customBox = document.getElementById('cvCustomTriesBox');
   if (customBox) customBox.style.display = (n === 5) ? 'block' : 'none';
 }
@@ -1989,6 +1991,7 @@ function deleteRoute(id) {
   }
 }
 // === FINE BLOCCO 12 ===
+
 
 
 
