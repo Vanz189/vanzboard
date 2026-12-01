@@ -738,6 +738,27 @@
           <button class="btn btn-primary btn-sm" style="flex:0.6; height:40px;" onclick="changeAdminPassword()">💾 Salva</button>
         </div>
       </div>
+
+      <button id="accAdminCsvBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Csv')">
+        <span>📥 6. Importa Circuiti da CSV (App Inventor)</span><span>▶</span>
+      </button>
+      <div id="accAdminCsvBody" class="card" style="display:none;">
+        <div class="help-box">
+          1. Scegli la <b>Parete di destinazione</b> (legge in automatico la relativa inclinazione dal nome del file).<br>
+          2. Seleziona uno o più file <b>.csv</b> esportati da App Inventor: verranno convertiti e caricati subito su Firebase.
+        </div>
+
+        <label style="margin-top:0;">Parete e Inclinazione da importare:</label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:6px; margin-bottom:10px;">
+          <button id="btnCsvWall_SX" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:var(--danger); border-color:var(--danger);" onclick="setCsvImportWall('SX')">Parete SX (Incl. SX)</button>
+          <button id="btnCsvWall_DX" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setCsvImportWall('DX')">Parete DX (Incl. DX)</button>
+        </div>
+
+        <input type="file" id="csvImportFilesInput" accept=".csv,text/csv" multiple style="display:none;" onchange="handleCsvBatchImport(event)">
+        <button class="btn btn-success" style="margin-top:0;" onclick="document.getElementById('csvImportFilesInput').click()">📂 SELEZIONA FILE .CSV DA IMPORTARE</button>
+
+        <div id="csvImportLog" style="margin-top:10px; font-size:0.8rem; color:var(--muted); background:#161616; border:1px solid #333; border-radius:8px; padding:8px; display:none; max-height:200px; overflow-y:auto;"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -809,6 +830,7 @@
   <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
 <!-- === FINE BLOCCO 5 - PARTE 3B === -->
+
 
 
 
@@ -3305,7 +3327,7 @@ function forceUnlockWall(wallKey) {
 function toggleAccordion(group, section) {
   const map = {
     train: ['Stats', 'Stop', 'Timer'],
-    admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec']
+    admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec', 'Csv']
   };
   const list = map[group] || [];
   list.forEach(s => {
@@ -3394,6 +3416,7 @@ function setAllUsersVoicePerm(allow) {
   updateVoiceBoxVisibility();
 }
 // === FINE BLOCCO 18 - PARTE 1 DI 5 ===
+
 
 
 // === INIZIO BLOCCO 18 - PARTE 2 DI 5 ===
@@ -3734,7 +3757,7 @@ function enablePinchZoom(scrollId, wrapperId, modeKey) {
 }
 // === FINE BLOCCO 18 - PARTE 4 DI 5 ===
 
-// === INIZIO BLOCCO 18 - PARTE 5 DI 5 ===
+// === INIZIO BLOCCO 18 - PARTE 5A ===
 enablePinchZoom('createScroll', 'createWrapper', 'create');
 enablePinchZoom('mapScroll', 'mapWrapper', 'map');
 enablePinchZoom('diagScroll', 'diagWrapper', 'diag');
@@ -3870,6 +3893,129 @@ function saveWallConfig() {
     alert("✅ Foto e mappatura prese salvate con successo!");
   } catch (err) { alert("Errore salvataggio: " + err.message); }
 }
+// === FINE BLOCCO 18 - PARTE 5A ===
+
+// === INIZIO BLOCCO 18 - PARTE 5B ===
+let csvImportTargetWall = 'SX';
+
+function setCsvImportWall(wall) {
+  csvImportTargetWall = (wall === 'DX') ? 'DX' : 'SX';
+  applyRedToggleStyle(document.getElementById('btnCsvWall_SX'), csvImportTargetWall === 'SX');
+  applyRedToggleStyle(document.getElementById('btnCsvWall_DX'), csvImportTargetWall === 'DX');
+}
+
+function parseAppInventorCsvFilename(filename, targetWall) {
+  const baseName = String(filename || '').replace(/\.csv$/i, '').trim();
+  const dblIdx = baseName.indexOf('&&');
+  let rawGrade = '6A';
+  let rest = baseName;
+
+  if (dblIdx !== -1) {
+    rawGrade = baseName.substring(0, dblIdx).trim().toUpperCase();
+    rest = baseName.substring(dblIdx + 2);
+  }
+  const grade = GRADES_ORDER.includes(rawGrade) ? rawGrade : '6A';
+
+  const meta = {};
+  rest.split('&').forEach(pair => {
+    const sep = pair.indexOf('__');
+    if (sep !== -1) {
+      const k = pair.substring(0, sep).trim().toUpperCase();
+      const v = pair.substring(sep + 2).trim();
+      meta[k] = v;
+    }
+  });
+
+  const name = meta['NOME'] ? meta['NOME'].replace(/_/g, ' ').trim() : baseName;
+  const author = meta['TRACCIATORE'] ? meta['TRACCIATORE'].replace(/_/g, ' ').trim() : (currentUser || 'Admin');
+
+  let dateStr = new Date().toLocaleDateString('it-IT');
+  let createdAt = Date.now();
+  if (meta['DATA']) {
+    const dClean = meta['DATA'].replace(/-/g, '/').trim();
+    const parts = dClean.split('/');
+    if (parts.length === 3) {
+      dateStr = `${parts.at(0)}/${parts.at(1)}/${parts.at(2)}`;
+      const parsedDate = new Date(parseInt(parts.at(2), 10), parseInt(parts.at(1), 10) - 1, parseInt(parts.at(0), 10));
+      if (!isNaN(parsedDate.getTime())) createdAt = parsedDate.getTime();
+    }
+  }
+
+  const inclKey = targetWall === 'DX' ? 'INCLINAZIONE-DX' : 'INCLINAZIONE-SX';
+  const rawAngle = (meta[inclKey] || '').replace(/[^\d]/g, '');
+  const angleNum = parseInt(rawAngle, 10);
+  const angle = (!isNaN(angleNum) && angleNum >= 5 && angleNum <= 15) ? String(angleNum) : '10';
+
+  return { name, grade, author, date: dateStr, createdAt, angle };
+}
+
+function handleCsvBatchImport(event) {
+  if (!isAdmin) return alert("⚠️ Solo il Gestore può importare file CSV.");
+  const files = event && event.target && event.target.files;
+  if (!files || files.length === 0) return;
+
+  const logBox = document.getElementById('csvImportLog');
+  if (logBox) {
+    logBox.style.display = 'block';
+    logBox.innerHTML = `⏳ Analisi di <b>${files.length}</b> file per parete <b>${csvImportTargetWall}</b>...<br>`;
+  }
+
+  const maxLed = csvImportTargetWall === 'DX' ? 275 : 279;
+  const folder = getFolderForRoute(csvImportTargetWall, 'circuito');
+
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const content = String(ev.target.result || '');
+      const holds = [];
+      content.split(/\r?\n/).forEach(line => {
+        const cleaned = line.replace(/["',\s]/g, '');
+        if (!cleaned) return;
+        const num = parseInt(cleaned, 10);
+        if (!isNaN(num) && num >= 0 && num <= maxLed) {
+          holds.push(num);
+        }
+      });
+
+      if (holds.length < 2) {
+        if (logBox) logBox.innerHTML += `<span style="color:var(--danger);">❌ ${file.name}: meno di 2 prese valide trovate.</span><br>`;
+        return;
+      }
+
+      const info = parseAppInventorCsvFilename(file.name, csvImportTargetWall);
+      const routeObj = {
+        name: info.name,
+        wall: csvImportTargetWall,
+        type: 'circuito',
+        grade: info.grade,
+        angle: info.angle,
+        hands: holds,
+        feet: [],
+        startHand: 'Sinistra',
+        author: info.author,
+        date: info.date,
+        createdAt: info.createdAt,
+        rating: 0,
+        votesCount: 0
+      };
+
+      if (useCloud) {
+        db.ref(folder).push(routeObj);
+      } else {
+        routesData.push({ id: 'csv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...routeObj });
+        localStorage.setItem('vb_routes', JSON.stringify(routesData));
+        renderRoutes();
+      }
+
+      if (logBox) {
+        logBox.innerHTML += `<span style="color:var(--success);">✅ <b>${info.name}</b> (${info.grade} • ${info.angle}° • ${holds.length} prese • ${info.author})</span><br>`;
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+
+  event.target.value = '';
+}
 
 if (typeof toggleCreateMode === 'function') toggleCreateMode();
 if (typeof updateChipsUI === 'function') updateChipsUI();
@@ -3878,5 +4024,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
-<!-- === FINE BLOCCO 18 - PARTE 5 DI 5 === -->
+<!-- === FINE BLOCCO 18 - PARTE 5B === -->
+
 
