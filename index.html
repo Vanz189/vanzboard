@@ -1,11 +1,11 @@
 <!-- === INIZIO BLOCCO 1 === -->
 <!DOCTYPE html>
-<html lang="it" style="overscroll-behavior-y: none; color-scheme: dark; background-color: #0f0f10;">
+<html lang="it" style="overscroll-behavior-y: none; color-scheme: dark; background-color: #000000;">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f0f10">
-<meta name="msapplication-navbutton-color" content="#0f0f10">
+<meta name="theme-color" content="#000000">
+<meta name="msapplication-navbutton-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -19,7 +19,7 @@
     --primary: #ff5722; --accent: #00e5ff; --success: #00c853; --danger: #ff1744; --warn: #ffd600;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; background-color: #0f0f10; color-scheme: dark; }
+  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; background-color: #000000; color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 62px; }
   header { background: #141416; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c2c2e; position: sticky; top: 0; z-index: 100; gap: 8px; }
   h1 { margin: 0; font-size: 1.15rem; letter-spacing: 1px; color: var(--primary); }
@@ -28,6 +28,7 @@
   .container { max-width: 800px; margin: 0 auto; padding: 12px; }
   .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #2c2c2c; }
 <!-- === FINE BLOCCO 1 === -->
+
 
 
 
@@ -2868,53 +2869,62 @@ function playAlarmBeep() {
 
 
 
-// === INIZIO BLOCCO 18 - PARTE 1A ===
+// === INIZIO BLOCCO 18 - PARTE 1 DI 5 ===
+function toggleAccordion(group, section) {
+  const map = {
+    train: ['Stats', 'Stop', 'Timer'],
+    admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec']
+  };
+  const list = map[group] || [];
+  list.forEach(s => {
+    const btn = document.getElementById('acc' + (group === 'train' ? 'Train' : 'Admin') + s + 'Btn');
+    const body = document.getElementById('acc' + (group === 'train' ? 'Train' : 'Admin') + s + 'Body');
+    if (!btn || !body) return;
+    const isTarget = (s === section);
+    const shouldOpen = isTarget && (body.style.display === 'none');
+    body.style.display = shouldOpen ? 'block' : 'none';
+    btn.classList.toggle('open', shouldOpen);
+    const arrow = btn.querySelector('span:last-child');
+    if (arrow) arrow.innerText = shouldOpen ? '▼' : '▶';
+    if (shouldOpen && group === 'admin' && s === 'Users') {
+      renderUsersAdminList();
+    }
+    if (shouldOpen && group === 'admin' && s === 'Docs') {
+      updateHtmlDocsVisibility();
+    }
+  });
+}
+
 function updateMaintenanceBtnUI() {
   const btn = document.getElementById('btnGlobalMaintenance');
   if (!btn) return;
   if (globalMaintenanceBlocked) {
-    btn.className = 'btn btn-success btn-sm';
-    btn.innerText = '✅ Sblocca Tutti';
+    btn.className = 'btn btn-success';
+    btn.innerText = '✅ Riattiva Accesso Tutti';
   } else {
-    btn.className = 'btn btn-danger btn-sm';
+    btn.className = 'btn btn-danger';
     btn.innerText = '🚧 Blocca Tutti';
   }
 }
 
 function toggleGlobalMaintenance() {
   if (!isAdmin) return;
-  const nextVal = !globalMaintenanceBlocked;
-  const msg = nextVal
-    ? "🚧 Vuoi BLOCCARE TUTTI gli utenti? Non potranno usare l'app finché non inserisci la Password Gestore."
-    : "✅ Vuoi SBLOCCARE tutti gli utenti?";
+  const nextState = !globalMaintenanceBlocked;
+  const msg = nextState
+    ? "⚠️ Vuoi BLOCCARE l'accesso a TUTTI gli utenti?\n(Solo tu potrai entrare inserendo la Password Gestore)"
+    : "✅ Vuoi RIATTIVARE l'accesso per tutti gli utenti?";
   if (!confirm(msg)) return;
-  globalMaintenanceBlocked = nextVal;
-  localStorage.setItem('vb_maint_block', nextVal ? 'true' : 'false');
-  if (useCloud) db.ref('config/maintenanceBlock').set(nextVal);
+  globalMaintenanceBlocked = nextState;
+  localStorage.setItem('vb_maint_block', globalMaintenanceBlocked ? 'true' : 'false');
+  if (useCloud) db.ref('config/maintenanceBlock').set(globalMaintenanceBlocked);
   updateMaintenanceBtnUI();
-  alert(nextVal ? "🚧 Tutti gli utenti sono ora bloccati." : "✅ Blocco globale disattivato.");
-}
-
-function setAllUsersFeetPerm(allow) {
-  if (!isAdmin) return;
-  const keys = Object.keys(usersRegistry || {});
-  if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? "Abilitare le PRESE PIEDI per TUTTI gli utenti registrati?" : "Disabilitare le PRESE PIEDI per TUTTI gli utenti registrati?")) return;
-  keys.forEach(k => {
-    usersRegistry[k].feetAllowed = allow;
-    if (useCloud) db.ref('users/' + k + '/feetAllowed').set(allow);
-  });
-  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
-  updateFeetCreateVisibility();
-  alert(allow ? "✅ Presa piedi abilitata per tutti gli utenti!" : "🚫 Presa piedi disabilitata per tutti gli utenti.");
 }
 
 function setAllUsersRandomPerm(allow) {
   if (!isAdmin) return;
   const keys = Object.keys(usersRegistry || {});
   if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? "Abilitare la scheda RANDOM per TUTTI gli utenti registrati?" : "Disabilitare la scheda RANDOM per TUTTI gli utenti registrati?")) return;
+  if (!confirm(allow ? `Abilitare il tasto RANDOM per TUTTI i ${keys.length} utenti?` : `Disabilitare il tasto RANDOM per TUTTI i ${keys.length} utenti?`)) return;
   keys.forEach(k => {
     usersRegistry[k].randomAllowed = allow;
     if (useCloud) db.ref('users/' + k + '/randomAllowed').set(allow);
@@ -2922,14 +2932,27 @@ function setAllUsersRandomPerm(allow) {
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   renderUsersAdminList();
   updateRandomTabVisibility();
-  alert(allow ? "✅ Scheda Random abilitata per tutti gli utenti!" : "🚫 Scheda Random disabilitata per tutti gli utenti.");
+}
+
+function setAllUsersFeetPerm(allow) {
+  if (!isAdmin) return;
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) return alert("Nessun utente registrato.");
+  if (!confirm(allow ? `Abilitare le prese PIEDI per TUTTI i ${keys.length} utenti?` : `Disabilitare le prese PIEDI per TUTTI i ${keys.length} utenti?`)) return;
+  keys.forEach(k => {
+    usersRegistry[k].feetAllowed = allow;
+    if (useCloud) db.ref('users/' + k + '/feetAllowed').set(allow);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateFeetCreateVisibility();
 }
 
 function setAllUsersVoicePerm(allow) {
   if (!isAdmin) return;
   const keys = Object.keys(usersRegistry || {});
   if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? "Abilitare il COMANDO VOCALE per TUTTI gli utenti registrati?" : "Disabilitare il COMANDO VOCALE per TUTTI gli utenti registrati?")) return;
+  if (!confirm(allow ? `Abilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti?` : `Disabilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti?`)) return;
   keys.forEach(k => {
     usersRegistry[k].voiceAllowed = allow;
     if (useCloud) db.ref('users/' + k + '/voiceAllowed').set(allow);
@@ -2937,138 +2960,225 @@ function setAllUsersVoicePerm(allow) {
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   renderUsersAdminList();
   updateVoiceBoxVisibility();
-  alert(allow ? "✅ Comando vocale abilitato per tutti gli utenti!" : "🚫 Comando vocale disabilitato per tutti gli utenti.");
 }
-// === FINE BLOCCO 18 - PARTE 1A ===
+// === FINE BLOCCO 18 - PARTE 1 DI 5 ===
 
-// === INIZIO BLOCCO 18 - PARTE 1B ===
-function setAllUsersPermissionBulk(field, label, value) {
+
+// === INIZIO BLOCCO 18 - PARTE 2 DI 5 ===
+function uploadHtmlDocFile(docKey, event) {
+  if (!isAdmin) return alert("⚠️ Solo il Gestore può caricare documenti.");
+  const file = event && event.target && event.target.files && event.target.files.item(0);
+  if (!file) return;
+
+  const fname = file.name.toLowerCase();
+  const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/.test(fname);
+  const isPdf = file.type === 'application/pdf' || fname.endsWith('.pdf');
+  const isTxt = file.type === 'text/plain' || fname.endsWith('.txt');
+
+  const saveConvertedHtml = (htmlContent) => {
+    htmlDocsStore[docKey] = htmlContent;
+    htmlDocsNames[docKey] = file.name;
+    if (useCloud) {
+      Promise.all([
+        db.ref('docs/' + docKey).set(htmlContent),
+        db.ref('docs/_names/' + docKey).set(file.name)
+      ])
+        .then(() => {
+          updateHtmlDocsVisibility();
+          alert(`✅ File "${file.name}" caricato e pubblicato su Firebase!`);
+        })
+        .catch(err => alert("Errore caricamento Firebase: " + err.message));
+    } else {
+      updateHtmlDocsVisibility();
+      alert(`✅ File "${file.name}" caricato in locale.`);
+    }
+  };
+
+  if (isImage) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_W = 1000;
+        const scale = Math.min(1, MAX_W / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:flex-start;"><img src="${dataUrl}" style="width:100%;max-width:800px;height:auto;display:block;"></body></html>`;
+        saveConvertedHtml(wrappedHtml);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else if (isPdf) {
+    if (file.size > 1500000) {
+      alert("⚠️ Il PDF è troppo pesante (max 1.5 MB). Salvalo come immagine JPG o comprimi il PDF.");
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const pdfUrl = ev.target.result;
+      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;"><embed src="${pdfUrl}" type="application/pdf" width="100%" height="100%"></body></html>`;
+      saveConvertedHtml(wrappedHtml);
+    };
+    reader.readAsDataURL(file);
+  } else if (isTxt) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const safeTxt = String(ev.target.result || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const wrappedHtml = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;padding:18px;line-height:1.5;color:#111;background:#fff;white-space:pre-wrap;">${safeTxt}</body></html>`;
+      saveConvertedHtml(wrappedHtml);
+    };
+    reader.readAsText(file, 'UTF-8');
+  } else {
+    if (file.size > 1500000) {
+      alert("⚠️ Il file HTML è troppo grande (max ~1.5 MB).");
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => saveConvertedHtml(ev.target.result || '');
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  event.target.value = '';
+}
+
+function openHtmlDocModal(docKey) {
+  const htmlContent = htmlDocsStore[docKey];
+  if (!htmlContent) {
+    return alert("ℹ️ Questo documento non è attualmente caricato.");
+  }
+  const titles = {
+    bluetooth: '📲 Istruzioni Collegamento Bluetooth',
+    info: 'ℹ️ Guida App & Parete',
+    news: '📰 News / Gare / Eventi'
+  };
+  const modal = document.getElementById('htmlDocModal');
+  const titleEl = document.getElementById('htmlDocModalTitle');
+  const frame = document.getElementById('htmlDocFrame');
+  if (titleEl) titleEl.innerText = titles[docKey] || 'Documento';
+  if (frame) frame.srcdoc = htmlContent;
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeHtmlDocModal() {
+  const modal = document.getElementById('htmlDocModal');
+  const frame = document.getElementById('htmlDocFrame');
+  if (frame) frame.srcdoc = '';
+  if (modal) modal.style.display = 'none';
+}
+
+function deleteHtmlDoc(docKey) {
   if (!isAdmin) return;
-  const keys = Object.keys(usersRegistry || {}).filter(k => k !== 'admin');
-  if (!keys.length) return alert("Nessun utente registrato.");
-  if (!confirm(`${value ? 'Abilitare' : 'Disabilitare'} "${label}" per TUTTI gli utenti (${keys.length})?`)) return;
-  keys.forEach(k => {
-    usersRegistry[k][field] = value;
-    if (useCloud) db.ref('users/' + k + '/' + field).set(value);
-  });
-  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
+  if (!confirm("Vuoi eliminare questo documento da Firebase?")) return;
+  htmlDocsStore[docKey] = '';
+  htmlDocsNames[docKey] = '';
+  if (useCloud) {
+    db.ref('docs/' + docKey).remove();
+    db.ref('docs/_names/' + docKey).remove();
+  }
+  updateHtmlDocsVisibility();
+  alert("🗑️ Documento eliminato.");
 }
+// === FINE BLOCCO 18 - PARTE 2 DI 5 ===
 
+// === INIZIO BLOCCO 18 - PARTE 3 DI 5 ===
 function renderUsersAdminList() {
-  const box = document.getElementById('usersAdminList');
+  const box = document.getElementById('adminUsersList');
   if (!box) return;
-  const keys = Object.keys(usersRegistry || {});
-  if (keys.length === 0) {
-    box.innerHTML = '<div style="color:#888; font-size:0.85rem;">Nessun utente registrato.</div>';
+  updateMaintenanceBtnUI();
+  const q = (document.getElementById('adminUserSearch') ? document.getElementById('adminUserSearch').value : '').trim().toLowerCase();
+  const keys = Object.keys(usersRegistry || {}).sort((a, b) => (usersRegistry[a].name || a).localeCompare(usersRegistry[b].name || b));
+
+  const countBadge = document.getElementById('usersCountBadge');
+  if (countBadge) countBadge.innerText = `Utenti registrati: ${keys.length}`;
+
+  const filteredKeys = keys.filter(k => {
+    const u = usersRegistry[k];
+    return !q || (u.name || k).toLowerCase().includes(q);
+  });
+
+  if (filteredKeys.length === 0) {
+    box.innerHTML = '<div style="color:#888; font-size:0.85rem; text-align:center; padding:10px;">Nessun utente trovato.</div>';
     return;
   }
+
   box.innerHTML = '';
-  keys.forEach(k => {
+  filteredKeys.forEach(k => {
     const u = usersRegistry[k];
-    const isAdminUser = (k === 'admin');
+    const displayName = u.name || k;
     const isBlocked = u.blocked === true;
-    const isRandomAllowed = u.randomAllowed === true;
-    const isFeetAllowed = u.feetAllowed === true;
-    const isVoiceAllowed = u.voiceAllowed === true;
+    const rndAllow = u.randomAllowed === true;
+    const feetAllow = u.feetAllowed === true;
+    const voiceAllow = u.voiceAllowed === true;
 
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#141414; border:1px solid #2e2e2e; border-radius:8px;';
-
-    const info = document.createElement('div');
-    info.style.cssText = 'flex:1; min-width:160px;';
-    info.innerHTML = `<b>${u.name || k}</b> <span style="font-size:0.78rem; color:#999;">(@${k})</span>`
-      + (isAdminUser ? ` <span class="badge" style="background:var(--primary); color:#fff; font-size:0.68rem;">ADMIN</span>` : '')
-      + (isBlocked ? ` <span class="badge" style="background:var(--danger); color:#fff; font-size:0.68rem;">BLOCCATO</span>` : '')
-      + `<br><span style="font-size:0.75rem; color:#888;">Pass: ${u.password || ''}</span>`;
-
-    row.appendChild(info);
-
-    if (!isAdminUser) {
-      const actions = document.createElement('div');
-      actions.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; align-items:center;';
-
-      const btnRnd = document.createElement('button');
-      btnRnd.className = isRandomAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
-      btnRnd.style.cssText = 'margin:0; width:auto;';
-      btnRnd.innerText = isRandomAllowed ? '🎲 Random: SÌ' : '🎲 Random: NO';
-      btnRnd.onclick = () => toggleUserRandomPermission(k);
-      actions.appendChild(btnRnd);
-
-      const btnFeet = document.createElement('button');
-      btnFeet.className = isFeetAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
-      btnFeet.style.cssText = 'margin:0; width:auto;';
-      btnFeet.innerText = isFeetAllowed ? '👟 Piedi: SÌ' : '👟 Piedi: NO';
-      btnFeet.onclick = () => toggleUserFeetPermission(k);
-      actions.appendChild(btnFeet);
-
-      const btnVoice = document.createElement('button');
-      btnVoice.className = isVoiceAllowed ? 'btn btn-warn btn-sm' : 'btn btn-secondary btn-sm';
-      btnVoice.style.cssText = 'margin:0; width:auto;';
-      btnVoice.innerText = isVoiceAllowed ? '🎙️ Vocale: SÌ' : '🎙️ Vocale: NO';
-      btnVoice.onclick = () => toggleUserVoicePermission(k);
-      actions.appendChild(btnVoice);
-
-      const btnBlk = document.createElement('button');
-      btnBlk.className = 'btn btn-dark btn-sm';
-      btnBlk.style.cssText = isBlocked
-        ? 'margin:0; width:auto; color:var(--success); border-color:var(--success);'
-        : 'margin:0; width:auto; color:var(--danger); border-color:var(--danger);';
-      btnBlk.innerText = isBlocked ? '🔓 Sblocca' : '🚫 Blocca';
-      btnBlk.onclick = () => toggleUserBlock(k);
-      actions.appendChild(btnBlk);
-
-      const btnDel = document.createElement('button');
-      btnDel.className = 'btn btn-danger btn-sm';
-      btnDel.style.cssText = 'margin:0; width:auto;';
-      btnDel.innerText = '🗑️';
-      btnDel.onclick = () => deleteUserAccount(k);
-      actions.appendChild(btnDel);
-
-      row.appendChild(actions);
-    }
-    box.appendChild(row);
+    const item = document.createElement('div');
+    item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : '#333'}; border-radius:8px; padding:10px; margin-bottom:8px;`;
+    item.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+        <b style="font-size:0.95rem; color:${isBlocked ? 'var(--danger)' : '#fff'}; word-break:break-word; flex:1;">${displayName} ${isBlocked ? '⛔' : ''}</b>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
+          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button class="btn ${rndAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserRandomPerm('${k}')">
+          🎲 Random: ${rndAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn ${feetAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserFeetPerm('${k}')">
+          👟 Piedi: ${feetAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn ${voiceAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserVoicePerm('${k}')">
+          🎙️ Vocale: ${voiceAllow ? 'SÌ' : 'NO'}
+        </button>
+        <button class="btn btn-dark btn-sm" style="width:100%; margin:0; padding:6px; color:${isBlocked ? 'var(--success)' : 'var(--danger)'}; border-color:${isBlocked ? 'var(--success)' : 'var(--danger)'};" onclick="toggleUserBlock('${k}')">
+          ${isBlocked ? '🔓 Sblocca' : '🚫 Blocca'}
+        </button>
+      </div>
+    `;
+    box.appendChild(item);
   });
 }
+// === FINE BLOCCO 18 - PARTE 3 DI 5 ===
 
-function toggleUserRandomPermission(key) {
-  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+// === INIZIO BLOCCO 18 - PARTE 4 DI 5 ===
+function toggleUserRandomPerm(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
   const nextVal = !(usersRegistry[key].randomAllowed === true);
   usersRegistry[key].randomAllowed = nextVal;
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   if (useCloud) db.ref('users/' + key + '/randomAllowed').set(nextVal);
   renderUsersAdminList();
-  if (currentUser && currentUser.toLowerCase() === key && typeof updateRandomTabVisibility === 'function') {
-    updateRandomTabVisibility();
-  }
+  updateRandomTabVisibility();
 }
 
-function toggleUserFeetPermission(key) {
-  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+function toggleUserFeetPerm(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
   const nextVal = !(usersRegistry[key].feetAllowed === true);
   usersRegistry[key].feetAllowed = nextVal;
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   if (useCloud) db.ref('users/' + key + '/feetAllowed').set(nextVal);
   renderUsersAdminList();
-  if (currentUser && currentUser.toLowerCase() === key && typeof updateFeetCreateVisibility === 'function') {
-    updateFeetCreateVisibility();
-  }
+  updateFeetCreateVisibility();
 }
 
-function toggleUserVoicePermission(key) {
-  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+function toggleUserVoicePerm(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
   const nextVal = !(usersRegistry[key].voiceAllowed === true);
   usersRegistry[key].voiceAllowed = nextVal;
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   if (useCloud) db.ref('users/' + key + '/voiceAllowed').set(nextVal);
   renderUsersAdminList();
-  if (currentUser && currentUser.toLowerCase() === key && typeof updateVoiceBoxVisibility === 'function') {
-    updateVoiceBoxVisibility();
-  }
+  updateVoiceBoxVisibility();
 }
 
 function toggleUserBlock(key) {
-  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
+  if (!isAdmin || !usersRegistry[key]) return;
   const nextBlocked = !(usersRegistry[key].blocked === true);
   usersRegistry[key].blocked = nextBlocked;
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
@@ -3076,242 +3186,42 @@ function toggleUserBlock(key) {
   renderUsersAdminList();
 }
 
-function deleteUserAccount(key) {
-  if (!isAdmin || !usersRegistry[key] || key === 'admin') return;
-  if (!confirm(`Eliminare definitivamente l'account "${usersRegistry[key].name || key}" (@${key})?`)) return;
+function renameRegisteredUser(oldKey) {
+  if (!isAdmin || !usersRegistry[oldKey]) return;
+  const oldName = usersRegistry[oldKey].name || oldKey;
+  const newName = prompt(`Nuovo nome per "${oldName}":`, oldName);
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  const cleanName = newName.trim();
+  const newKey = cleanName.toLowerCase();
+  if (newKey !== oldKey && usersRegistry.hasOwnProperty(newKey)) {
+    return alert("⚠️ Esiste già un utente con questo nome!");
+  }
+  const userData = { ...usersRegistry[oldKey], name: cleanName };
+  if (newKey !== oldKey) {
+    delete usersRegistry[oldKey];
+    usersRegistry[newKey] = userData;
+    if (useCloud) {
+      db.ref('users/' + oldKey).remove();
+      db.ref('users/' + newKey).set(userData);
+    }
+  } else {
+    usersRegistry[oldKey] = userData;
+    if (useCloud) db.ref('users/' + oldKey + '/name').set(cleanName);
+  }
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+}
+
+function deleteRegisteredUser(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
+  const displayName = usersRegistry[key].name || key;
+  if (!confirm(`🗑️ Sei sicuro di voler eliminare definitivamente l'utente "${displayName}"?`)) return;
   delete usersRegistry[key];
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   if (useCloud) db.ref('users/' + key).remove();
   renderUsersAdminList();
 }
-// === FINE BLOCCO 18 - PARTE 1B ===
 
-
-
-
-
-
-
-// === INIZIO BLOCCO 18 - PARTE 2 ===
-let adminPasswordSaved = localStorage.getItem('vb_admin_pass') || 'monkeys2025';
-let localMaintBypass = sessionStorage.getItem('vb_maint_bypass') === 'true';
-
-function checkUserBlockStatus() {
-  const overlay = document.getElementById('blockedOverlay');
-  const reasonTxt = document.getElementById('blockedReasonText');
-  if (!overlay) return;
-
-  if (isAdmin) {
-    overlay.style.display = 'none';
-    return;
-  }
-
-  const key = (currentUser || '').toLowerCase();
-  const userBlocked = (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked === true);
-  const maintActive = globalMaintenanceBlocked && !localMaintBypass;
-
-  if (maintActive || userBlocked) {
-    if (reasonTxt) {
-      reasonTxt.innerText = maintActive
-        ? "Manutenzione parete in corso: l'accesso a tutti gli utenti è temporaneamente sospeso."
-        : "Questo utente è stato temporaneamente bloccato dall'Amministratore.";
-    }
-    overlay.style.display = 'flex';
-  } else {
-    overlay.style.display = 'none';
-  }
-}
-
-function unlockBlockedScreen() {
-  const inp = document.getElementById('unlockBlockedPassInput');
-  const pass = inp ? inp.value.trim() : '';
-  if (pass !== adminPasswordSaved) {
-    return alert("❌ Password Gestore errata!");
-  }
-  if (inp) inp.value = '';
-
-  const key = (currentUser || '').toLowerCase();
-  if (usersRegistry.hasOwnProperty(key) && usersRegistry[key].blocked) {
-    usersRegistry[key].blocked = false;
-    if (useCloud) db.ref('users/' + key).update({ blocked: false });
-    else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  }
-  if (globalMaintenanceBlocked) {
-    localMaintBypass = true;
-    sessionStorage.setItem('vb_maint_bypass', 'true');
-  }
-  checkUserBlockStatus();
-  if (isAdmin) renderUsersAdminList();
-  alert("✅ Accesso riattivato per questo dispositivo!");
-}
-
-function switchUserFromBlocked() {
-  document.getElementById('blockedOverlay').style.display = 'none';
-  promptUsername();
-}
-
-function unlockAdmin() {
-  const pass = document.getElementById('adminPassInput').value.trim();
-  if (pass === adminPasswordSaved) {
-    isAdmin = true;
-    document.getElementById('adminLoginBox').style.display = 'none';
-    document.getElementById('adminUnlockedBadge').style.display = 'block';
-    document.getElementById('adminSection').style.display = 'block';
-    loadWallImage('map');
-    loadWallImage('diag');
-    updateMaintenanceBtnUI();
-    updateHtmlDocsVisibility();
-    renderUsersAdminList();
-    renderRoutes();
-    updateRandomTabVisibility();
-    updateFeetCreateVisibility();
-    updateVoiceBoxVisibility();
-    checkUserBlockStatus();
-  } else alert("Password Gestore errata!");
-}
-
-function toggleUserRandomPerm(userKey) {
-  if (!usersRegistry[userKey]) return;
-  const newVal = !(usersRegistry[userKey].randomAllowed === true);
-  usersRegistry[userKey].randomAllowed = newVal;
-  if (useCloud) db.ref('users/' + userKey).update({ randomAllowed: newVal });
-  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
-  updateRandomTabVisibility();
-}
-
-function toggleUserFeetPerm(userKey) {
-  if (!usersRegistry[userKey]) return;
-  const newVal = !(usersRegistry[userKey].feetAllowed === true);
-  usersRegistry[userKey].feetAllowed = newVal;
-  if (useCloud) db.ref('users/' + userKey).update({ feetAllowed: newVal });
-  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
-  updateFeetCreateVisibility();
-}
-
-function toggleUserVoicePerm(userKey) {
-  if (!usersRegistry[userKey]) return;
-  const newVal = !(usersRegistry[userKey].voiceAllowed === true);
-  usersRegistry[userKey].voiceAllowed = newVal;
-  if (useCloud) db.ref('users/' + userKey).update({ voiceAllowed: newVal });
-  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
-  updateVoiceBoxVisibility();
-}
-
-function toggleUserBlock(userKey) {
-  if (!usersRegistry[userKey]) return;
-  const newVal = !(usersRegistry[userKey].blocked === true);
-  usersRegistry[userKey].blocked = newVal;
-  if (useCloud) db.ref('users/' + userKey).update({ blocked: newVal });
-  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  renderUsersAdminList();
-  checkUserBlockStatus();
-}
-
-function renameRegisteredUser(oldKey) {
-  const oldObj = usersRegistry[oldKey];
-  if (!oldObj) return;
-  const newName = prompt(`Inserisci il nuovo nome per "${oldObj.name}":`, oldObj.name);
-  if (!newName || !newName.trim() || newName.trim() === oldObj.name) return;
-  const cleanNew = newName.trim();
-  const newKey = cleanNew.toLowerCase();
-  if (usersRegistry[newKey] && newKey !== oldKey) return alert("⚠️ Esiste già un utente con questo nome!");
-
-  const updatedObj = {
-    name: cleanNew,
-    pass: oldObj.pass,
-    randomAllowed: oldObj.randomAllowed || false,
-    feetAllowed: oldObj.feetAllowed || false,
-    voiceAllowed: oldObj.voiceAllowed || false,
-    blocked: oldObj.blocked || false,
-    personalData: oldObj.personalData || null
-  };
-  delete usersRegistry[oldKey];
-  usersRegistry[newKey] = updatedObj;
-
-  if (useCloud) {
-    if (newKey !== oldKey) db.ref('users/' + oldKey).remove();
-    db.ref('users/' + newKey).set(updatedObj);
-  } else {
-    localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-  }
-
-  routesData.forEach(r => {
-    if (r.author && r.author.toLowerCase() === oldKey) {
-      r.author = cleanNew;
-      if (useCloud) {
-        const folder = getFolderForRoute(r.wall, r.type);
-        db.ref(folder + '/' + r.id).update({ author: cleanNew });
-      }
-    }
-  });
-  if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
-
-  if (currentUser.toLowerCase() === oldKey) {
-    currentUser = cleanNew;
-    localStorage.setItem('vb_user', currentUser);
-    document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
-    document.getElementById('profileUserName').innerText = currentUser;
-  }
-  renderUsersAdminList();
-  renderRoutes();
-  alert(`✅ Utente rinominato in "${cleanNew}"!`);
-}
-
-function deleteRegisteredUser(userKey) {
-  const uObj = usersRegistry[userKey];
-  if (!uObj) return;
-  const userRoutes = routesData.filter(r => r.author && r.author.toLowerCase() === userKey);
-
-  if (userRoutes.length > 0) {
-    const newOwner = prompt(
-      `⚠️ L'utente "${uObj.name}" ha tracciato ${userRoutes.length} percorsi.\n\nScrivi il nome dell'utente a cui trasferire i suoi percorsi prima di eliminarlo (lascia vuoto per "Admin"):`,
-      "Admin"
-    );
-    if (newOwner === null) return;
-    const targetAuthor = newOwner.trim() || "Admin";
-    userRoutes.forEach(r => {
-      r.author = targetAuthor;
-      if (useCloud) {
-        const folder = getFolderForRoute(r.wall, r.type);
-        db.ref(folder + '/' + r.id).update({ author: targetAuthor });
-      }
-    });
-    if (!useCloud) localStorage.setItem('vb_routes', JSON.stringify(routesData));
-  } else {
-    if (!confirm(`Eliminare definitivamente l'utente "${uObj.name}"?`)) return;
-  }
-
-  delete usersRegistry[userKey];
-  if (useCloud) db.ref('users/' + userKey).remove();
-  else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
-
-  renderUsersAdminList();
-  renderRoutes();
-  alert(`✅ Utente "${uObj.name}" eliminato!`);
-}
-
-function changeAdminPassword() {
-  const newPass = document.getElementById('newAdminPassInput').value.trim();
-  if (newPass.length < 4) return alert("La password deve avere almeno 4 caratteri.");
-  adminPasswordSaved = newPass;
-  localStorage.setItem('vb_admin_pass', newPass);
-  if (useCloud) db.ref('config/adminPassword').set(newPass);
-  document.getElementById('newAdminPassInput').value = '';
-  alert("✅ Password Gestore aggiornata!");
-}
-
-function forceUnlockWall(wall) {
-  if (useCloud) db.ref('locks/' + wall).set({ user: 'Sblocco Admin', forceDisconnect: true });
-  setTimeout(() => { if (useCloud) db.ref('locks/' + wall).remove(); }, 1500);
-  alert("Comando di sblocco forzato inviato alla parete " + wall);
-}
-// === FINE BLOCCO 18A ===
-
-
-// === INIZIO BLOCCO 18B ===
 let activeDiagLed = -1;
 if (typeof zoomLevels === 'object' && zoomLevels) {
   zoomLevels.preview = 100;
@@ -3390,7 +3300,9 @@ function enablePinchZoom(scrollId, wrapperId, modeKey) {
     startDist = 0;
   }, { passive: true });
 }
+// === FINE BLOCCO 18 - PARTE 4 DI 5 ===
 
+// === INIZIO BLOCCO 18 - PARTE 5 DI 5 ===
 enablePinchZoom('createScroll', 'createWrapper', 'create');
 enablePinchZoom('mapScroll', 'mapWrapper', 'map');
 enablePinchZoom('diagScroll', 'diagWrapper', 'diag');
@@ -3534,7 +3446,5 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
-<!-- === FINE BLOCCO 18B === -->
-
-
+<!-- === FINE BLOCCO 18 - PARTE 5 DI 5 === -->
 
