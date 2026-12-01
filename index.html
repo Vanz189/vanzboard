@@ -711,53 +711,88 @@
       <div id="accAdminSecBody" class="card" style="display:none;">
         <label style="margin-top:0;">🔌 Controllo Connessioni Pareti (Sblocco Forzato):</label>
         <div class="row">
-          <button class="btn btn-danger btn-sm" onclick="forceUnlockWall('SX')">🔓 Scollega Parete SX</button>
-          <button class="btn btn-danger btn-sm" onclick="forceUnlockWall('DX')">🔓 Scollega Parete DX</button>
+          <button class="btn btn-danger btn-sm" style="height:38px;" onclick="forceUnlockWall('SX')">🔓 Scollega Parete SX</button>
+          <button class="btn btn-danger btn-sm" style="height:38px;" onclick="forceUnlockWall('DX')">🔓 Scollega Parete DX</button>
         </div>
         <label>🔑 Cambia Password Gestore:</label>
         <div class="row">
-          <input type="password" id="newAdminPassInput" placeholder="Nuova password...">
-          <button class="btn btn-primary btn-sm" style="flex:0.6" onclick="changeAdminPassword()">💾 Salva</button>
+          <input type="password" id="newAdminPassInput" placeholder="Nuova password..." style="margin-top:0;">
+          <button class="btn btn-primary btn-sm" style="flex:0.6; height:40px;" onclick="changeAdminPassword()">💾 Salva</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<div id="closeVoteModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:2500; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:400px; width:100%; text-align:center; border:2px solid var(--success); margin:0;">
+    <h3 style="color:var(--success); margin:0 0 4px 0;">🎉 PERCORSO CHIUSO!</h3>
+    <div id="cvRouteTitle" style="font-size:0.95rem; font-weight:bold; color:#fff; margin-bottom:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nome Percorso</div>
+
+    <div style="font-size:0.82rem; color:var(--muted); font-weight:bold; margin-bottom:6px;">1. In quanti tentativi l'hai chiuso?</div>
+    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:6px; margin-bottom:8px;">
+      <button id="cvTryBtn_1" class="btn btn-dark btn-sm" style="width:100%; height:40px; padding:0; font-size:0.86rem; color:var(--danger); border-color:var(--danger);" onclick="selectCloseTries(1)">⚡1</button>
+      <button id="cvTryBtn_2" class="btn btn-secondary btn-sm" style="width:100%; height:40px; padding:0; font-size:0.9rem;" onclick="selectCloseTries(2)">2</button>
+      <button id="cvTryBtn_3" class="btn btn-secondary btn-sm" style="width:100%; height:40px; padding:0; font-size:0.9rem;" onclick="selectCloseTries(3)">3</button>
+      <button id="cvTryBtn_4" class="btn btn-secondary btn-sm" style="width:100%; height:40px; padding:0; font-size:0.9rem;" onclick="selectCloseTries(4)">4</button>
+      <button id="cvTryBtn_5" class="btn btn-secondary btn-sm" style="width:100%; height:40px; padding:0; font-size:0.9rem;" onclick="selectCloseTries(5)">5+</button>
+    </div>
+    <div id="cvCustomTriesBox" style="display:none; margin-bottom:10px;">
+      <input type="number" id="cvCustomTriesInput" value="5" min="5" max="99" style="text-align:center; height:38px; margin-top:0;" placeholder="Inserisci numero tentativi...">
+    </div>
+
+    <div style="font-size:0.82rem; color:var(--muted); font-weight:bold; margin:10px 0 4px 0;">2. Che voto dai a questo percorso?</div>
+    <div id="cvStarsRow" style="display:flex; justify-content:center; gap:10px; margin:4px 0;">
+      <span id="cvStar_1" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(1)">★</span>
+      <span id="cvStar_2" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(2)">★</span>
+      <span id="cvStar_3" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(3)">★</span>
+      <span id="cvStar_4" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(4)">★</span>
+      <span id="cvStar_5" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(5)">★</span>
+    </div>
+    <div id="cvStarLabel" style="font-size:0.8rem; color:var(--warn); min-height:18px; margin-bottom:12px;">Tocca una stella per votare (opzionale)</div>
+
+    <button class="btn btn-success" style="margin-top:0;" onclick="confirmCloseAndVote()">✅ CONFERMA CHIUSURA E VOTO</button>
+    <button id="btnRemoveClosedRecord" class="btn btn-dark btn-sm" style="width:100%; margin-top:8px; color:var(--danger); border-color:var(--danger); display:none;" onclick="removeCurrentClosedRecord()">🗑️ Rimuovi dalle mie chiusure</button>
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeCloseVoteModal()">✖ Annulla</button>
+  </div>
+</div>
+
 <div id="blockedOverlay" style="display:none; position:fixed; inset:0; background:#000000; z-index:2000; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto;">
-  <div style="max-width:380px; width:100%; text-align:center; border:2px solid var(--danger); border-radius:16px; padding:20px; background:#0d0d0d;">
+  <div style="max-width:380px; width:100%; text-align:center; border:2px solid var(--danger); border-radius:16px; padding:20px; background:#0f0f10;">
     <div style="font-size:2.6rem; margin-bottom:6px;">⛔</div>
     <h2 style="color:var(--danger); margin:0 0 6px 0; letter-spacing:1px;">UTENTE BLOCCATO</h2>
     <p id="blockedReasonText" style="font-size:0.88rem; color:#ccc; margin-bottom:14px;">L'accesso all'app è stato temporaneamente sospeso dall'Amministratore.</p>
-    <input type="password" id="unlockBlockedPassInput" placeholder="Inserisci Password Gestore..." onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
+    <input type="password" id="unlockBlockedPassInput" placeholder="Inserisci Password Gestore...">
     <button class="btn btn-warn" style="margin-top:10px;" onclick="unlockBlockedScreen()">🔓 SBLOCCA ACCESSO</button>
-    <button class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="switchUserFromBlocked()">🚪 Cambia Utente</button>
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px; width:100%;" onclick="switchUserFromBlocked()">🚪 Cambia Utente</button>
   </div>
 </div>
 
 <div id="loginModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:999; align-items:flex-start; justify-content:center; padding:18px 16px; overflow-y:auto;">
   <div class="card" style="max-width:400px; width:100%; text-align:center; border:2px solid var(--primary); margin-bottom:160px;">
     <img src="logo.png" alt="Logo Monkeys Planet" style="width:72px; height:72px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; margin:0 auto 8px auto; display:block;">
-    <h2 style="color:var(--primary); margin:0 0 6px 0;">VANZBOARD</h2>
+    <h2 style="color:var(--primary); margin:0 0 8px 0;">VANZBOARD</h2>
     <button id="btnLoginBleGuide" class="btn btn-info btn-sm" style="display:none; width:100%; margin:0 0 10px 0; padding:9px;" onclick="openHtmlDocModal('bluetooth')">📲 Come collegarsi al Bluetooth (Istruzioni)</button>
     <div style="display:flex; gap:6px; margin-bottom:8px;">
       <button id="tabAuthLogin" class="btn btn-primary btn-sm" style="flex:1; padding:9px;" onclick="setAuthMode('login')">🔑 Accedi</button>
       <button id="tabAuthReg" class="btn btn-secondary btn-sm" style="flex:1; padding:9px;" onclick="setAuthMode('register')">📝 Nuovo Utente</button>
     </div>
-    <input type="text" id="usernameInput" placeholder="Nome Utente" onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
-    <input type="password" id="userpassInput" placeholder="Password Personale" onfocus="this.scrollIntoView({behavior:'smooth', block:'center'})">
+    <input type="text" id="usernameInput" placeholder="Nome Utente">
+    <input type="password" id="userpassInput" placeholder="Password Personale">
     <button id="btnAuthSubmit" class="btn btn-success" style="margin-top:12px" onclick="confirmUsername()">ENTRA NELL'APP</button>
   </div>
 </div>
 
 <div id="htmlDocModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:3000; flex-direction:column; padding:12px;">
-  <div style="max-width:800px; width:100%; margin:0 auto; display:flex; justify-content:space-between; align-items:center; background:#1e1e1e; padding:10px 14px; border-radius:10px 10px 0 0; border:1px solid #333;">
+  <div style="max-width:800px; width:100%; margin:0 auto; display:flex; justify-content:space-between; align-items:center; background:#1e1e1e; padding:10px 14px; border-radius:12px 12px 0 0; border:1px solid #333;">
     <b id="htmlDocModalTitle" style="color:var(--accent); font-size:0.95rem;">Documento</b>
     <button class="btn-sm btn-danger" style="margin:0; padding:5px 12px;" onclick="closeHtmlDocModal()">✖ Chiudi</button>
   </div>
-  <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 10px 10px;"></iframe>
+  <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
-<!-- === FINE BLOCCO 5 === -->
+<!-- === FINE BLOCCO 5 - PARTE 3B === -->
+
+
 
 
 
@@ -1713,8 +1748,7 @@ function renderRoutes() {
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
       <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
-      <div style="display:grid; grid-template-columns: ${canEdit ? '1.3fr 1fr 1fr 0.9fr' : '1.4fr 1fr 1fr'}; gap:6px; margin-top:8px;">
-        <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="event.stopPropagation(); voteRoute('${r.id}')">⭐ Vota</button>
+      <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr 0.85fr' : '1fr 1fr'}; gap:6px; margin-top:8px;">
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
         ${canEdit ? `<button class="btn btn-dark btn-sm" style="width:100%; margin:0;" title="Opzioni percorso" onclick="toggleCardGearMenu('${r.id}', event)">⚙️</button>` : ''}
@@ -1741,54 +1775,205 @@ function renderRoutes() {
 
 
 // === INIZIO BLOCCO 12 ===
-function togglePreviewMap() {
-  const box = document.getElementById('previewWallBox');
-  if (box.style.display === 'block') { box.style.display = 'none'; return; }
-  box.style.display = 'block';
-  const wall = activeRoute.wall;
-  const data = wallsConfig[wall] || { img: '', holds: [] };
-  document.getElementById('previewWallImg').src = data.img || '';
-  const layer = document.getElementById('previewDotsLayer');
-  layer.innerHTML = '';
+let cvSelectedTries = 1;
+let cvSelectedStars = 0;
 
-  const isBoulder = activeRoute.type === 'boulder';
-  (data.holds || []).forEach(h => {
-    const dot = document.createElement('div');
-    dot.className = 'hold-dot';
-    dot.style.left = h.x + '%'; dot.style.top = h.y + '%';
-    dot.innerText = h.led;
-
-    if (isBoulder) {
-      if ((activeRoute.bStart || []).includes(h.led)) dot.classList.add('sel-bstart');
-      else if ((activeRoute.bEnd || []).includes(h.led)) dot.classList.add('sel-bend');
-      else if ((activeRoute.hands || []).includes(h.led)) dot.classList.add('sel-hand');
+function selectCloseTries(n) {
+  cvSelectedTries = n;
+  [1, 2, 3, 4, 5].forEach(k => {
+    const btn = document.getElementById('cvTryBtn_' + k);
+    if (!btn) return;
+    if (k === n) {
+      btn.className = 'btn btn-dark btn-sm';
+      btn.style.color = 'var(--danger)';
+      btn.style.borderColor = 'var(--danger)';
     } else {
-      if ((activeRoute.hands || []).includes(h.led)) dot.classList.add('sel-hand');
-      else if ((activeRoute.feet || []).includes(h.led)) dot.classList.add('sel-foot');
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.style.color = '#f5f5f5';
+      btn.style.borderColor = '#3f3f3f';
     }
-    layer.appendChild(dot);
   });
+  const customBox = document.getElementById('cvCustomTriesBox');
+  if (customBox) customBox.style.display = (n === 5) ? 'block' : 'none';
 }
 
-async function restartRoute() {
+function selectCloseStars(stars) {
+  cvSelectedStars = stars;
+  const labels = {
+    1: '1 ★ — Non mi è piaciuto',
+    2: '2 ★★ — Discreto',
+    3: '3 ★★★ — Bello',
+    4: '4 ★★★★ — Molto bello!',
+    5: '5 ★★★★★ — Top assoluto!'
+  };
+  for (let i = 1; i <= 5; i++) {
+    const sEl = document.getElementById('cvStar_' + i);
+    if (!sEl) continue;
+    sEl.style.color = (i <= stars) ? '#ffd600' : '#444444';
+    sEl.style.transform = (i === stars) ? 'scale(1.18)' : 'scale(1)';
+  }
+  const lbl = document.getElementById('cvStarLabel');
+  if (lbl) lbl.innerText = labels[stars] || 'Tocca una stella per votare (opzionale)';
+}
+
+function closeCloseVoteModal() {
+  const m = document.getElementById('closeVoteModal');
+  if (m) m.style.display = 'none';
+}
+
+function markActiveRouteClosed() {
+  if (!activeRoute || activeRoute.isRandomDraft) return;
+  const pData = getPersonalData();
+  const existingIdx = pData.closed.findIndex(c => c.id === activeRoute.id);
+
+  const titleEl = document.getElementById('cvRouteTitle');
+  if (titleEl) titleEl.innerText = activeRoute.name;
+
+  const delBtn = document.getElementById('btnRemoveClosedRecord');
+  if (delBtn) delBtn.style.display = (existingIdx !== -1) ? 'block' : 'none';
+
+  const initialTries = (existingIdx !== -1 && pData.closed.at(existingIdx).tries) ? pData.closed.at(existingIdx).tries : 1;
+  if (initialTries >= 5) {
+    selectCloseTries(5);
+    const inp = document.getElementById('cvCustomTriesInput');
+    if (inp) inp.value = initialTries;
+  } else {
+    selectCloseTries(initialTries);
+  }
+
+  selectCloseStars(0);
+
+  const m = document.getElementById('closeVoteModal');
+  if (m) m.style.display = 'flex';
+}
+
+function removeCurrentClosedRecord() {
   if (!activeRoute) return;
-  routeLoadedOnESP = false;
-  await nextStep();
+  const pData = getPersonalData();
+  const existingIdx = pData.closed.findIndex(c => c.id === activeRoute.id);
+  if (existingIdx !== -1) {
+    pData.closed.splice(existingIdx, 1);
+    savePersonalData(pData);
+  }
+  closeCloseVoteModal();
+  updateActivePersonalButtons();
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
 }
 
-async function clearWall() {
-  routeLoadedOnESP = false;
-  if (voiceActive) stopVoiceControl();
-  await sendBLE('p');
-  if (activeRoute) {
-    if (activeRoute.type === 'boulder') {
-      const totB = (activeRoute.bStart ? activeRoute.bStart.length : 0) + activeRoute.hands.length + (activeRoute.bEnd ? activeRoute.bEnd.length : 0);
-      document.getElementById('stepIndicator').innerText = `Parete pulita. Totale prese Boulder: ${totB}`;
+function confirmCloseAndVote() {
+  if (!activeRoute || activeRoute.isRandomDraft) return;
+
+  let tries = cvSelectedTries;
+  if (cvSelectedTries === 5) {
+    const customVal = parseInt(document.getElementById('cvCustomTriesInput').value);
+    tries = (!isNaN(customVal) && customVal >= 5) ? customVal : 5;
+  }
+
+  const pData = getPersonalData();
+  const existingIdx = pData.closed.findIndex(c => c.id === activeRoute.id);
+  const rec = {
+    id: activeRoute.id,
+    name: activeRoute.name,
+    grade: activeRoute.grade,
+    type: activeRoute.type || 'circuito',
+    wall: activeRoute.wall || 'SX',
+    tries: tries,
+    date: new Date().toLocaleDateString('it-IT'),
+    ts: Date.now()
+  };
+
+  if (existingIdx !== -1) pData.closed.splice(existingIdx, 1);
+  pData.closed.unshift(rec);
+  pData.todo = pData.todo.filter(x => x !== activeRoute.id);
+  savePersonalData(pData);
+
+  if (cvSelectedStars >= 1 && cvSelectedStars <= 5) {
+    const r = activeRoute;
+    const newCount = (r.votesCount || 0) + 1;
+    const newRating = (((r.rating || 0) * (r.votesCount || 0)) + cvSelectedStars) / newCount;
+    r.votesCount = newCount;
+    r.rating = newRating;
+
+    if (useCloud) {
+      const folder = getFolderForRoute(r.wall, r.type);
+      db.ref(folder + '/' + r.id).update({ rating: newRating, votesCount: newCount });
     } else {
-      document.getElementById('stepIndicator').innerText = `Parete pulita (${activeRoute.hands.length} movimenti).`;
-      const bar = document.getElementById('progressBarFill');
-      if (bar) { bar.style.width = '0%'; bar.innerText = '0%'; }
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
     }
+
+    const totalHolds = r.type === 'boulder'
+      ? ((r.bStart ? r.bStart.length : 0) + (r.hands ? r.hands.length : 0) + (r.bEnd ? r.bEnd.length : 0))
+      : (r.hands ? r.hands.length : 0);
+    const metaEl = document.getElementById('activeMeta');
+    if (metaEl) {
+      metaEl.innerText = `${r.angle || '?'}° • ${totalHolds} prese • ⭐ ${newRating.toFixed(1)} (${newCount})`;
+    }
+  }
+
+  closeCloseVoteModal();
+  updateActivePersonalButtons();
+  renderRoutes();
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
+}
+
+function toggleActivePersonal(listName) {
+  if (!activeRoute || activeRoute.isRandomDraft) return;
+  const pData = getPersonalData();
+  const idx = pData[listName].indexOf(activeRoute.id);
+  if (idx === -1) pData[listName].push(activeRoute.id);
+  else pData[listName].splice(idx, 1);
+  savePersonalData(pData);
+  updateActivePersonalButtons();
+  renderRoutes();
+}
+
+function togglePersonalTag(id, listName, e) {
+  if (e) e.stopPropagation();
+  const pData = getPersonalData();
+  const idx = pData[listName].indexOf(id);
+  if (idx === -1) pData[listName].push(id);
+  else pData[listName].splice(idx, 1);
+  savePersonalData(pData);
+  updateActivePersonalButtons();
+  renderRoutes();
+}
+
+function voteRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  const v = parseInt(prompt(`Dai un voto da 1 a 5 stelle a "${r.name}":`));
+  if (isNaN(v) || v < 1 || v > 5) return alert("Inserisci un numero valido da 1 a 5.");
+  const newCount = (r.votesCount || 0) + 1;
+  const newRating = (((r.rating || 0) * (r.votesCount || 0)) + v) / newCount;
+  if (useCloud) {
+    const folder = getFolderForRoute(r.wall, r.type);
+    db.ref(folder + '/' + id).update({ rating: newRating, votesCount: newCount });
+  } else {
+    r.rating = newRating; r.votesCount = newCount;
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
+  }
+}
+
+function deleteRoute(id) {
+  const r = routesData.find(x => x.id === id);
+  if (!r) return;
+  if (!isAdmin && (!r.author || r.author.toLowerCase() !== currentUser.toLowerCase())) {
+    return alert("Puoi eliminare solo i percorsi creati da te!");
+  }
+  if (!confirm(`Vuoi eliminare definitivamente "${r.name}"?`)) return;
+  if (activeRoute && activeRoute.id === id) {
+    activeRoute = null;
+    document.getElementById('playerCard').style.display = 'none';
+  }
+  if (useCloud) {
+    const folder = getFolderForRoute(r.wall, r.type);
+    db.ref(folder + '/' + id).remove();
+  } else {
+    routesData = routesData.filter(x => x.id !== id);
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
   }
 }
 // === FINE BLOCCO 12 ===
