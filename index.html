@@ -505,8 +505,30 @@
       </div>
     </div>
 
+    <button id="accTrainRankBtn" class="acc-btn" onclick="toggleAccordion('train', 'Rank')">
+      <span>🏆 2. Classifica Banane 🍌</span><span>▶</span>
+    </button>
+    <div id="accTrainRankBody" class="card" style="display:none;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <button id="btnRankGender_M" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:var(--danger); border-color:var(--danger);" onclick="setRankFilter('gender', 'M')">👨 Maschi</button>
+        <button id="btnRankGender_F" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setRankFilter('gender', 'F')">👩 Femmine</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:10px;">
+        <button id="btnRankCat_all" class="btn btn-dark btn-sm" style="width:100%; height:36px; font-size:0.78rem; color:var(--danger); border-color:var(--danger);" onclick="setRankFilter('cat', 'all')">🌍 Generale</button>
+        <button id="btnRankCat_circuito" class="btn btn-secondary btn-sm" style="width:100%; height:36px; font-size:0.78rem;" onclick="setRankFilter('cat', 'circuito')">🔁 Circuiti</button>
+        <button id="btnRankCat_boulder" class="btn btn-secondary btn-sm" style="width:100%; height:36px; font-size:0.78rem;" onclick="setRankFilter('cat', 'boulder')">🪨 Boulder</button>
+      </div>
+
+      <div id="rankRulesHint" style="font-size:0.74rem; color:var(--muted); background:#161616; border:1px solid #2f2f2f; border-radius:6px; padding:7px 9px; margin-bottom:10px;">
+        🍌 Più un percorso è raro, più vale (fino al 100%). Bonus tentativi: <b>Flash +20%</b>, <b>2° +10%</b>, <b>3° +5%</b>. Tocca un atleta per il dettaglio.
+      </div>
+
+      <div id="leaderboardList"></div>
+    </div>
+
     <button id="accTrainStopBtn" class="acc-btn" onclick="toggleAccordion('train', 'Stop')">
-      <span>⏱️ 2. Cronometro Allenamento</span><span>▶</span>
+      <span>⏱️ 3. Cronometro Allenamento</span><span>▶</span>
     </button>
     <div id="accTrainStopBody" class="card" style="display:none;">
       <div id="stopwatchDisplay" class="timer-display">00:00.0</div>
@@ -518,7 +540,7 @@
     </div>
 
     <button id="accTrainTimerBtn" class="acc-btn" onclick="toggleAccordion('train', 'Timer')">
-      <span>⏳ 3. Timer Recupero (con Allarme)</span><span>▶</span>
+      <span>⏳ 4. Timer Recupero (con Allarme)</span><span>▶</span>
     </button>
     <div id="accTrainTimerBody" class="card" style="display:none;">
       <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:8px;">
@@ -540,6 +562,8 @@
     </div>
   </div>
 <!-- === FINE BLOCCO 5 - PARTE 1 === -->
+
+
 
 
 
@@ -806,7 +830,6 @@
     <button class="btn btn-secondary btn-sm" style="margin-top:8px; width:100%;" onclick="switchUserFromBlocked()">🚪 Cambia Utente</button>
   </div>
 </div>
-
 <div id="loginModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:999; align-items:flex-start; justify-content:center; padding:18px 16px; overflow-y:auto;">
   <div class="card" style="max-width:400px; width:100%; text-align:center; border:2px solid var(--primary); margin-bottom:160px;">
     <img src="logo.png" alt="Logo Monkeys Planet" style="width:72px; height:72px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; margin:0 auto 8px auto; display:block;">
@@ -818,7 +841,37 @@
     </div>
     <input type="text" id="usernameInput" placeholder="Nome Utente">
     <input type="password" id="userpassInput" placeholder="Password Personale">
+    <div id="regGenderBox" style="display:none; margin-top:10px; text-align:left;">
+      <label style="margin-top:0; margin-bottom:5px; color:var(--accent); font-weight:bold;">Categoria Classifica *</label>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button type="button" id="btnRegGender_M" class="btn btn-secondary btn-sm" style="width:100%; height:40px;" onclick="selectRegGender('M')">👨 Maschio</button>
+        <button type="button" id="btnRegGender_F" class="btn btn-secondary btn-sm" style="width:100%; height:40px;" onclick="selectRegGender('F')">👩 Femmina</button>
+      </div>
+    </div>
     <button id="btnAuthSubmit" class="btn btn-success" style="margin-top:12px" onclick="confirmUsername()">ENTRA NELL'APP</button>
+  </div>
+</div>
+
+<div id="genderSetupModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:2600; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:380px; width:100%; text-align:center; border:2px solid var(--accent); margin:0;">
+    <div style="font-size:2.2rem; margin-bottom:4px;">🏆🍌</div>
+    <h3 style="color:var(--accent); margin:0 0 6px 0;">NOVITÀ: CLASSIFICA BANANE</h3>
+    <p style="font-size:0.86rem; color:#ccc; margin-bottom:14px;">Seleziona la tua categoria per partecipare automaticamente alle classifiche Maschile e Femminile:</p>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <button class="btn btn-primary" style="margin-top:0; height:48px;" onclick="saveMissingGender('M')">👨 Maschio</button>
+      <button class="btn btn-info" style="margin-top:0; height:48px;" onclick="saveMissingGender('F')">👩 Femmina</button>
+    </div>
+  </div>
+</div>
+
+<div id="rankDetailModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:2600; align-items:center; justify-content:center; padding:14px;">
+  <div class="card" style="max-width:440px; width:100%; max-height:82vh; display:flex; flex-direction:column; border:2px solid var(--warn); margin:0;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+      <b id="rankDetailTitle" style="color:var(--warn); font-size:1rem;">Dettaglio Atleta</b>
+      <button class="btn btn-dark btn-sm" style="height:28px; padding:0 9px; color:#ff5252;" onclick="document.getElementById('rankDetailModal').style.display='none'">✖</button>
+    </div>
+    <div id="rankDetailSub" style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;"></div>
+    <div id="rankDetailList" style="overflow-y:auto; flex:1;"></div>
   </div>
 </div>
 
@@ -830,6 +883,7 @@
   <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
 <!-- === FINE BLOCCO 5 - PARTE 3B === -->
+
 
 
 
@@ -1097,15 +1151,35 @@ async function sendBLE(cmd) {
 
 
 
-// === INIZIO BLOCCO 8 ===
+<!-- === INIZIO BLOCCO 8 === -->
 let authMode = 'login';
+let selectedRegGender = '';
 let usersRegistry = JSON.parse(localStorage.getItem('vb_users_reg') || '{}');
+
+function selectRegGender(g) {
+  selectedRegGender = g;
+  const bM = document.getElementById('btnRegGender_M');
+  const bF = document.getElementById('btnRegGender_F');
+  if (bM) {
+    bM.className = g === 'M' ? 'btn btn-dark btn-sm' : 'btn btn-secondary btn-sm';
+    bM.style.color = g === 'M' ? 'var(--danger)' : '#f5f5f5';
+    bM.style.borderColor = g === 'M' ? 'var(--danger)' : '#3f3f3f';
+  }
+  if (bF) {
+    bF.className = g === 'F' ? 'btn btn-dark btn-sm' : 'btn btn-secondary btn-sm';
+    bF.style.color = g === 'F' ? 'var(--danger)' : '#f5f5f5';
+    bF.style.borderColor = g === 'F' ? 'var(--danger)' : '#3f3f3f';
+  }
+}
 
 function setAuthMode(mode) {
   authMode = mode;
   document.getElementById('tabAuthLogin').className = mode === 'login' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
   document.getElementById('tabAuthReg').className = mode === 'register' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
   document.getElementById('btnAuthSubmit').innerText = mode === 'login' ? 'ACCEDI' : 'REGISTRA E ENTRA';
+  const gBox = document.getElementById('regGenderBox');
+  if (gBox) gBox.style.display = (mode === 'register') ? 'block' : 'none';
+  if (mode === 'register') selectRegGender('');
 }
 
 function promptUsername() {
@@ -1124,7 +1198,18 @@ function confirmUsername() {
 
   if (authMode === 'register') {
     if (usersRegistry.hasOwnProperty(key)) return alert("⚠️ Questo nome utente è già registrato! Usa 'Accedi' oppure scegli un altro nome.");
-    const userObj = { name: rawName, pass: pass, randomAllowed: false, feetAllowed: false, voiceAllowed: false, blocked: false };
+    if (selectedRegGender !== 'M' && selectedRegGender !== 'F') {
+      return alert("⚠️ Seleziona Maschio o Femmina per la classifica!");
+    }
+    const userObj = {
+      name: rawName,
+      pass: pass,
+      gender: selectedRegGender,
+      randomAllowed: false,
+      feetAllowed: false,
+      voiceAllowed: false,
+      blocked: false
+    };
     usersRegistry[key] = userObj;
     if (useCloud) db.ref('users/' + key).set(userObj);
     else localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
@@ -1134,6 +1219,31 @@ function confirmUsername() {
     if (usersRegistry[key].pass !== pass) return alert("❌ Password errata per " + usersRegistry[key].name + "!");
     completeLogin(usersRegistry[key].name, false);
   }
+}
+
+function ensureUserGenderSelected() {
+  const key = (currentUser || '').toLowerCase();
+  if (!key || key === 'ospite' || !usersRegistry.hasOwnProperty(key)) return;
+  const g = usersRegistry[key].gender;
+  const modal = document.getElementById('genderSetupModal');
+  if (!modal) return;
+  if (g !== 'M' && g !== 'F') {
+    modal.style.display = 'flex';
+  } else {
+    modal.style.display = 'none';
+  }
+}
+
+function saveMissingGender(g) {
+  const key = (currentUser || '').toLowerCase();
+  if (!key || !usersRegistry.hasOwnProperty(key)) return;
+  usersRegistry[key].gender = g;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/gender').set(g);
+  const modal = document.getElementById('genderSetupModal');
+  if (modal) modal.style.display = 'none';
+  if (typeof rankFilterGender !== 'undefined') rankFilterGender = g;
+  if (typeof renderTrainingStats === 'function') renderTrainingStats();
 }
 
 function completeLogin(validName, isFirstRegistration = false) {
@@ -1150,6 +1260,7 @@ function completeLogin(validName, isFirstRegistration = false) {
   if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
   if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
   if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+  ensureUserGenderSelected();
   renderRoutes();
   if (typeof renderTrainingStats === 'function') renderTrainingStats();
 
@@ -1175,9 +1286,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
     if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
     if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+    ensureUserGenderSelected();
   }
 });
-// === FINE BLOCCO 8 ===
+<!-- === FINE BLOCCO 8 === -->
+
 
 
 
@@ -1249,7 +1362,7 @@ function updateRandomTabVisibility() {
 
 
 
-// === INIZIO BLOCCO 10 ===
+<!-- === INIZIO BLOCCO 10 === -->
 let globalMaintenanceBlocked = localStorage.getItem('vb_maint_block') === 'true';
 let htmlDocsStore = { bluetooth: '', info: '', news: '' };
 let htmlDocsNames = { bluetooth: '', info: '', news: '' };
@@ -1334,11 +1447,14 @@ function initAppData() {
         usersRegistry = snap.val();
         localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
         syncUserPersonalFromCloud();
+        if (typeof ensureUserGenderSelected === 'function') ensureUserGenderSelected();
         if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
         if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
         if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
         if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
         if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
+        if (typeof renderLeaderboard === 'function') renderLeaderboard();
+        renderRoutes();
       }
     });
     db.ref('docs').on('value', snap => {
@@ -1414,7 +1530,8 @@ function updateLockBanner() {
   if (msgs.length > 0) { alertBox.innerHTML = msgs.join('<br>'); alertBox.style.display = 'block'; }
   else alertBox.style.display = 'none';
 }
-// === FINE BLOCCO 10 ===
+<!-- === FINE BLOCCO 10 === -->
+
 
 
 
@@ -1693,7 +1810,7 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
 
 
 
-// === INIZIO BLOCCO 11 - PARTE 3 ===
+<!-- === INIZIO BLOCCO 11 - PARTE 3 === -->
 function renderRoutes() {
   const wall = document.getElementById('wallSelect').value;
   const type = document.getElementById('typeFilter').value;
@@ -1743,6 +1860,8 @@ function renderRoutes() {
     climbPage.insertBefore(pCard, list);
   }
 
+  const repeatMap = (typeof buildRouteRepeatCounts === 'function') ? buildRouteRepeatCounts() : {};
+
   list.innerHTML = filtered.length === 0 ? '<div class="card" style="text-align:center;color:#888">Nessun percorso trovato in questa lista.</div>' : '';
 
   let insertedActiveCard = false;
@@ -1769,6 +1888,10 @@ function renderRoutes() {
     const newPill = isRouteNewBadge(r) ? `<span class="new-pill" style="margin:0; flex-shrink:0;">NEW</span>` : '';
     const shortDate = r.date ? `📅 ${formatShortDate(r.date)}` : '';
 
+    const repCount = repeatMap[r.id] || 0;
+    const bananaVal = (typeof getRouteCurrentBananas === 'function') ? getRouteCurrentBananas(r.grade, r.type, repCount) : 0;
+    const bananaTag = bananaVal > 0 ? `| 🍌 ${bananaVal}` : '';
+
     const div = document.createElement('div');
     div.className = 'route-item';
     div.style.cssText = (cardStyle ? cardStyle : '') + ' cursor:pointer;';
@@ -1787,7 +1910,7 @@ function renderRoutes() {
         <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👤 ${r.author || 'Anonimo'}</span>
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
-      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${startH}</div>
+      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${bananaTag} ${startH}</div>
       <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr 0.85fr' : '1fr 1fr'}; gap:6px; margin-top:8px;">
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
@@ -1805,7 +1928,8 @@ function renderRoutes() {
     climbPage.insertBefore(pCard, list);
   }
 }
-// === FINE BLOCCO 11 ===
+<!-- === FINE BLOCCO 11 === -->
+
 
 
 
@@ -2025,7 +2149,230 @@ function deleteRoute(id) {
 
 
 
-// === INIZIO BLOCCO 13 ===
+<!-- === INIZIO BLOCCO 13 === -->
+const BOULDER_BASE_BANANAS = {
+  "Bianco": 150,
+  "Blu": 300,
+  "Verde": 500,
+  "Giallo": 750,
+  "Rosso": 1050,
+  "Nero": 1400
+};
+
+let rankFilterGender = 'M';
+let rankFilterCat = 'all';
+let rankGenderInitialized = false;
+
+function getBaseBananas(grade, type) {
+  const isBld = (type === 'boulder' || BOULDER_GRADES.includes(grade));
+  if (isBld) {
+    return BOULDER_BASE_BANANAS[grade] || 150;
+  }
+  const idx = GRADES_ORDER.indexOf(grade);
+  return idx >= 0 ? (idx + 1) * 100 : 100;
+}
+
+function buildRouteRepeatCounts() {
+  const counts = {};
+  Object.keys(usersRegistry || {}).forEach(uKey => {
+    const u = usersRegistry[uKey];
+    const closed = (u && u.personalData && Array.isArray(u.personalData.closed)) ? u.personalData.closed : [];
+    const seen = {};
+    closed.forEach(c => {
+      if (c && c.id && !seen[c.id]) {
+        seen[c.id] = true;
+        counts[c.id] = (counts[c.id] || 0) + 1;
+      }
+    });
+  });
+  return counts;
+}
+
+function getRouteCurrentBananas(grade, type, repeatCount) {
+  const base = getBaseBananas(grade, type);
+  const n = Math.max(1, Number(repeatCount) || 0);
+  const rarityFactor = Math.max(0.40, 1 / (1 + 0.15 * (n - 1)));
+  return Math.round(base * rarityFactor);
+}
+
+function getTriesBonusMultiplier(tries) {
+  const t = Number(tries) || 4;
+  if (t === 1) return 1.20;
+  if (t === 2) return 1.10;
+  if (t === 3) return 1.05;
+  return 1.00;
+}
+
+function setRankFilter(kind, val) {
+  if (kind === 'gender') rankFilterGender = val;
+  if (kind === 'cat') rankFilterCat = val;
+  renderLeaderboard();
+}
+
+function syncRankFilterPills() {
+  ['M', 'F'].forEach(g => {
+    const btn = document.getElementById('btnRankGender_' + g);
+    if (!btn) return;
+    if (rankFilterGender === g) {
+      btn.className = 'btn btn-dark btn-sm';
+      btn.style.color = 'var(--danger)';
+      btn.style.borderColor = 'var(--danger)';
+    } else {
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.style.color = '#f5f5f5';
+      btn.style.borderColor = '#3f3f3f';
+    }
+  });
+  ['all', 'circuito', 'boulder'].forEach(c => {
+    const btn = document.getElementById('btnRankCat_' + c);
+    if (!btn) return;
+    if (rankFilterCat === c) {
+      btn.className = 'btn btn-dark btn-sm';
+      btn.style.color = 'var(--danger)';
+      btn.style.borderColor = 'var(--danger)';
+    } else {
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.style.color = '#f5f5f5';
+      btn.style.borderColor = '#3f3f3f';
+    }
+  });
+}
+
+function computeUserBananaBreakdown(userKey, repeatMap, catFilter) {
+  const u = usersRegistry[userKey];
+  if (!u || !u.personalData || !Array.isArray(u.personalData.closed)) {
+    return { total: 0, count: 0, items: [] };
+  }
+  let total = 0;
+  let count = 0;
+  const items = [];
+
+  u.personalData.closed.forEach(c => {
+    if (!c || !c.id) return;
+    const isBld = (c.type === 'boulder' || BOULDER_GRADES.includes(c.grade));
+    const itemType = isBld ? 'boulder' : 'circuito';
+    if (catFilter !== 'all' && itemType !== catFilter) return;
+
+    const reps = repeatMap[c.id] || 1;
+    const routeValue = getRouteCurrentBananas(c.grade, itemType, reps);
+    const mult = getTriesBonusMultiplier(c.tries);
+    const pts = Math.round(routeValue * mult);
+
+    total += pts;
+    count++;
+    items.push({
+      id: c.id,
+      name: c.name || 'Percorso',
+      grade: c.grade || '?',
+      type: itemType,
+      tries: Number(c.tries) || 1,
+      reps: reps,
+      pts: pts
+    });
+  });
+
+  items.sort((a, b) => b.pts - a.pts);
+  return { total, count, items };
+}
+
+function renderLeaderboard() {
+  const box = document.getElementById('leaderboardList');
+  if (!box) return;
+
+  if (!rankGenderInitialized) {
+    const myKey = (currentUser || '').toLowerCase();
+    if (usersRegistry[myKey] && (usersRegistry[myKey].gender === 'M' || usersRegistry[myKey].gender === 'F')) {
+      rankFilterGender = usersRegistry[myKey].gender;
+    }
+    rankGenderInitialized = true;
+  }
+
+  syncRankFilterPills();
+
+  const repeatMap = buildRouteRepeatCounts();
+  const rows = [];
+
+  Object.keys(usersRegistry || {}).forEach(uKey => {
+    const u = usersRegistry[uKey];
+    if (!u || u.gender !== rankFilterGender) return;
+    const breakdown = computeUserBananaBreakdown(uKey, repeatMap, rankFilterCat);
+    rows.push({
+      key: uKey,
+      name: u.name || uKey,
+      total: breakdown.total,
+      count: breakdown.count
+    });
+  });
+
+  rows.sort((a, b) => {
+    if (b.total !== a.total) return b.total - a.total;
+    return b.count - a.count;
+  });
+
+  if (rows.length === 0) {
+    box.innerHTML = `<div style="text-align:center; color:#888; font-size:0.85rem; padding:14px;">Nessun atleta registrato nella categoria ${rankFilterGender === 'M' ? 'Maschile' : 'Femminile'}.</div>`;
+    return;
+  }
+
+  const myKey = (currentUser || '').toLowerCase();
+  box.innerHTML = '';
+
+  rows.forEach((row, idx) => {
+    const pos = idx + 1;
+    const medal = pos === 1 ? '🥇' : (pos === 2 ? '🥈' : (pos === 3 ? '🥉' : `#${pos}`));
+    const isMe = row.key === myKey;
+    const borderCol = isMe ? 'var(--accent)' : (pos === 1 ? '#ffd600' : '#333');
+
+    const div = document.createElement('div');
+    div.style.cssText = `background:#161616; border:1px solid ${borderCol}; border-left:5px solid ${borderCol}; border-radius:8px; padding:10px 12px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;`;
+    div.onclick = () => openRankUserDetail(row.key);
+
+    div.innerHTML = `
+      <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+        <span style="font-size:1.05rem; font-weight:900; min-width:30px; text-align:center; color:${pos <= 3 ? 'var(--warn)' : '#aaa'};">${medal}</span>
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:bold; font-size:0.94rem; color:${isMe ? 'var(--accent)' : '#f5f5f5'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ${row.name} ${isMe ? '(Tu)' : ''}
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted);">${row.count} chiusure</div>
+        </div>
+      </div>
+      <div style="font-weight:900; font-size:1rem; color:var(--warn); flex-shrink:0;">
+        ${row.total} 🍌
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+function openRankUserDetail(userKey) {
+  const u = usersRegistry[userKey];
+  if (!u) return;
+  const repeatMap = buildRouteRepeatCounts();
+  const breakdown = computeUserBananaBreakdown(userKey, repeatMap, rankFilterCat);
+  const catLabel = rankFilterCat === 'all' ? 'Generale' : (rankFilterCat === 'boulder' ? 'Boulder' : 'Circuiti');
+
+  document.getElementById('rankDetailTitle').innerText = `${u.gender === 'F' ? '👩' : '👨'} ${u.name || userKey}`;
+  document.getElementById('rankDetailSub').innerText = `Classifica ${catLabel} • Totale: ${breakdown.total} 🍌 (${breakdown.count} chiusure)`;
+
+  const listEl = document.getElementById('rankDetailList');
+  if (breakdown.items.length === 0) {
+    listEl.innerHTML = '<div style="color:#888; font-size:0.84rem; text-align:center; padding:12px;">Nessuna chiusura in questa categoria.</div>';
+  } else {
+    listEl.innerHTML = breakdown.items.map(it => {
+      const triesLbl = it.tries === 1 ? '⚡Flash (+20%)' : (it.tries === 2 ? '2 giri (+10%)' : (it.tries === 3 ? '3 giri (+5%)' : `${it.tries} giri`));
+      return `<div style="background:#161616; border:1px solid #2e2e2e; border-radius:7px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:0.86rem; font-weight:bold; color:#f5f5f5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.name} <span style="color:var(--muted); font-weight:normal;">(${it.grade})</span></div>
+          <div style="font-size:0.72rem; color:var(--muted);">${triesLbl} &bull; ${it.reps} ripetitor${it.reps === 1 ? 'e' : 'i'}</div>
+        </div>
+        <div style="font-weight:bold; color:var(--warn); font-size:0.88rem; flex-shrink:0;">+${it.pts} 🍌</div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('rankDetailModal').style.display = 'flex';
+}
+
 function openRouteFromHistory(id) {
   const r = routesData.find(x => x.id === id);
   if (!r) return alert("Questo percorso non è più presente nell'elenco.");
@@ -2121,6 +2468,8 @@ function renderTrainingStats() {
       buildRecordCard('🔁 MIGLIOR CIRCUITO CHIUSO', cStat.maxRec, false) +
       buildRecordCard('🪨 MIGLIOR BOULDER CHIUSO', bStat.maxRec, true);
   }
+
+  renderLeaderboard();
 }
 
 function trySelectRoute(id) {
@@ -2130,7 +2479,8 @@ function trySelectRoute(id) {
   }
   selectRoute(id);
 }
-// === FINE BLOCCO 13 ===
+<!-- === FINE BLOCCO 13 === -->
+
 
 
 
@@ -3284,7 +3634,7 @@ function playAlarmBeep() {
 
 
 
-// === INIZIO BLOCCO 18 - PARTE 1 DI 5 ===
+<!-- === INIZIO BLOCCO 18 - PARTE 1 DI 5 === -->
 function unlockAdmin() {
   const pass = document.getElementById('adminPassInput').value.trim();
   if (pass === adminPasswordSaved) {
@@ -3326,7 +3676,7 @@ function forceUnlockWall(wallKey) {
 
 function toggleAccordion(group, section) {
   const map = {
-    train: ['Stats', 'Stop', 'Timer'],
+    train: ['Stats', 'Rank', 'Stop', 'Timer'],
     admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec', 'Csv']
   };
   const list = map[group] || [];
@@ -3340,6 +3690,9 @@ function toggleAccordion(group, section) {
     btn.classList.toggle('open', shouldOpen);
     const arrow = btn.querySelector('span:last-child');
     if (arrow) arrow.innerText = shouldOpen ? '▼' : '▶';
+    if (shouldOpen && group === 'train' && s === 'Rank') {
+      renderLeaderboard();
+    }
     if (shouldOpen && group === 'admin' && s === 'Users') {
       renderUsersAdminList();
     }
@@ -3415,7 +3768,7 @@ function setAllUsersVoicePerm(allow) {
   renderUsersAdminList();
   updateVoiceBoxVisibility();
 }
-// === FINE BLOCCO 18 - PARTE 1 DI 5 ===
+<!-- === FINE BLOCCO 18 - PARTE 1 DI 5 === -->
 
 
 
@@ -3541,7 +3894,17 @@ function deleteHtmlDoc(docKey) {
 }
 // === FINE BLOCCO 18 - PARTE 2 DI 5 ===
 
-// === INIZIO BLOCCO 18 - PARTE 3 DI 5 ===
+<!-- === INIZIO BLOCCO 18 - PARTE 3 DI 5 === -->
+function toggleUserGenderAdmin(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
+  const nextG = usersRegistry[key].gender === 'M' ? 'F' : 'M';
+  usersRegistry[key].gender = nextG;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/gender').set(nextG);
+  renderUsersAdminList();
+  if (typeof renderLeaderboard === 'function') renderLeaderboard();
+}
+
 function renderUsersAdminList() {
   const box = document.getElementById('adminUsersList');
   if (!box) return;
@@ -3570,6 +3933,7 @@ function renderUsersAdminList() {
     const rndAllow = u.randomAllowed === true;
     const feetAllow = u.feetAllowed === true;
     const voiceAllow = u.voiceAllowed === true;
+    const gLabel = u.gender === 'F' ? '👩 F' : (u.gender === 'M' ? '👨 M' : '❓ M/F');
 
     const item = document.createElement('div');
     item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : '#333'}; border-radius:8px; padding:10px; margin-bottom:8px;`;
@@ -3577,6 +3941,7 @@ function renderUsersAdminList() {
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
         <b style="font-size:0.95rem; color:${isBlocked ? 'var(--danger)' : '#fff'}; word-break:break-word; flex:1;">${displayName} ${isBlocked ? '⛔' : ''}</b>
         <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Cambia Maschio/Femmina" onclick="toggleUserGenderAdmin('${k}')">${gLabel}</button>
           <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
           <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
         </div>
@@ -3599,7 +3964,8 @@ function renderUsersAdminList() {
     box.appendChild(item);
   });
 }
-// === FINE BLOCCO 18 - PARTE 3 DI 5 ===
+<!-- === FINE BLOCCO 18 - PARTE 3 DI 5 === -->
+
 
 // === INIZIO BLOCCO 18 - PARTE 4 DI 5 ===
 function toggleUserRandomPerm(key) {
