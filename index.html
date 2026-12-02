@@ -391,12 +391,24 @@
         <div>
           <label>Grado *</label>
           <select id="routeGrade">
-            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
-            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
-            <option value="6A" selected>6A</option><option value="6B">6B</option><option value="6C">6C</option>
-            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
-            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
-            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+            <option value="4A">4A</option><option value="4A+">4A+</option>
+            <option value="4B">4B</option><option value="4B+">4B+</option>
+            <option value="4C">4C</option><option value="4C+">4C+</option>
+            <option value="5A">5A</option><option value="5A+">5A+</option>
+            <option value="5B">5B</option><option value="5B+">5B+</option>
+            <option value="5C">5C</option><option value="5C+">5C+</option>
+            <option value="6A" selected>6A</option><option value="6A+">6A+</option>
+            <option value="6B">6B</option><option value="6B+">6B+</option>
+            <option value="6C">6C</option><option value="6C+">6C+</option>
+            <option value="7A">7A</option><option value="7A+">7A+</option>
+            <option value="7B">7B</option><option value="7B+">7B+</option>
+            <option value="7C">7C</option><option value="7C+">7C+</option>
+            <option value="8A">8A</option><option value="8A+">8A+</option>
+            <option value="8B">8B</option><option value="8B+">8B+</option>
+            <option value="8C">8C</option><option value="8C+">8C+</option>
+            <option value="9A">9A</option><option value="9A+">9A+</option>
+            <option value="9B">9B</option><option value="9B+">9B+</option>
+            <option value="9C">9C</option><option value="9C+">9C+</option>
           </select>
         </div>
         <div>
@@ -445,12 +457,24 @@
           <label>Difficoltà Target *</label>
           <select id="rndGrade">
             <option value="">-- Seleziona --</option>
-            <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option>
-            <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
-            <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option>
-            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option>
-            <option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option>
-            <option value="9A">9A</option><option value="9B">9B</option><option value="9C">9C</option>
+            <option value="4A">4A</option><option value="4A+">4A+</option>
+            <option value="4B">4B</option><option value="4B+">4B+</option>
+            <option value="4C">4C</option><option value="4C+">4C+</option>
+            <option value="5A">5A</option><option value="5A+">5A+</option>
+            <option value="5B">5B</option><option value="5B+">5B+</option>
+            <option value="5C">5C</option><option value="5C+">5C+</option>
+            <option value="6A">6A</option><option value="6A+">6A+</option>
+            <option value="6B">6B</option><option value="6B+">6B+</option>
+            <option value="6C">6C</option><option value="6C+">6C+</option>
+            <option value="7A">7A</option><option value="7A+">7A+</option>
+            <option value="7B">7B</option><option value="7B+">7B+</option>
+            <option value="7C">7C</option><option value="7C+">7C+</option>
+            <option value="8A">8A</option><option value="8A+">8A+</option>
+            <option value="8B">8B</option><option value="8B+">8B+</option>
+            <option value="8C">8C</option><option value="8C+">8C+</option>
+            <option value="9A">9A</option><option value="9A+">9A+</option>
+            <option value="9B">9B</option><option value="9B+">9B+</option>
+            <option value="9C">9C</option><option value="9C+">9C+</option>
           </select>
         </div>
         <div>
@@ -929,8 +953,12 @@ let editingHandIndex = -1, insertAtIndex = -1, editingRouteId = null;
 let zoomLevels = { create: 100, map: 100, diag: 100 };
 
 const GRADES_ORDER = [
-  "4A","4B","4C","5A","5B","5C","6A","6B","6C",
-  "7A","7B","7C","8A","8B","8C","9A","9B","9C"
+  "4A","4A+","4B","4B+","4C","4C+",
+  "5A","5A+","5B","5B+","5C","5C+",
+  "6A","6A+","6B","6B+","6C","6C+",
+  "7A","7A+","7B","7B+","7C","7C+",
+  "8A","8A+","8B","8B+","8C","8C+",
+  "9A","9A+","9B","9B+","9C","9C+"
 ];
 
 function startFirebaseCloud() {
@@ -955,6 +983,7 @@ function startFirebaseCloud() {
 }
 startFirebaseCloud();
 // === FINE BLOCCO 6 ===
+
 
 
 
@@ -2261,7 +2290,7 @@ function getBaseBananas(grade, type) {
     return BOULDER_BASE_BANANAS[grade] || 150;
   }
   const idx = GRADES_ORDER.indexOf(grade);
-  return idx >= 0 ? (idx + 1) * 100 : 100;
+  return idx >= 0 ? (idx + 2) * 50 : 100;
 }
 
 function buildRouteRepeatCounts() {
