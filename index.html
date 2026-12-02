@@ -748,7 +748,7 @@
 
 <!-- === INIZIO BLOCCO 5 - PARTE 3B === -->
       <button id="accAdminSecBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Sec')">
-        <span>🔑 5. Sicurezza, Password &amp; Sblocco Pareti</span><span>▶</span>
+        <span>🔑 5. Sicurezza, Password &amp; Pulizia Server</span><span>▶</span>
       </button>
       <div id="accAdminSecBody" class="card" style="display:none;">
         <label style="margin-top:0;">🔌 Controllo Connessioni Pareti (Sblocco Forzato):</label>
@@ -760,6 +760,24 @@
         <div class="row">
           <input type="password" id="newAdminPassInput" placeholder="Nuova password..." style="margin-top:0;">
           <button class="btn btn-primary btn-sm" style="flex:0.6; height:40px;" onclick="changeAdminPassword()">💾 Salva</button>
+        </div>
+
+        <div style="border-top:1px solid #333; margin-top:14px; padding-top:10px;">
+          <label style="margin-top:0; color:var(--danger); font-weight:bold;">🧹 Pulizia Percorsi Vecchi per Data (Tutte le pareti):</label>
+          <div class="row" style="margin-top:6px;">
+            <div>
+              <label style="margin-top:0; font-size:0.76rem;">Dal (incluso)</label>
+              <input type="date" id="purgeDateFrom" style="margin-top:3px; height:38px;">
+            </div>
+            <div>
+              <label style="margin-top:0; font-size:0.76rem;">Al (incluso)</label>
+              <input type="date" id="purgeDateTo" style="margin-top:3px; height:38px;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+            <button class="btn btn-danger btn-sm" style="width:100%; height:40px;" onclick="purgeRoutesByDateRange('circuito')">🗑️ Elimina Circuiti</button>
+            <button class="btn btn-danger btn-sm" style="width:100%; height:40px;" onclick="purgeRoutesByDateRange('boulder')">🗑️ Elimina Boulder</button>
+          </div>
         </div>
       </div>
 
@@ -876,7 +894,6 @@
   <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
 <!-- === FINE BLOCCO 5 - PARTE 3B === -->
-
 
 
 
@@ -3679,6 +3696,60 @@ function forceUnlockWall(wallKey) {
   alert(`🔓 Segnale di sblocco inviato alla Parete ${wallKey}.`);
 }
 
+function purgeRoutesByDateRange(targetType) {
+  if (!isAdmin) return alert("⚠️ Solo il Gestore può eseguire questa operazione.");
+  const fromVal = document.getElementById('purgeDateFrom').value;
+  const toVal = document.getElementById('purgeDateTo').value;
+  if (!fromVal || !toVal) {
+    return alert("⚠️ Seleziona entrambe le date (Dal e Al) prima di procedere!");
+  }
+
+  const fParts = fromVal.split('-');
+  const tParts = toVal.split('-');
+  const startMs = new Date(parseInt(fParts[0], 10), parseInt(fParts[1], 10) - 1, parseInt(fParts[2], 10), 0, 0, 0, 0).getTime();
+  const endMs = new Date(parseInt(tParts[0], 10), parseInt(tParts[1], 10) - 1, parseInt(tParts[2], 10), 23, 59, 59, 999).getTime();
+
+  if (startMs > endMs) {
+    return alert("⚠️ La data 'Dal' non può essere successiva alla data 'Al'!");
+  }
+
+  const typeLabel = targetType === 'boulder' ? 'BOULDER' : 'CIRCUITI';
+  const toDelete = routesData.filter(r => {
+    if (r.type !== targetType) return false;
+    const ts = getRouteTimestamp(r);
+    return ts >= startMs && ts <= endMs;
+  });
+
+  if (toDelete.length === 0) {
+    return alert(`ℹ️ Nessun ${targetType === 'boulder' ? 'boulder' : 'circuito'} trovato nel periodo selezionato.`);
+  }
+
+  const fromIt = `${fParts[2]}/${fParts[1]}/${fParts[0]}`;
+  const toIt = `${tParts[2]}/${tParts[1]}/${tParts[0]}`;
+  const msg = `⚠️ ATTENZIONE: OPERAZIONE IRREVERSIBILE!\n\nTrovati ${toDelete.length} ${typeLabel} creati dal ${fromIt} al ${toIt} (su tutte le pareti).\n\nVuoi eliminarli definitivamente dal server?`;
+  if (!confirm(msg)) return;
+
+  if (activeRoute && toDelete.some(x => x.id === activeRoute.id)) {
+    activeRoute = null;
+    const pCard = document.getElementById('playerCard');
+    if (pCard) pCard.style.display = 'none';
+  }
+
+  if (useCloud) {
+    toDelete.forEach(r => {
+      const folder = getFolderForRoute(r.wall, r.type);
+      db.ref(folder + '/' + r.id).remove();
+    });
+  } else {
+    const delIds = new Set(toDelete.map(x => x.id));
+    routesData = routesData.filter(x => !delIds.has(x.id));
+    localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    renderRoutes();
+  }
+
+  alert(`✅ Eliminati con successo ${toDelete.length} ${typeLabel} dal server.`);
+}
+
 function toggleAccordion(group, section) {
   const map = {
     train: ['Stats', 'Rank', 'Stop', 'Timer'],
@@ -3774,6 +3845,7 @@ function setAllUsersVoicePerm(allow) {
   updateVoiceBoxVisibility();
 }
 <!-- === FINE BLOCCO 18 - PARTE 1 DI 5 === -->
+
 
 
 
