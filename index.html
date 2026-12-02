@@ -141,7 +141,7 @@
 
 <div class="nav-tabs" style="top:96px;">
   <button id="nav-climb" class="nav-tab active" onclick="switchTab('climb', this)">Arrampica</button>
-  <button id="nav-create" class="nav-tab" onclick="switchTab('create', this)">Traccia</button>
+  <button id="nav-create" class="nav-tab" style="display:none;" onclick="switchTab('create', this)">Traccia</button>
   <button id="nav-random" class="nav-tab" style="display:none;" onclick="switchTab('random', this)">Random</button>
   <button id="nav-timer" class="nav-tab" onclick="switchTab('timer', this)">Stats</button>
   <button id="nav-admin" class="nav-tab" onclick="switchTab('admin', this)">Admin</button>
@@ -686,13 +686,17 @@
           <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--success);" onclick="setAllUsersRandomPerm(true)">🎲 Random Tutti: SÌ</button>
           <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersRandomPerm(false)">🚫 Random Tutti: NO</button>
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
           <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--warn);" onclick="setAllUsersVoicePerm(true)">🎙️ Vocale Tutti: SÌ</button>
           <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersVoicePerm(false)">🚫 Vocale Tutti: NO</button>
         </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px; color:var(--primary);" onclick="setAllUsersCreatePerm(true)">✏️ Traccia Tutti: SÌ</button>
+          <button class="btn btn-secondary btn-sm" style="width:100%; height:36px;" onclick="setAllUsersCreatePerm(false)">🚫 Traccia Tutti: NO</button>
+        </div>
         <div id="usersCountBadge" style="font-size:0.8rem; color:var(--accent); margin-bottom:6px; font-weight:bold;"></div>
         <input type="text" id="adminUserSearch" placeholder="🔍 Cerca utente per nome..." oninput="renderUsersAdminList()">
-        <div id="adminUsersList" style="margin-top:10px; max-height:340px; overflow-y:auto;"></div>
+        <div id="adminUsersList" style="margin-top:10px; max-height:420px; overflow-y:auto;"></div>
       </div>
 
       <button id="accAdminDocsBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Docs')">
@@ -743,6 +747,7 @@
         </div>
       </div>
 <!-- === FINE BLOCCO 5 - PARTE 3A === -->
+
 
 
 
@@ -1163,6 +1168,7 @@ async function sendBLE(cmd) {
 let authMode = 'login';
 let selectedRegGender = '';
 let usersRegistry = JSON.parse(localStorage.getItem('vb_users_reg') || '{}');
+let defaultUserPerms = JSON.parse(localStorage.getItem('vb_def_perms') || '{"randomAllowed":false,"feetAllowed":false,"voiceAllowed":false,"createAllowed":true}');
 
 function selectRegGender(g) {
   selectedRegGender = g;
@@ -1197,6 +1203,46 @@ function promptUsername() {
   document.getElementById('loginModal').style.display = 'flex';
 }
 
+function getEffectiveDefaultPerms() {
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length > 0) {
+    const pick = (prop, fallback) => {
+      const hasTrue = keys.some(k => usersRegistry[k] && usersRegistry[k][prop] === true);
+      const hasFalse = keys.some(k => usersRegistry[k] && usersRegistry[k][prop] !== true);
+      if (hasTrue && !hasFalse) return true;
+      if (hasFalse && !hasTrue) return false;
+      return Boolean(defaultUserPerms[prop] !== undefined ? defaultUserPerms[prop] : fallback);
+    };
+    return {
+      randomAllowed: pick('randomAllowed', false),
+      feetAllowed: pick('feetAllowed', false),
+      voiceAllowed: pick('voiceAllowed', false),
+      createAllowed: pick('createAllowed', true)
+    };
+  }
+  return {
+    randomAllowed: defaultUserPerms.randomAllowed === true,
+    feetAllowed: defaultUserPerms.feetAllowed === true,
+    voiceAllowed: defaultUserPerms.voiceAllowed === true,
+    createAllowed: defaultUserPerms.createAllowed !== false
+  };
+}
+
+function recordUserLoginTimestamp(userKey) {
+  if (!userKey || userKey === 'ospite' || !usersRegistry.hasOwnProperty(userKey)) return;
+  const nowTs = Date.now();
+  const nowStr = new Date().toLocaleDateString('it-IT');
+  usersRegistry[userKey].lastLogin = nowTs;
+  usersRegistry[userKey].lastLoginDate = nowStr;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) {
+    db.ref('users/' + userKey).update({
+      lastLogin: nowTs,
+      lastLoginDate: nowStr
+    });
+  }
+}
+
 function confirmUsername() {
   const rawName = document.getElementById('usernameInput').value.trim();
   const pass = document.getElementById('userpassInput').value.trim();
@@ -1209,14 +1255,21 @@ function confirmUsername() {
     if (selectedRegGender !== 'M' && selectedRegGender !== 'F') {
       return alert("⚠️ Seleziona Maschio o Femmina per la classifica!");
     }
+    const inherited = getEffectiveDefaultPerms();
+    const nowTs = Date.now();
+    const nowStr = new Date().toLocaleDateString('it-IT');
     const userObj = {
       name: rawName,
       pass: pass,
       gender: selectedRegGender,
-      randomAllowed: false,
-      feetAllowed: false,
-      voiceAllowed: false,
-      blocked: false
+      randomAllowed: inherited.randomAllowed,
+      feetAllowed: inherited.feetAllowed,
+      voiceAllowed: inherited.voiceAllowed,
+      createAllowed: inherited.createAllowed,
+      isStaff: false,
+      blocked: false,
+      lastLogin: nowTs,
+      lastLoginDate: nowStr
     };
     usersRegistry[key] = userObj;
     if (useCloud) db.ref('users/' + key).set(userObj);
@@ -1225,6 +1278,7 @@ function confirmUsername() {
   } else {
     if (!usersRegistry.hasOwnProperty(key)) return alert("⚠️ Utente non trovato! Se è la prima volta, tocca 'Nuovo Utente'.");
     if (usersRegistry[key].pass !== pass) return alert("❌ Password errata per " + usersRegistry[key].name + "!");
+    recordUserLoginTimestamp(key);
     completeLogin(usersRegistry[key].name, false);
   }
 }
@@ -1264,6 +1318,7 @@ function completeLogin(validName, isFirstRegistration = false) {
   document.getElementById('loginModal').style.display = 'none';
   if (typeof syncUserPersonalFromCloud === 'function') syncUserPersonalFromCloud();
   loadVoiceKeywordUI();
+  if (typeof updateCreateTabVisibility === 'function') updateCreateTabVisibility();
   if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
   if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
   if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
@@ -1290,6 +1345,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('userDisplay').innerText = 'Utente: ' + currentUser;
     document.getElementById('profileUserName').innerText = currentUser;
     loadVoiceKeywordUI();
+    if (typeof updateCreateTabVisibility === 'function') updateCreateTabVisibility();
     if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
     if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
     if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
@@ -1303,8 +1359,33 @@ window.addEventListener('DOMContentLoaded', () => {
 
 
 
-// === INIZIO BLOCCO 9 ===
+<!-- === INIZIO BLOCCO 9 === -->
+function canCurrentUserCreate() {
+  if (isAdmin) return true;
+  const userKey = (currentUser || '').toLowerCase();
+  if (!userKey || userKey === 'ospite') return false;
+  if (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(userKey)) {
+    return usersRegistry[userKey].createAllowed !== false;
+  }
+  return defaultUserPerms.createAllowed !== false;
+}
+
+function updateCreateTabVisibility() {
+  const createTab = document.getElementById('nav-create');
+  if (!createTab) return;
+  const allowed = canCurrentUserCreate();
+  createTab.style.display = allowed ? 'flex' : 'none';
+  const createPage = document.getElementById('page-create');
+  if (!allowed && createPage && createPage.classList.contains('active')) {
+    switchTab('climb', document.getElementById('nav-climb'));
+  }
+}
+
 function switchTab(tabName, btn) {
+  if (tabName === 'create' && !canCurrentUserCreate()) {
+    return alert("⚠️ Non sei abilitato alla scheda Traccia. Chiedi l'autorizzazione al Gestore.");
+  }
+
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + tabName).classList.add('active');
@@ -1340,33 +1421,14 @@ function toggleTraceGuide() {
   if (arr) arr.innerText = open ? '▼' : '▶';
 }
 
-function toggleAccordion(group, sectionName) {
-  const sections = group === 'admin' ? ['Map', 'Diag', 'Users', 'Docs', 'Sec'] : ['Stats', 'Stop', 'Timer'];
-  sections.forEach(sec => {
-    const body = document.getElementById('acc' + (group === 'admin' ? 'Admin' : 'Train') + sec + 'Body');
-    const btn = document.getElementById('acc' + (group === 'admin' ? 'Admin' : 'Train') + sec + 'Btn');
-    if (!body || !btn) return;
-    const isTarget = (sec === sectionName);
-    const shouldOpen = isTarget && (body.style.display === 'none');
-    body.style.display = shouldOpen ? 'block' : 'none';
-    btn.classList.toggle('open', shouldOpen);
-    const arrow = btn.querySelector('span:last-child');
-    if (arrow) arrow.innerText = shouldOpen ? '▼' : '▶';
-    if (shouldOpen && group === 'admin' && sec === 'Map') loadWallImage('map');
-    if (shouldOpen && group === 'admin' && sec === 'Diag') loadWallImage('diag');
-  });
-}
-
 function updateRandomTabVisibility() {
   const rndTab = document.getElementById('nav-random');
   if (!rndTab) return;
   const userKey = (currentUser || '').toLowerCase();
   const allowedUser = (typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(userKey) && usersRegistry[userKey].randomAllowed === true);
-  rndTab.style.display = (isAdmin || allowedUser) ? 'block' : 'none';
+  rndTab.style.display = (isAdmin || allowedUser) ? 'flex' : 'none';
 }
-// === FINE BLOCCO 9 ===
-
-
+<!-- === FINE BLOCCO 9 === -->
 
 
 
@@ -1374,6 +1436,7 @@ function updateRandomTabVisibility() {
 let globalMaintenanceBlocked = localStorage.getItem('vb_maint_block') === 'true';
 let htmlDocsStore = { bluetooth: '', info: '', news: '' };
 let htmlDocsNames = { bluetooth: '', info: '', news: '' };
+let loginDateStampedThisSession = false;
 
 let routesStore = {
   SX: { circuito: [], boulder: [] },
@@ -1450,13 +1513,25 @@ function syncUserPersonalFromCloud() {
 
 function initAppData() {
   if (useCloud) {
+    db.ref('config/defaultPerms').on('value', snap => {
+      if (snap.val()) {
+        defaultUserPerms = { ...defaultUserPerms, ...snap.val() };
+        localStorage.setItem('vb_def_perms', JSON.stringify(defaultUserPerms));
+      }
+    });
     db.ref('users').on('value', snap => {
       if (snap.val()) {
         usersRegistry = snap.val();
         localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+        const myKey = (currentUser || '').toLowerCase();
+        if (!loginDateStampedThisSession && myKey && myKey !== 'ospite' && usersRegistry.hasOwnProperty(myKey)) {
+          loginDateStampedThisSession = true;
+          if (typeof recordUserLoginTimestamp === 'function') recordUserLoginTimestamp(myKey);
+        }
         syncUserPersonalFromCloud();
         if (typeof ensureUserGenderSelected === 'function') ensureUserGenderSelected();
         if (isAdmin && typeof renderUsersAdminList === 'function') renderUsersAdminList();
+        if (typeof updateCreateTabVisibility === 'function') updateCreateTabVisibility();
         if (typeof updateRandomTabVisibility === 'function') updateRandomTabVisibility();
         if (typeof updateFeetCreateVisibility === 'function') updateFeetCreateVisibility();
         if (typeof updateVoiceBoxVisibility === 'function') updateVoiceBoxVisibility();
@@ -1539,7 +1614,6 @@ function updateLockBanner() {
   else alertBox.style.display = 'none';
 }
 <!-- === FINE BLOCCO 10 === -->
-
 
 
 
@@ -1819,6 +1893,12 @@ function matchesSearchAndPersonal(r, pFilter, search, pData) {
 
 
 <!-- === INIZIO BLOCCO 11 - PARTE 3 === -->
+function isAuthorStaff(authorName) {
+  if (!authorName) return false;
+  const key = String(authorName).trim().toLowerCase();
+  return Boolean(typeof usersRegistry !== 'undefined' && usersRegistry.hasOwnProperty(key) && usersRegistry[key].isStaff === true);
+}
+
 function renderRoutes() {
   const wall = document.getElementById('wallSelect').value;
   const type = document.getElementById('typeFilter').value;
@@ -1875,7 +1955,8 @@ function renderRoutes() {
       return;
     }
 
-    const canEdit = isAdmin || (r.author && r.author.toLowerCase() === currentUser.toLowerCase());
+    const isOwner = r.author && r.author.toLowerCase() === currentUser.toLowerCase();
+    const canEdit = isAdmin || (isOwner && (typeof canCurrentUserCreate !== 'function' || canCurrentUserCreate()));
     const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
     const totalHolds = r.type === 'boulder'
       ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
@@ -1889,6 +1970,7 @@ function renderRoutes() {
     const closedBadge = closedRec ? `<span style="font-size:0.76rem; color:var(--success); white-space:nowrap;">✅${closedRec.tries === 1 ? '⚡1' : closedRec.tries + 'x'}</span>` : '';
     const newPill = isRouteNewBadge(r) ? `<span class="new-pill" style="margin:0; flex-shrink:0;">NEW</span>` : '';
     const shortDate = r.date ? `📅 ${formatShortDate(r.date)}` : '';
+    const authorIcon = isAuthorStaff(r.author) ? '🦍' : '👤';
 
     const repCount = repeatMap[r.id] || 0;
     const bananaVal = (typeof getRouteCurrentBananas === 'function') ? getRouteCurrentBananas(r.grade, r.type, repCount) : 0;
@@ -1909,7 +1991,7 @@ function renderRoutes() {
         </div>
       </div>
       <div class="route-subrow" style="gap:8px;">
-        <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👤 ${r.author || 'Anonimo'}</span>
+        <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${authorIcon} ${r.author || 'Anonimo'}</span>
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
       <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese ${bananaTag} ${startH}</div>
@@ -2581,7 +2663,8 @@ function selectRoute(id) {
 
   const authSpan = document.getElementById('activeAuthorSpan');
   const dateSpan = document.getElementById('activeDateSpan');
-  if (authSpan) authSpan.innerText = `👤 ${r.author || 'Anonimo'}`;
+  const authorIcon = (typeof isAuthorStaff === 'function' && isAuthorStaff(r.author)) ? '🦍' : '👤';
+  if (authSpan) authSpan.innerText = `${authorIcon} ${r.author || 'Anonimo'}`;
   if (dateSpan) dateSpan.innerText = r.date ? `📅 ${formatShortDate(r.date)}` : '';
 
   const totalHolds = isBoulder
@@ -2694,6 +2777,7 @@ function updateProgressUI(shown, total, finished = false) {
   bar.innerText = pct + '%';
 }
 <!-- === FINE BLOCCO 14 === -->
+
 
 
 
@@ -3664,6 +3748,7 @@ function unlockAdmin() {
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminUnlockedBadge').style.display = 'block';
     document.getElementById('adminSection').style.display = 'block';
+    updateCreateTabVisibility();
     updateRandomTabVisibility();
     updateFeetCreateVisibility();
     updateVoiceBoxVisibility();
@@ -3807,7 +3892,10 @@ function setAllUsersRandomPerm(allow) {
   if (!isAdmin) return;
   const keys = Object.keys(usersRegistry || {});
   if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? `Abilitare il tasto RANDOM per TUTTI i ${keys.length} utenti?` : `Disabilitare il tasto RANDOM per TUTTI i ${keys.length} utenti?`)) return;
+  if (!confirm(allow ? `Abilitare il tasto RANDOM per TUTTI i ${keys.length} utenti (e futuri iscritti)?` : `Disabilitare il tasto RANDOM per TUTTI i ${keys.length} utenti (e futuri iscritti)?`)) return;
+  defaultUserPerms.randomAllowed = allow;
+  localStorage.setItem('vb_def_perms', JSON.stringify(defaultUserPerms));
+  if (useCloud) db.ref('config/defaultPerms/randomAllowed').set(allow);
   keys.forEach(k => {
     usersRegistry[k].randomAllowed = allow;
     if (useCloud) db.ref('users/' + k + '/randomAllowed').set(allow);
@@ -3821,7 +3909,10 @@ function setAllUsersFeetPerm(allow) {
   if (!isAdmin) return;
   const keys = Object.keys(usersRegistry || {});
   if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? `Abilitare le prese PIEDI per TUTTI i ${keys.length} utenti?` : `Disabilitare le prese PIEDI per TUTTI i ${keys.length} utenti?`)) return;
+  if (!confirm(allow ? `Abilitare le prese PIEDI per TUTTI i ${keys.length} utenti (e futuri iscritti)?` : `Disabilitare le prese PIEDI per TUTTI i ${keys.length} utenti (e futuri iscritti)?`)) return;
+  defaultUserPerms.feetAllowed = allow;
+  localStorage.setItem('vb_def_perms', JSON.stringify(defaultUserPerms));
+  if (useCloud) db.ref('config/defaultPerms/feetAllowed').set(allow);
   keys.forEach(k => {
     usersRegistry[k].feetAllowed = allow;
     if (useCloud) db.ref('users/' + k + '/feetAllowed').set(allow);
@@ -3835,7 +3926,10 @@ function setAllUsersVoicePerm(allow) {
   if (!isAdmin) return;
   const keys = Object.keys(usersRegistry || {});
   if (keys.length === 0) return alert("Nessun utente registrato.");
-  if (!confirm(allow ? `Abilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti?` : `Disabilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti?`)) return;
+  if (!confirm(allow ? `Abilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti (e futuri iscritti)?` : `Disabilitare il COMANDO VOCALE per TUTTI i ${keys.length} utenti (e futuri iscritti)?`)) return;
+  defaultUserPerms.voiceAllowed = allow;
+  localStorage.setItem('vb_def_perms', JSON.stringify(defaultUserPerms));
+  if (useCloud) db.ref('config/defaultPerms/voiceAllowed').set(allow);
   keys.forEach(k => {
     usersRegistry[k].voiceAllowed = allow;
     if (useCloud) db.ref('users/' + k + '/voiceAllowed').set(allow);
@@ -3844,7 +3938,26 @@ function setAllUsersVoicePerm(allow) {
   renderUsersAdminList();
   updateVoiceBoxVisibility();
 }
+
+function setAllUsersCreatePerm(allow) {
+  if (!isAdmin) return;
+  const keys = Object.keys(usersRegistry || {});
+  if (keys.length === 0) return alert("Nessun utente registrato.");
+  if (!confirm(allow ? `Abilitare la scheda TRACCIA per TUTTI i ${keys.length} utenti (e futuri iscritti)?` : `Disabilitare la scheda TRACCIA per TUTTI i ${keys.length} utenti (e futuri iscritti)?`)) return;
+  defaultUserPerms.createAllowed = allow;
+  localStorage.setItem('vb_def_perms', JSON.stringify(defaultUserPerms));
+  if (useCloud) db.ref('config/defaultPerms/createAllowed').set(allow);
+  keys.forEach(k => {
+    usersRegistry[k].createAllowed = allow;
+    if (useCloud) db.ref('users/' + k + '/createAllowed').set(allow);
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  updateCreateTabVisibility();
+  renderRoutes();
+}
 <!-- === FINE BLOCCO 18 - PARTE 1 DI 5 === -->
+
 
 
 
@@ -3982,69 +4095,124 @@ function toggleUserGenderAdmin(key) {
   if (typeof renderLeaderboard === 'function') renderLeaderboard();
 }
 
+function isUserInactiveOverOneYear(u) {
+  if (!u || !u.lastLogin) return false;
+  const oneYearMs = 365 * 24 * 60 * 60 * 1000;
+  return (Date.now() - Number(u.lastLogin)) > oneYearMs;
+}
+
+function buildCompactUserAdminCard(k) {
+  const u = usersRegistry[k];
+  const displayName = u.name || k;
+  const isBlocked = u.blocked === true;
+  const rndAllow = u.randomAllowed === true;
+  const feetAllow = u.feetAllowed === true;
+  const voiceAllow = u.voiceAllowed === true;
+  const createAllow = u.createAllowed !== false;
+  const staffFlag = u.isStaff === true;
+  const gLabel = u.gender === 'F' ? '👩' : (u.gender === 'M' ? '👨' : '❓');
+  const loginStr = u.lastLoginDate ? `📅 ${formatShortDate(u.lastLoginDate)}` : '📅 N/D';
+
+  const item = document.createElement('div');
+  item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : (staffFlag ? 'var(--warn)' : '#333')}; border-radius:8px; padding:8px 9px; margin-bottom:6px;`;
+  item.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+      <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px;">
+        <b style="font-size:0.9rem; color:${isBlocked ? 'var(--danger)' : (staffFlag ? 'var(--warn)' : '#fff')}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}${isBlocked ? ' ⛔' : ''}</b>
+        <span style="font-size:0.72rem; color:#999; flex-shrink:0;">${loginStr}</span>
+      </div>
+      <div style="display:flex; gap:4px; flex-shrink:0;">
+        <button class="btn btn-dark btn-sm" style="margin:0; height:28px; padding:0 7px;" title="Maschio/Femmina" onclick="toggleUserGenderAdmin('${k}')">${gLabel}</button>
+        <button class="btn btn-dark btn-sm" style="margin:0; height:28px; padding:0 7px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
+        <button class="btn btn-dark btn-sm" style="margin:0; height:28px; padding:0 7px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:4px;">
+      <button class="btn ${rndAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem;" title="Random" onclick="toggleUserRandomPerm('${k}')">🎲</button>
+      <button class="btn ${feetAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem;" title="Piedi" onclick="toggleUserFeetPerm('${k}')">👟</button>
+      <button class="btn ${voiceAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem;" title="Vocale" onclick="toggleUserVoicePerm('${k}')">🎙️</button>
+      <button class="btn ${createAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem;" title="Traccia" onclick="toggleUserCreatePerm('${k}')">✏️</button>
+      <button class="btn ${staffFlag ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem;" title="Staff" onclick="toggleUserStaffPerm('${k}')">🦍</button>
+      <button class="btn btn-dark btn-sm" style="width:100%; height:32px; margin:0; padding:0; font-size:0.95rem; color:${isBlocked ? 'var(--success)' : 'var(--danger)'}; border-color:${isBlocked ? 'var(--success)' : 'var(--danger)'};" title="${isBlocked ? 'Sblocca' : 'Blocca'}" onclick="toggleUserBlock('${k}')">${isBlocked ? '🔓' : '🚫'}</button>
+    </div>
+  `;
+  return item;
+}
+
 function renderUsersAdminList() {
   const box = document.getElementById('adminUsersList');
   if (!box) return;
   updateMaintenanceBtnUI();
   const q = (document.getElementById('adminUserSearch') ? document.getElementById('adminUserSearch').value : '').trim().toLowerCase();
-  const keys = Object.keys(usersRegistry || {}).sort((a, b) => (usersRegistry[a].name || a).localeCompare(usersRegistry[b].name || b));
+  const allKeys = Object.keys(usersRegistry || {}).sort((a, b) => (usersRegistry[a].name || a).localeCompare(usersRegistry[b].name || b));
 
-  const countBadge = document.getElementById('usersCountBadge');
-  if (countBadge) countBadge.innerText = `Utenti registrati: ${keys.length}`;
+  const staffKeys = [];
+  const activeKeys = [];
+  const oldKeys = [];
 
-  const filteredKeys = keys.filter(k => {
+  allKeys.forEach(k => {
     const u = usersRegistry[k];
-    return !q || (u.name || k).toLowerCase().includes(q);
+    if (!u) return;
+    if (q && !(u.name || k).toLowerCase().includes(q)) return;
+    if (u.isStaff === true) {
+      staffKeys.push(k);
+    } else if (isUserInactiveOverOneYear(u)) {
+      oldKeys.push(k);
+    } else {
+      activeKeys.push(k);
+    }
   });
 
-  if (filteredKeys.length === 0) {
-    box.innerHTML = '<div style="color:#888; font-size:0.85rem; text-align:center; padding:10px;">Nessun utente trovato.</div>';
-    return;
+  const countBadge = document.getElementById('usersCountBadge');
+  if (countBadge) {
+    countBadge.innerText = `Totale: ${allKeys.length} • 🦍 Staff: ${staffKeys.length} • 👥 Attivi: ${activeKeys.length} • 💤 Vecchi: ${oldKeys.length}`;
   }
 
   box.innerHTML = '';
-  filteredKeys.forEach(k => {
-    const u = usersRegistry[k];
-    const displayName = u.name || k;
-    const isBlocked = u.blocked === true;
-    const rndAllow = u.randomAllowed === true;
-    const feetAllow = u.feetAllowed === true;
-    const voiceAllow = u.voiceAllowed === true;
-    const gLabel = u.gender === 'F' ? '👩 F' : (u.gender === 'M' ? '👨 M' : '❓ M/F');
 
-    const item = document.createElement('div');
-    item.style.cssText = `background:#161616; border:1px solid ${isBlocked ? 'var(--danger)' : '#333'}; border-radius:8px; padding:10px; margin-bottom:8px;`;
-    item.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
-        <b style="font-size:0.95rem; color:${isBlocked ? 'var(--danger)' : '#fff'}; word-break:break-word; flex:1;">${displayName} ${isBlocked ? '⛔' : ''}</b>
-        <div style="display:flex; gap:4px; flex-shrink:0;">
-          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Cambia Maschio/Femmina" onclick="toggleUserGenderAdmin('${k}')">${gLabel}</button>
-          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Rinomina" onclick="renameRegisteredUser('${k}')">✏️</button>
-          <button class="btn btn-dark btn-sm" style="margin:0; padding:4px 8px;" title="Elimina" onclick="deleteRegisteredUser('${k}')">🗑️</button>
-        </div>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-        <button class="btn ${rndAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserRandomPerm('${k}')">
-          🎲 Random: ${rndAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn ${feetAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserFeetPerm('${k}')">
-          👟 Piedi: ${feetAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn ${voiceAllow ? 'btn-warn' : 'btn-secondary'} btn-sm" style="width:100%; margin:0; padding:6px;" onclick="toggleUserVoicePerm('${k}')">
-          🎙️ Vocale: ${voiceAllow ? 'SÌ' : 'NO'}
-        </button>
-        <button class="btn btn-dark btn-sm" style="width:100%; margin:0; padding:6px; color:${isBlocked ? 'var(--success)' : 'var(--danger)'}; border-color:${isBlocked ? 'var(--success)' : 'var(--danger)'};" onclick="toggleUserBlock('${k}')">
-          ${isBlocked ? '🔓 Sblocca' : '🚫 Blocca'}
-        </button>
-      </div>
-    `;
-    box.appendChild(item);
-  });
+  const appendSectionHeader = (titleText, colorCss) => {
+    const hdr = document.createElement('div');
+    hdr.style.cssText = `font-size:0.78rem; font-weight:800; color:${colorCss}; letter-spacing:0.5px; margin:10px 0 6px 0; padding-bottom:3px; border-bottom:1px solid #2c2c2c;`;
+    hdr.innerText = titleText;
+    box.appendChild(hdr);
+  };
+
+  if (staffKeys.length > 0) {
+    appendSectionHeader(`🦍 STAFF (${staffKeys.length})`, 'var(--warn)');
+    staffKeys.forEach(k => box.appendChild(buildCompactUserAdminCard(k)));
+  }
+
+  appendSectionHeader(`👥 UTENTI ATTIVI (${activeKeys.length})`, 'var(--accent)');
+  if (activeKeys.length === 0) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.style.cssText = 'color:#777; font-size:0.8rem; padding:6px 0;';
+    emptyDiv.innerText = 'Nessun utente attivo trovato.';
+    box.appendChild(emptyDiv);
+  } else {
+    activeKeys.forEach(k => box.appendChild(buildCompactUserAdminCard(k)));
+  }
+
+  appendSectionHeader(`💤 UTENTI VECCHI > 1 ANNO (${oldKeys.length})`, '#ff5252');
+  if (oldKeys.length === 0) {
+    const emptyOld = document.createElement('div');
+    emptyOld.style.cssText = 'color:#777; font-size:0.8rem; padding:6px 0;';
+    emptyOld.innerText = 'Nessun utente inattivo da oltre 1 anno.';
+    box.appendChild(emptyOld);
+  } else {
+    const purgeOldBtn = document.createElement('button');
+    purgeOldBtn.className = 'btn btn-danger btn-sm';
+    purgeOldBtn.style.cssText = 'width:100%; height:36px; margin-bottom:8px;';
+    purgeOldBtn.innerText = `🗑️ Elimina tutti gli Utenti Vecchi (${oldKeys.length})`;
+    purgeOldBtn.onclick = () => deleteAllInactiveOldUsers();
+    box.appendChild(purgeOldBtn);
+    oldKeys.forEach(k => box.appendChild(buildCompactUserAdminCard(k)));
+  }
 }
 <!-- === FINE BLOCCO 18 - PARTE 3 DI 5 === -->
 
 
-// === INIZIO BLOCCO 18 - PARTE 4 DI 5 ===
+
+<!-- === INIZIO BLOCCO 18 - PARTE 4 DI 5 === -->
 function toggleUserRandomPerm(key) {
   if (!isAdmin || !usersRegistry[key]) return;
   const nextVal = !(usersRegistry[key].randomAllowed === true);
@@ -4073,6 +4241,46 @@ function toggleUserVoicePerm(key) {
   if (useCloud) db.ref('users/' + key + '/voiceAllowed').set(nextVal);
   renderUsersAdminList();
   updateVoiceBoxVisibility();
+}
+
+function toggleUserCreatePerm(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
+  const nextVal = !(usersRegistry[key].createAllowed !== false);
+  usersRegistry[key].createAllowed = nextVal;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/createAllowed').set(nextVal);
+  renderUsersAdminList();
+  updateCreateTabVisibility();
+  renderRoutes();
+}
+
+function toggleUserStaffPerm(key) {
+  if (!isAdmin || !usersRegistry[key]) return;
+  const nextVal = !(usersRegistry[key].isStaff === true);
+  usersRegistry[key].isStaff = nextVal;
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  if (useCloud) db.ref('users/' + key + '/isStaff').set(nextVal);
+  renderUsersAdminList();
+  renderRoutes();
+}
+
+function deleteAllInactiveOldUsers() {
+  if (!isAdmin) return;
+  const oldKeys = Object.keys(usersRegistry || {}).filter(k => {
+    const u = usersRegistry[k];
+    return u && u.isStaff !== true && isUserInactiveOverOneYear(u);
+  });
+  if (oldKeys.length === 0) return alert("ℹ️ Nessun utente inattivo da oltre 1 anno.");
+  const msg = `⚠️ ATTENZIONE: OPERAZIONE IRREVERSIBILE!\n\nStai per eliminare definitivamente ${oldKeys.length} utenti che non accedono da oltre 1 anno.\n\nConfermi l'eliminazione?`;
+  if (!confirm(msg)) return;
+  oldKeys.forEach(k => {
+    delete usersRegistry[k];
+    if (useCloud) db.ref('users/' + k).remove();
+  });
+  localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
+  renderUsersAdminList();
+  if (typeof renderLeaderboard === 'function') renderLeaderboard();
+  alert(`✅ Eliminati ${oldKeys.length} utenti vecchi.`);
 }
 
 function toggleUserBlock(key) {
@@ -4118,6 +4326,7 @@ function deleteRegisteredUser(key) {
   localStorage.setItem('vb_users_reg', JSON.stringify(usersRegistry));
   if (useCloud) db.ref('users/' + key).remove();
   renderUsersAdminList();
+  if (typeof renderLeaderboard === 'function') renderLeaderboard();
 }
 
 let activeDiagLed = -1;
@@ -4198,7 +4407,8 @@ function enablePinchZoom(scrollId, wrapperId, modeKey) {
     startDist = 0;
   }, { passive: true });
 }
-// === FINE BLOCCO 18 - PARTE 4 DI 5 ===
+<!-- === FINE BLOCCO 18 - PARTE 4 DI 5 === -->
+
 
 // === INIZIO BLOCCO 18 - PARTE 5A ===
 enablePinchZoom('createScroll', 'createWrapper', 'create');
