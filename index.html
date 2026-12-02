@@ -189,7 +189,6 @@
               <option value="grade">Grado</option>
               <option value="newest">Più recenti</option>
               <option value="oldest">Meno recenti</option>
-              <option value="rating">Più votati</option>
             </select>
           </div>
         </div>
@@ -200,6 +199,7 @@
       </div>
     </div>
 <!-- === FINE BLOCCO 3 - PARTE 1 === -->
+
 
 
 
@@ -804,17 +804,10 @@
       <input type="number" id="cvCustomTriesInput" value="5" min="5" max="99" style="text-align:center; height:38px; margin-top:0;" placeholder="Inserisci numero tentativi...">
     </div>
 
-    <div style="font-size:0.82rem; color:var(--muted); font-weight:bold; margin:10px 0 4px 0;">2. Che voto dai a questo percorso?</div>
-    <div id="cvStarsRow" style="display:flex; justify-content:center; gap:10px; margin:4px 0;">
-      <span id="cvStar_1" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(1)">★</span>
-      <span id="cvStar_2" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(2)">★</span>
-      <span id="cvStar_3" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(3)">★</span>
-      <span id="cvStar_4" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(4)">★</span>
-      <span id="cvStar_5" style="font-size:2.2rem; cursor:pointer; color:#444; user-select:none; transition:0.12s;" onclick="selectCloseStars(5)">★</span>
-    </div>
-    <div id="cvStarLabel" style="font-size:0.8rem; color:var(--warn); min-height:18px; margin-bottom:12px;">Tocca una stella per votare (opzionale)</div>
+    <div style="font-size:0.82rem; color:var(--muted); font-weight:bold; margin:10px 0 4px 0;">2. Secondo te che grado è? (opzionale)</div>
+    <select id="cvFeltGradeSelect" style="margin-top:4px; margin-bottom:12px; text-align:center; font-weight:bold;"></select>
 
-    <button class="btn btn-success" style="margin-top:0;" onclick="confirmCloseAndVote()">✅ CONFERMA CHIUSURA E VOTO</button>
+    <button class="btn btn-success" style="margin-top:0;" onclick="confirmCloseAndVote()">✅ CONFERMA CHIUSURA</button>
     <button id="btnRemoveClosedRecord" class="btn btn-dark btn-sm" style="width:100%; margin-top:8px; color:var(--danger); border-color:var(--danger); display:none;" onclick="removeCurrentClosedRecord()">🗑️ Rimuovi dalle mie chiusure</button>
     <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeCloseVoteModal()">✖ Annulla</button>
   </div>
@@ -883,8 +876,6 @@
   <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
 <!-- === FINE BLOCCO 5 - PARTE 3B === -->
-
-
 
 
 
@@ -1841,11 +1832,6 @@ function renderRoutes() {
   filtered.sort((a, b) => {
     if (sortMode === 'newest') return getRouteTimestamp(b) - getRouteTimestamp(a);
     if (sortMode === 'oldest') return getRouteTimestamp(a) - getRouteTimestamp(b);
-    if (sortMode === 'rating') {
-      const diff = (b.rating || 0) - (a.rating || 0);
-      if (Math.abs(diff) > 0.001) return diff;
-      return (b.votesCount || 0) - (a.votesCount || 0);
-    }
     const orderArr = type === 'boulder' ? BOULDER_GRADES : GRADES_ORDER;
     const idxA = orderArr.indexOf(a.grade);
     const idxB = orderArr.indexOf(b.grade);
@@ -1873,7 +1859,6 @@ function renderRoutes() {
     }
 
     const canEdit = isAdmin || (r.author && r.author.toLowerCase() === currentUser.toLowerCase());
-    const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
     const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
     const totalHolds = r.type === 'boulder'
       ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
@@ -1910,7 +1895,7 @@ function renderRoutes() {
         <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👤 ${r.author || 'Anonimo'}</span>
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
-      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese | ⭐ ${avgVote} (${r.votesCount || 0}) ${bananaTag} ${startH}</div>
+      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese ${bananaTag} ${startH}</div>
       <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr 0.85fr' : '1fr 1fr'}; gap:6px; margin-top:8px;">
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
@@ -1932,15 +1917,8 @@ function renderRoutes() {
 
 
 
-
-
-
-
-
-
-// === INIZIO BLOCCO 12 ===
+<!-- === INIZIO BLOCCO 12 === -->
 let cvSelectedTries = 1;
-let cvSelectedStars = 0;
 
 function selectCloseTries(n) {
   cvSelectedTries = n;
@@ -1963,23 +1941,25 @@ function selectCloseTries(n) {
   if (customBox) customBox.style.display = (n === 5) ? 'block' : 'none';
 }
 
-function selectCloseStars(stars) {
-  cvSelectedStars = stars;
-  const labels = {
-    1: '1 ★ — Non mi è piaciuto',
-    2: '2 ★★ — Discreto',
-    3: '3 ★★★ — Bello',
-    4: '4 ★★★★ — Molto bello!',
-    5: '5 ★★★★★ — Top assoluto!'
-  };
-  for (let i = 1; i <= 5; i++) {
-    const sEl = document.getElementById('cvStar_' + i);
-    if (!sEl) continue;
-    sEl.style.color = (i <= stars) ? '#ffd600' : '#444444';
-    sEl.style.transform = (i === stars) ? 'scale(1.18)' : 'scale(1)';
-  }
-  const lbl = document.getElementById('cvStarLabel');
-  if (lbl) lbl.innerText = labels[stars] || 'Tocca una stella per votare (opzionale)';
+function populateCloseGradeSelect(route) {
+  const sel = document.getElementById('cvFeltGradeSelect');
+  if (!sel || !route) return;
+  const isBoulder = route.type === 'boulder';
+  const orderArr = isBoulder ? BOULDER_GRADES : GRADES_ORDER;
+  sel.innerHTML = '';
+
+  const optNone = document.createElement('option');
+  optNone.value = '';
+  optNone.innerText = `-- Non esprimere voto (attuale: ${route.grade}) --`;
+  sel.appendChild(optNone);
+
+  orderArr.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.innerText = g;
+    sel.appendChild(opt);
+  });
+  sel.value = '';
 }
 
 function closeCloseVoteModal() {
@@ -2007,7 +1987,7 @@ function markActiveRouteClosed() {
     selectCloseTries(initialTries);
   }
 
-  selectCloseStars(0);
+  populateCloseGradeSelect(activeRoute);
 
   const m = document.getElementById('closeVoteModal');
   if (m) m.style.display = 'flex';
@@ -2036,14 +2016,70 @@ function confirmCloseAndVote() {
     tries = (!isNaN(customVal) && customVal >= 5) ? customVal : 5;
   }
 
+  const r = activeRoute;
+  const isBoulder = r.type === 'boulder';
+  const orderArr = isBoulder ? BOULDER_GRADES : GRADES_ORDER;
+  const feltSel = document.getElementById('cvFeltGradeSelect');
+  const feltGrade = feltSel ? feltSel.value : '';
+
+  if (feltGrade && orderArr.includes(feltGrade)) {
+    const voteIdx = orderArr.indexOf(feltGrade);
+    const baseGrade = r.originalGrade || r.grade;
+    const baseIdx = Math.max(0, orderArr.indexOf(baseGrade));
+
+    let prevSum = Number(r.gradeVotesSum);
+    let prevCount = Number(r.gradeVotesCount);
+
+    if (isNaN(prevSum) || isNaN(prevCount) || prevCount <= 0) {
+      prevSum = baseIdx;
+      prevCount = 1;
+    }
+
+    const newSum = prevSum + voteIdx;
+    const newCount = prevCount + 1;
+    const avgIdx = Math.min(orderArr.length - 1, Math.max(0, Math.round(newSum / newCount)));
+    const newGrade = orderArr[avgIdx];
+
+    r.originalGrade = baseGrade;
+    r.gradeVotesSum = newSum;
+    r.gradeVotesCount = newCount;
+    r.grade = newGrade;
+
+    if (useCloud) {
+      const folder = getFolderForRoute(r.wall, r.type);
+      db.ref(folder + '/' + r.id).update({
+        originalGrade: baseGrade,
+        gradeVotesSum: newSum,
+        gradeVotesCount: newCount,
+        grade: newGrade
+      });
+    } else {
+      localStorage.setItem('vb_routes', JSON.stringify(routesData));
+    }
+
+    const gradeEl = document.getElementById('activeGrade');
+    if (gradeEl) {
+      gradeEl.innerText = newGrade;
+      if (isBoulder) {
+        gradeEl.style.cssText = getBoulderBadgeStyle(newGrade);
+        const pCard = document.getElementById('playerCard');
+        const bCol = getBoulderColorHex(newGrade);
+        if (pCard) {
+          pCard.style.border = `2px solid ${bCol}`;
+          pCard.style.borderLeft = `8px solid ${bCol}`;
+        }
+      }
+    }
+  }
+
   const pData = getPersonalData();
-  const existingIdx = pData.closed.findIndex(c => c.id === activeRoute.id);
+  const existingIdx = pData.closed.findIndex(c => c.id === r.id);
   const rec = {
-    id: activeRoute.id,
-    name: activeRoute.name,
-    grade: activeRoute.grade,
-    type: activeRoute.type || 'circuito',
-    wall: activeRoute.wall || 'SX',
+    id: r.id,
+    name: r.name,
+    grade: r.grade,
+    type: r.type || 'circuito',
+    wall: r.wall || 'SX',
     tries: tries,
     date: new Date().toLocaleDateString('it-IT'),
     ts: Date.now()
@@ -2051,31 +2087,8 @@ function confirmCloseAndVote() {
 
   if (existingIdx !== -1) pData.closed.splice(existingIdx, 1);
   pData.closed.unshift(rec);
-  pData.todo = pData.todo.filter(x => x !== activeRoute.id);
+  pData.todo = pData.todo.filter(x => x !== r.id);
   savePersonalData(pData);
-
-  if (cvSelectedStars >= 1 && cvSelectedStars <= 5) {
-    const r = activeRoute;
-    const newCount = (r.votesCount || 0) + 1;
-    const newRating = (((r.rating || 0) * (r.votesCount || 0)) + cvSelectedStars) / newCount;
-    r.votesCount = newCount;
-    r.rating = newRating;
-
-    if (useCloud) {
-      const folder = getFolderForRoute(r.wall, r.type);
-      db.ref(folder + '/' + r.id).update({ rating: newRating, votesCount: newCount });
-    } else {
-      localStorage.setItem('vb_routes', JSON.stringify(routesData));
-    }
-
-    const totalHolds = r.type === 'boulder'
-      ? ((r.bStart ? r.bStart.length : 0) + (r.hands ? r.hands.length : 0) + (r.bEnd ? r.bEnd.length : 0))
-      : (r.hands ? r.hands.length : 0);
-    const metaEl = document.getElementById('activeMeta');
-    if (metaEl) {
-      metaEl.innerText = `${r.angle || '?'}° • ${totalHolds} prese • ⭐ ${newRating.toFixed(1)} (${newCount})`;
-    }
-  }
 
   closeCloseVoteModal();
   updateActivePersonalButtons();
@@ -2105,23 +2118,6 @@ function togglePersonalTag(id, listName, e) {
   renderRoutes();
 }
 
-function voteRoute(id) {
-  const r = routesData.find(x => x.id === id);
-  if (!r) return;
-  const v = parseInt(prompt(`Dai un voto da 1 a 5 stelle a "${r.name}":`));
-  if (isNaN(v) || v < 1 || v > 5) return alert("Inserisci un numero valido da 1 a 5.");
-  const newCount = (r.votesCount || 0) + 1;
-  const newRating = (((r.rating || 0) * (r.votesCount || 0)) + v) / newCount;
-  if (useCloud) {
-    const folder = getFolderForRoute(r.wall, r.type);
-    db.ref(folder + '/' + id).update({ rating: newRating, votesCount: newCount });
-  } else {
-    r.rating = newRating; r.votesCount = newCount;
-    localStorage.setItem('vb_routes', JSON.stringify(routesData));
-    renderRoutes();
-  }
-}
-
 function deleteRoute(id) {
   const r = routesData.find(x => x.id === id);
   if (!r) return;
@@ -2142,10 +2138,7 @@ function deleteRoute(id) {
     renderRoutes();
   }
 }
-// === FINE BLOCCO 12 ===
-
-
-
+<!-- === FINE BLOCCO 12 === -->
 
 
 
@@ -2492,7 +2485,7 @@ function trySelectRoute(id) {
 
 
 
-// === INIZIO BLOCCO 14 ===
+<!-- === INIZIO BLOCCO 14 === -->
 function canCurrentUserUseVoice() {
   if (isAdmin) return true;
   const key = (currentUser || '').toLowerCase();
@@ -2570,9 +2563,13 @@ function selectRoute(id) {
   const totalHolds = isBoulder
     ? ((r.bStart ? r.bStart.length : 0) + (r.hands ? r.hands.length : 0) + (r.bEnd ? r.bEnd.length : 0))
     : (r.hands ? r.hands.length : 0);
-  const avgVote = r.rating ? r.rating.toFixed(1) : 'N/D';
 
-  document.getElementById('activeMeta').innerText = `${r.angle || '?'}° • ${totalHolds} prese • ⭐ ${avgVote} (${r.votesCount || 0})`;
+  const repeatMap = (typeof buildRouteRepeatCounts === 'function') ? buildRouteRepeatCounts() : {};
+  const repCount = repeatMap[r.id] || 0;
+  const bananaVal = (typeof getRouteCurrentBananas === 'function') ? getRouteCurrentBananas(r.grade, r.type, repCount) : 0;
+  const bananaPart = bananaVal > 0 ? ` • 🍌 ${bananaVal}` : '';
+
+  document.getElementById('activeMeta').innerText = `${r.angle || '?'}° • ${totalHolds} prese${bananaPart}`;
 
   const shBanner = document.getElementById('activeStartHand');
   if (!isBoulder && r.startHand) {
@@ -2672,7 +2669,8 @@ function updateProgressUI(shown, total, finished = false) {
   bar.style.width = pct + '%';
   bar.innerText = pct + '%';
 }
-// === FINE BLOCCO 14 ===
+<!-- === FINE BLOCCO 14 === -->
+
 
 
 
