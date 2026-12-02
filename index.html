@@ -386,7 +386,7 @@
     <div class="card">
       <div style="font-size:0.78rem; color:var(--primary); font-weight:800; letter-spacing:0.6px; margin-bottom:6px;">3ª FASE • DATI DEL PERCORSO E SALVATAGGIO</div>
       <label style="margin-top:0;">Nome Percorso *</label>
-      <input type="text" id="routeName" placeholder="Es. Il tetto della scimmia">
+      <input type="text" id="routeName" placeholder="ES. IL TETTO DELLA SCIMMIA" style="text-transform:uppercase;" oninput="this.value = this.value.toUpperCase();">
       <div class="row">
         <div>
           <label>Grado *</label>
@@ -414,7 +414,6 @@
         <select id="routeStartHand">
           <option value="Sinistra">Mano Sinistra</option>
           <option value="Destra">Mano Destra</option>
-          <option value="Accoppiata">Accoppiata (Entrambe)</option>
         </select>
       </div>
       <label>Tracciatore</label>
@@ -424,6 +423,7 @@
     </div>
   </div>
 <!-- === FINE BLOCCO 4 === -->
+
 
 
 
@@ -1957,7 +1957,6 @@ function renderRoutes() {
 
     const isOwner = r.author && r.author.toLowerCase() === currentUser.toLowerCase();
     const canEdit = isAdmin || (isOwner && (typeof canCurrentUserCreate !== 'function' || canCurrentUserCreate()));
-    const startH = (r.type === 'circuito' && r.startHand) ? `| 🤚 Start: ${r.startHand}` : '';
     const totalHolds = r.type === 'boulder'
       ? ((r.bStart ? r.bStart.length : 0) + r.hands.length + (r.bEnd ? r.bEnd.length : 0))
       : r.hands.length;
@@ -1994,7 +1993,7 @@ function renderRoutes() {
         <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${authorIcon} ${r.author || 'Anonimo'}</span>
         <span style="flex-shrink:0; color:#bbb;">${shortDate}</span>
       </div>
-      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese ${bananaTag} ${startH}</div>
+      <div class="route-meta">📐 ${r.angle || '?'}° | ✋ ${totalHolds} prese ${bananaTag}</div>
       <div style="display:grid; grid-template-columns: ${canEdit ? '1fr 1fr 0.85fr' : '1fr 1fr'}; gap:6px; margin-top:8px;">
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'fav', event)"><span class="${isFav ? 'icon-red' : 'icon-pink'}">❤️</span></button>
         <button class="btn btn-dark btn-sm" style="width:100%; margin:0;" onclick="togglePersonalTag('${r.id}', 'todo', event)"><span class="${isTodo ? 'icon-red' : 'icon-pink'}">💪</span></button>
@@ -2013,6 +2012,7 @@ function renderRoutes() {
   }
 }
 <!-- === FINE BLOCCO 11 === -->
+
 
 
 
@@ -3287,7 +3287,7 @@ function clearDraft() {
 // === FINE BLOCCO 16 ===
 
 
-// === INIZIO BLOCCO 16B - PARTE 1 DI 2 ===
+<!-- === INIZIO BLOCCO 16B - PARTE 1 DI 2 === -->
 let draftTestActive = false;
 
 async function testDraftOnWall() {
@@ -3333,7 +3333,7 @@ async function testDraftNextStep() {
 }
 
 function saveRoute() {
-  const name = document.getElementById('routeName').value.trim();
+  const name = document.getElementById('routeName').value.trim().toUpperCase();
   if (!name) return alert("⚠️ Inserisci il Nome del Percorso!");
 
   const wall = document.getElementById('createWallSelect').value;
@@ -3428,10 +3428,12 @@ function editExistingRoute(id) {
   if (typeof syncCreatePhase1Pills === 'function') syncCreatePhase1Pills();
   toggleCreateMode();
 
-  document.getElementById('routeName').value = r.name || '';
+  document.getElementById('routeName').value = (r.name || '').toUpperCase();
   populateGradeOptions(r.type === 'boulder', r.grade);
   document.getElementById('routeAngle').value = r.angle || '10';
-  if (r.startHand) document.getElementById('routeStartHand').value = r.startHand;
+  if (r.startHand && (r.startHand === 'Sinistra' || r.startHand === 'Destra')) {
+    document.getElementById('routeStartHand').value = r.startHand;
+  }
   document.getElementById('routeAuthor').value = r.author || currentUser;
 
   if (r.type === 'boulder') {
@@ -3463,7 +3465,8 @@ function cancelEditRoute() {
   document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
   document.getElementById('btnCancelEdit').style.display = 'none';
 }
-// === FINE BLOCCO 16B - PARTE 1 DI 2 ===
+<!-- === FINE BLOCCO 16B - PARTE 1 DI 2 === -->
+
 
 // === INIZIO BLOCCO 16B - PARTE 2 DI 2 ===
 function generateRandomRoute() {
