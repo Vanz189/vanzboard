@@ -3047,34 +3047,37 @@ function renderDots(mode) {
 
   const typeSel = document.getElementById('createTypeSelect');
   const isBoulder = typeSel && typeSel.value === 'boulder';
-  const lastFiveHands = draftHands.slice(-5);
+  const normHands = draftHands.map(Number);
+  const normFeet = draftFeet.map(Number);
+  const visibleHands = editingRouteId ? normHands : normHands.slice(-5);
   const data = wallsConfig[wall] || { img: '', holds: [] };
 
   (data.holds || []).forEach(h => {
+    const hLed = Number(h.led);
     const dot = document.createElement('div');
     dot.className = 'hold-dot';
     dot.style.left = h.x + '%';
     dot.style.top = h.y + '%';
-    dot.innerText = h.led;
+    dot.innerText = hLed;
 
     if (mode === 'create') {
       if (isBoulder) {
-        if (draftBStart.includes(h.led)) dot.classList.add('sel-bstart');
-        else if (draftBEnd.includes(h.led)) dot.classList.add('sel-bend');
-        else if (draftBMid.includes(h.led)) dot.classList.add('sel-foot');
+        if (draftBStart.map(Number).includes(hLed)) dot.classList.add('sel-bstart');
+        else if (draftBEnd.map(Number).includes(hLed)) dot.classList.add('sel-bend');
+        else if (draftBMid.map(Number).includes(hLed)) dot.classList.add('sel-foot');
       } else {
-        if (lastFiveHands.includes(h.led)) dot.classList.add('sel-hand');
-        else if (draftFeet.includes(h.led)) dot.classList.add('sel-foot');
+        if (visibleHands.includes(hLed)) dot.classList.add('sel-hand');
+        else if (normFeet.includes(hLed)) dot.classList.add('sel-foot');
       }
       dot.onclick = (e) => {
         e.stopPropagation();
-        toggleHoldSelection(h.led);
+        toggleHoldSelection(hLed);
       };
     } else if (mode === 'map') {
       dot.onclick = (e) => {
         e.stopPropagation();
-        if (confirm(`Eliminare il LED n. ${h.led} dalla mappa?`)) {
-          wallsConfig[wall].holds = wallsConfig[wall].holds.filter(item => item.led !== h.led);
+        if (confirm(`Eliminare il LED n. ${hLed} dalla mappa?`)) {
+          wallsConfig[wall].holds = wallsConfig[wall].holds.filter(item => Number(item.led) !== hLed);
           renderDots('map');
         }
       };
@@ -3114,6 +3117,7 @@ function toggleCreateMode() {
   renderDots('create');
 }
 // === FINE BLOCCO 16 - PARTE 1 ===
+
 
 
 
@@ -3316,7 +3320,7 @@ function clearDraft() {
 // === FINE BLOCCO 16 ===
 
 
-<!-- === INIZIO BLOCCO 16B - PARTE 1 DI 2 === -->
+// === INIZIO BLOCCO 16B - PARTE 1 DI 2 ===
 let draftTestActive = false;
 
 async function testDraftOnWall() {
@@ -3466,14 +3470,14 @@ function editExistingRoute(id) {
   document.getElementById('routeAuthor').value = r.author || currentUser;
 
   if (r.type === 'boulder') {
-    draftBStart = [...(r.bStart || [])];
-    draftBMid = [...(r.hands || [])];
-    draftBEnd = [...(r.bEnd || [])];
+    draftBStart = (r.bStart || []).map(Number);
+    draftBMid = (r.hands || []).map(Number);
+    draftBEnd = (r.bEnd || []).map(Number);
     draftHands = [];
     draftFeet = [];
   } else {
-    draftHands = [...(r.hands || [])];
-    draftFeet = [...(r.feet || [])];
+    draftHands = (r.hands || []).map(Number);
+    draftFeet = (r.feet || []).map(Number);
     draftBStart = [];
     draftBMid = [];
     draftBEnd = [];
@@ -3494,7 +3498,8 @@ function cancelEditRoute() {
   document.getElementById('btnSaveRoute').innerText = '💾 SALVA PERCORSO SUL SERVER';
   document.getElementById('btnCancelEdit').style.display = 'none';
 }
-<!-- === FINE BLOCCO 16B - PARTE 1 DI 2 === -->
+// === FINE BLOCCO 16B - PARTE 1 DI 2 ===
+
 
 
 // === INIZIO BLOCCO 16B - PARTE 2 DI 2 ===
@@ -4611,7 +4616,7 @@ function parseAppInventorCsvFilename(filename, targetWall) {
     }
   });
 
-  const name = meta['NOME'] ? meta['NOME'].replace(/_/g, ' ').trim() : baseName;
+  const name = (meta['NOME'] ? meta['NOME'].replace(/_/g, ' ').trim() : baseName).toUpperCase();
   const author = meta['TRACCIATORE'] ? meta['TRACCIATORE'].replace(/_/g, ' ').trim() : (currentUser || 'Admin');
 
   let dateStr = new Date().toLocaleDateString('it-IT');
