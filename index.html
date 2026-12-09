@@ -836,10 +836,34 @@
 
         <div id="csvImportLog" style="margin-top:10px; font-size:0.8rem; color:var(--muted); background:#161616; border:1px solid #333; border-radius:8px; padding:8px; display:none; max-height:200px; overflow-y:auto;"></div>
       </div>
+
+      <button id="accAdminRfBtn" class="acc-btn" onclick="toggleAccordion('admin', 'Rf')">
+        <span>📡 7. Telecomandi 433 MHz (SX / DX)</span><span>▶</span>
+      </button>
+      <div id="accAdminRfBody" class="card" style="display:none;">
+        <div class="help-box">
+          1. Scegli la parete (<b>SX</b> o <b>DX</b>): i tasti sono indipendenti per ciascuna parete.<br>
+          2. Premi <b>Abbina Nuovo Tasto</b> e poi premi il tasto sul telecomando entro 12 secondi.
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:10px;">
+          <button id="btnRfWall_SX" class="btn btn-dark btn-sm" style="width:100%; height:38px; color:var(--danger); border-color:var(--danger);" onclick="setRfAdminWall('SX')">Parete SX</button>
+          <button id="btnRfWall_DX" class="btn btn-secondary btn-sm" style="width:100%; height:38px;" onclick="setRfAdminWall('DX')">Parete DX</button>
+        </div>
+
+        <input type="text" id="rfNewLabelInput" placeholder="Nome telecomando (es. Parete 1, Coach)..." style="margin-top:0; margin-bottom:8px;">
+        <button id="btnStartRfLearn" class="btn btn-success" style="margin-top:0;" onclick="startRfLearning()">📡 ABBINA NUOVO TASTO (433 MHz)</button>
+        <div id="rfLearnStatus" style="display:none; margin-top:8px; padding:8px; border-radius:8px; background:rgba(0,229,255,0.12); border:1px solid var(--accent); color:var(--accent); font-size:0.84rem; text-align:center; font-weight:bold;"></div>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <b style="font-size:0.85rem; color:#ddd;">Tasti salvati per <span id="rfWallTitleLbl" style="color:var(--accent);">SX</span>:</b>
+          <button class="btn btn-secondary btn-sm" style="height:30px; font-size:0.75rem; color:var(--accent);" onclick="syncRfCodesToBoard()">🔄 Sincronizza Ora</button>
+        </div>
+        <div id="rfCodesListBox" style="margin-top:8px;"></div>
+      </div>
     </div>
   </div>
 </div>
-
 <div id="closeVoteModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:2500; align-items:center; justify-content:center; padding:16px;">
   <div class="card" style="max-width:400px; width:100%; text-align:center; border:2px solid var(--success); margin:0;">
     <h3 style="color:var(--success); margin:0 0 4px 0;">🎉 PERCORSO CHIUSO!</h3>
@@ -929,7 +953,6 @@
   <iframe id="htmlDocFrame" style="max-width:800px; width:100%; flex:1; margin:0 auto; border:1px solid #333; border-top:none; background:#fff; border-radius:0 0 12px 12px;"></iframe>
 </div>
 <!-- === FINE BLOCCO 5 - PARTE 3B === -->
-
 
 
 
@@ -1160,6 +1183,11 @@ async function ensureConnectedToWall(routeWall) {
         updateProgressUI(activeRoute ? activeRoute.hands.length : 0, activeRoute ? activeRoute.hands.length : 0, true);
       } else if (msg === 'BYE') {
         disconnectBLE(true);
+      } else if (msg.startsWith('RF_LEARNED:')) {
+        const learnedCode = msg.substring(11).trim();
+        if (typeof onRfCodeLearnedFromBoard === 'function') onRfCodeLearnedFromBoard(learnedCode);
+      } else if (msg === 'RF_TIMEOUT') {
+        if (typeof onRfLearnTimeout === 'function') onRfLearnTimeout();
       }
     });
     document.getElementById('bleStatus').innerText = 'Attiva: ' + targetDeviceName;
@@ -1167,6 +1195,9 @@ async function ensureConnectedToWall(routeWall) {
     document.getElementById('btnDisconnectBLE').style.display = 'inline-block';
     if (useCloud && connectedWallKey) {
       db.ref('locks/' + connectedWallKey).set({ user: currentUser, forceDisconnect: false });
+    }
+    if (typeof pushRfCodesToConnectedWall === 'function') {
+      setTimeout(() => pushRfCodesToConnectedWall(connectedWallKey), 250);
     }
     return true;
   } catch (error) {
@@ -1194,7 +1225,6 @@ async function sendBLE(cmd) {
   try { await rxCharacteristic.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (e) {}
 }
 // === FINE BLOCCO 7 ===
-
 
 
 
@@ -1473,7 +1503,7 @@ function updateRandomTabVisibility() {
 
 
 
-<!-- === INIZIO BLOCCO 10 === -->
+// === INIZIO BLOCCO 10 ===
 let globalMaintenanceBlocked = localStorage.getItem('vb_maint_block') === 'true';
 let bananasResetAt = Number(localStorage.getItem('vb_bananas_reset_at') || 0);
 let htmlDocsStore = { bluetooth: '', info: '', news: '' };
@@ -1611,6 +1641,15 @@ function initAppData() {
       if (typeof updateMaintenanceBtnUI === 'function') updateMaintenanceBtnUI();
       if (typeof checkUserBlockStatus === 'function') checkUserBlockStatus();
     });
+    db.ref('config/rfCodes').on('value', snap => {
+      const val = snap.val() || {};
+      if (typeof rfCodesStore !== 'undefined') {
+        rfCodesStore.SX = Array.isArray(val.SX) ? val.SX : Object.values(val.SX || {});
+        rfCodesStore.DX = Array.isArray(val.DX) ? val.DX : Object.values(val.DX || {});
+        localStorage.setItem('vb_rf_codes', JSON.stringify(rfCodesStore));
+        if (typeof renderRfAdminList === 'function') renderRfAdminList();
+      }
+    });
     db.ref('config/adminPassword').on('value', snap => {
       if (snap.val()) {
         adminPasswordSaved = snap.val();
@@ -1663,7 +1702,8 @@ function updateLockBanner() {
   if (msgs.length > 0) { alertBox.innerHTML = msgs.join('<br>'); alertBox.style.display = 'block'; }
   else alertBox.style.display = 'none';
 }
-<!-- === FINE BLOCCO 10 === -->
+// === FINE BLOCCO 10 ===
+
 
 
 
@@ -3948,7 +3988,7 @@ function purgeRoutesByDateRange(targetType) {
 function toggleAccordion(group, section) {
   const map = {
     train: ['Stats', 'Rank', 'Stop', 'Timer'],
-    admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec', 'Csv']
+    admin: ['Map', 'Diag', 'Users', 'Docs', 'Sec', 'Csv', 'Rf']
   };
   const list = map[group] || [];
   list.forEach(s => {
@@ -3969,6 +4009,9 @@ function toggleAccordion(group, section) {
     }
     if (shouldOpen && group === 'admin' && s === 'Docs') {
       updateHtmlDocsVisibility();
+    }
+    if (shouldOpen && group === 'admin' && s === 'Rf') {
+      if (typeof renderRfAdminList === 'function') renderRfAdminList();
     }
   });
 }
@@ -4098,7 +4141,6 @@ function resetBananasLeaderboard() {
   alert("Classifica Banane azzerata con successo! Da questo momento si accumulano i punti per la nuova gara.");
 }
 // === FINE BLOCCO 18 - PARTE 1 DI 5 ===
-
 
 
 
@@ -4824,6 +4866,133 @@ function handleCsvBatchImport(event) {
   });
 
   event.target.value = '';
+}
+let rfCodesStore = JSON.parse(localStorage.getItem('vb_rf_codes') || '{"SX":[],"DX":[]}');
+if (!Array.isArray(rfCodesStore.SX)) rfCodesStore.SX = [];
+if (!Array.isArray(rfCodesStore.DX)) rfCodesStore.DX = [];
+let rfAdminWall = 'SX';
+
+function setRfAdminWall(w) {
+  rfAdminWall = (w === 'DX') ? 'DX' : 'SX';
+  applyRedToggleStyle(document.getElementById('btnRfWall_SX'), rfAdminWall === 'SX');
+  applyRedToggleStyle(document.getElementById('btnRfWall_DX'), rfAdminWall === 'DX');
+  const lbl = document.getElementById('rfWallTitleLbl');
+  if (lbl) lbl.innerText = rfAdminWall;
+  renderRfAdminList();
+}
+
+function saveRfCodesStore() {
+  localStorage.setItem('vb_rf_codes', JSON.stringify(rfCodesStore));
+  if (useCloud) {
+    db.ref('config/rfCodes').set(rfCodesStore);
+  }
+}
+
+async function pushRfCodesToConnectedWall(wallKey) {
+  if (!rxCharacteristic || connectedWallKey !== wallKey) return;
+  const list = (rfCodesStore[wallKey] || []).map(x => x.code).filter(Boolean);
+  if (list.length === 0) {
+    await sendBLE('RF_CLEAR');
+  } else {
+    await sendBLE('RF_SYNC,' + list.join(','));
+  }
+}
+
+async function syncRfCodesToBoard() {
+  const ok = await ensureConnectedToWall(rfAdminWall);
+  if (!ok) return;
+  await pushRfCodesToConnectedWall(rfAdminWall);
+  alert(`✅ Lista telecomandi (${(rfCodesStore[rfAdminWall] || []).length} tasti) sincronizzata con VANZBOARD_${rfAdminWall}!`);
+}
+
+async function startRfLearning() {
+  if (!isAdmin) return alert("⚠️ Solo il Gestore può abbinare nuovi telecomandi.");
+  const ok = await ensureConnectedToWall(rfAdminWall);
+  if (!ok) return;
+
+  const st = document.getElementById('rfLearnStatus');
+  if (st) {
+    st.style.display = 'block';
+    st.innerText = `⏳ In ascolto su VANZBOARD_${rfAdminWall}... Premi ora il tasto sul telecomando (12 sec)!`;
+  }
+  await sendBLE('RF_LEARN');
+}
+
+function onRfLearnTimeout() {
+  const st = document.getElementById('rfLearnStatus');
+  if (st) {
+    st.style.display = 'block';
+    st.innerText = '⚠️ Tempo scaduto: nessun segnale 433 MHz rilevato. Riprova.';
+  }
+}
+
+function onRfCodeLearnedFromBoard(codeStr) {
+  const code = String(codeStr || '').trim();
+  const st = document.getElementById('rfLearnStatus');
+  if (!code || code === '0') return;
+
+  const list = rfCodesStore[rfAdminWall] || [];
+  if (list.some(item => String(item.code) === code)) {
+    if (st) {
+      st.style.display = 'block';
+      st.innerText = `ℹ️ Questo tasto (Codice: ${code}) era già abbinato alla parete ${rfAdminWall}!`;
+    }
+    return;
+  }
+
+  const labelInp = document.getElementById('rfNewLabelInput');
+  const label = (labelInp && labelInp.value.trim()) ? labelInp.value.trim() : (`Telecomando #${list.length + 1}`);
+  if (labelInp) labelInp.value = '';
+
+  list.push({
+    code: code,
+    label: label,
+    date: new Date().toLocaleDateString('it-IT')
+  });
+  rfCodesStore[rfAdminWall] = list;
+  saveRfCodesStore();
+  renderRfAdminList();
+
+  if (st) {
+    st.style.display = 'block';
+    st.innerText = `✅ Abbinato "${label}" (Codice: ${code}) alla parete ${rfAdminWall}!`;
+  }
+}
+
+async function deleteRfCodeItem(idx) {
+  if (!isAdmin) return;
+  const list = rfCodesStore[rfAdminWall] || [];
+  const item = list[idx];
+  if (!item) return;
+  if (!confirm(`Vuoi rimuovere "${item.label}" (Codice: ${item.code}) dalla parete ${rfAdminWall}?`)) return;
+
+  list.splice(idx, 1);
+  rfCodesStore[rfAdminWall] = list;
+  saveRfCodesStore();
+  renderRfAdminList();
+
+  if (rxCharacteristic && connectedWallKey === rfAdminWall) {
+    await pushRfCodesToConnectedWall(rfAdminWall);
+  }
+}
+
+function renderRfAdminList() {
+  const box = document.getElementById('rfCodesListBox');
+  if (!box) return;
+  const list = rfCodesStore[rfAdminWall] || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="color:#888; font-size:0.82rem; padding:8px; text-align:center; background:#161616; border-radius:8px; border:1px solid #333;">Nessun telecomando abbinato per la parete ${rfAdminWall}.</div>`;
+    return;
+  }
+  box.innerHTML = list.map((it, idx) => `
+    <div style="background:#161616; border:1px solid #333; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="min-width:0; flex:1;">
+        <div style="font-weight:bold; font-size:0.88rem; color:#f5f5f5;">📡 ${it.label}</div>
+        <div style="font-size:0.74rem; color:var(--accent);">Codice: <b>${it.code}</b> <span style="color:var(--muted);">• ${it.date || ''}</span></div>
+      </div>
+      <button class="btn btn-danger btn-sm" style="height:30px; padding:0 9px;" onclick="deleteRfCodeItem(${idx})">🗑️</button>
+    </div>
+  `).join('');
 }
 
 if (typeof toggleCreateMode === 'function') toggleCreateMode();
